@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  ::-webkit-scrollbar { width: 0; height: 0; }
+  @keyframes fl-draw { to { stroke-dashoffset: 0; } }
+  @keyframes fl-pulse { 0%,100% { transform: scale(1); opacity: .55; } 50% { transform: scale(2.1); opacity: 0; } }
+  @keyframes fl-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fl-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes fl-shine { from { background-position: -160% 0; } to { background-position: 260% 0; } }
+  @keyframes fl-blip { 0%,100% { opacity: .9; } 50% { opacity: .35; } }
+</style>
+</helmet>
+
+<div style="min-height:100vh; padding:46px 40px 80px; background:
+   radial-gradient(60% 50% at 18% 0%, rgba(61,123,255,.10), transparent 60%),
+   radial-gradient(50% 40% at 92% 30%, rgba(208,122,67,.07), transparent 60%),
+   #1a1611;
+   font-family:'Archivo',sans-serif; -webkit-font-smoothing:antialiased; color:#f4efe7;">
+
+  <!-- ===================== DIRECTION STRIP ===================== -->
+  <div style="max-width:1120px; margin:0 auto 54px;">
+    <div style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:.28em; color:#3d7bff; margin-bottom:14px;">FAST&nbsp;LANE&nbsp;//&nbsp;v2.0&nbsp;//&nbsp;DIREÇÃO&nbsp;DE&nbsp;DESIGN</div>
+    <div style="display:flex; flex-wrap:wrap; gap:40px; align-items:flex-end; justify-content:space-between;">
+      <div style="max-width:560px;">
+        <h1 style="margin:0 0 14px; font-size:46px; line-height:1.02; font-weight:800; letter-spacing:-.02em;">A descida, medida ao milésimo.</h1>
+        <p style="margin:0; font-size:16px; line-height:1.55; color:#a89c8c; max-width:480px;">Um companheiro de downhill que parece um instrumento de precisão — telemetria a sério, mapa e splits por sector — mas com alma outdoor. Base escura e quente, tons de terra, azul elétrico para tudo o que são dados e ações.</p>
+      </div>
+      <div style="font-family:'Geist Mono',monospace; font-size:11px; color:#6f6356; line-height:2; text-align:right;">
+        <div>iOS · 390 × 844</div>
+        <div>ARCHIVO · GEIST&nbsp;MONO</div>
+        <div>2 VARIAÇÕES · ECRÃ HERÓI</div>
+      </div>
+    </div>
+
+    <!-- tokens row -->
+    <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:30px;">
+      <!-- palette -->
+      <div style="flex:1; min-width:300px; background:#211c16; border:1px solid rgba(245,238,228,.07); border-radius:18px; padding:18px 20px;">
+        <div style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.22em; color:#6f6356; margin-bottom:14px;">PALETA</div>
+        <div style="display:flex; gap:10px;">
+          <div style="flex:1;"><div style="height:52px; border-radius:10px; background:#13100c; border:1px solid rgba(245,238,228,.08);"></div><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70; margin-top:7px;">INK</div></div>
+          <div style="flex:1;"><div style="height:52px; border-radius:10px; background:#261f18;"></div><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70; margin-top:7px;">SURFACE</div></div>
+          <div style="flex:1;"><div style="height:52px; border-radius:10px; background:#3d7bff; box-shadow:0 6px 18px rgba(61,123,255,.4);"></div><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70; margin-top:7px;">BLUE</div></div>
+          <div style="flex:1;"><div style="height:52px; border-radius:10px; background:#d07a43;"></div><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70; margin-top:7px;">CLAY</div></div>
+          <div style="flex:1;"><div style="height:52px; border-radius:10px; background:#6fae5f;"></div><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70; margin-top:7px;">PR</div></div>
+        </div>
+      </div>
+      <!-- type -->
+      <div style="flex:1; min-width:300px; background:#211c16; border:1px solid rgba(245,238,228,.07); border-radius:18px; padding:18px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+        <div>
+          <div style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.22em; color:#6f6356; margin-bottom:8px;">DISPLAY</div>
+          <div style="font-size:38px; font-weight:800; letter-spacing:-.02em; line-height:1;">Archivo</div>
+          <div style="font-family:'Geist Mono',monospace; font-size:11px; color:#8a7f70; margin-top:12px;">Geist Mono · 54.2 km/h</div>
+        </div>
+        <div style="font-size:60px; font-weight:900; letter-spacing:-.03em; color:#3d7bff; line-height:1;">2:14</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== VARIATIONS ROW ===================== -->
+  <div style="display:flex; flex-wrap:wrap; gap:64px; justify-content:center; align-items:flex-start;">
+
+    <!-- ---------- VARIATION A ---------- -->
+    <div style="display:flex; flex-direction:column; align-items:flex-start; gap:18px; width:390px;">
+      <div>
+        <div style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.24em; color:#3d7bff; margin-bottom:7px;">VARIAÇÃO A</div>
+        <div style="font-size:21px; font-weight:700; letter-spacing:-.01em;">Telemetria</div>
+        <div style="font-size:13px; color:#a89c8c; margin-top:3px; max-width:330px; line-height:1.5;">Denso e técnico. Mapa primeiro, grelha de métricas, gráfico de velocidade e splits por sector.</div>
+      </div>
+
+      <x-import component="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" width="{{ 390 }}" height="{{ 844 }}" hint-size="390px,844px">
+        <div style="min-height:100%; background:radial-gradient(135% 52% at 50% 113%, rgba(199,107,58,.15), transparent 60%), linear-gradient(180deg, #13100c 0%, #150f0a 55%, #1a1209 100%); color:#f4efe7; font-family:'Archivo',sans-serif; position:relative; padding-bottom:8px;">
+
+          <!-- header -->
+          <div style="position:sticky; top:0; z-index:6; padding:54px 18px 12px; background:linear-gradient(#13100c, rgba(19,16,12,.86)); backdrop-filter:blur(10px);">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+              <div style="width:34px; height:34px; border-radius:50%; background:#241e17; border:1px solid rgba(245,238,228,.08); display:flex; align-items:center; justify-content:center;">
+                <svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M7 1L1.5 7.5 7 14" stroke="#cabfae" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.22em; color:#8a7f70;">DESCIDA · HOJE 14:32</div>
+              <div style="width:34px; height:34px; border-radius:50%; background:#241e17; border:1px solid rgba(245,238,228,.08); display:flex; align-items:center; justify-content:center; gap:2.5px;">
+                <span style="width:3px; height:3px; border-radius:50%; background:#cabfae;"></span><span style="width:3px; height:3px; border-radius:50%; background:#cabfae;"></span><span style="width:3px; height:3px; border-radius:50%; background:#cabfae;"></span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <h2 style="margin:0; font-size:27px; font-weight:800; letter-spacing:-.02em;">Pena Negra</h2>
+              <span style="font-family:'Geist Mono',monospace; font-size:11px; font-weight:600; color:#0d1a0a; background:#6fae5f; padding:4px 8px; border-radius:7px;">−0.9s PR</span>
+            </div>
+            <div style="font-family:'Geist Mono',monospace; font-size:11px; color:#8a7f70; margin-top:6px;">Lousã, Serra · 1.84 km · Blue ●</div>
+          </div>
+
+          <div style="padding:6px 18px 0;">
+
+            <!-- map -->
+            <div style="position:relative; height:226px; border-radius:20px; overflow:hidden; border:1px solid rgba(245,238,228,.08); background:
+                 radial-gradient(120% 90% at 25% 8%, rgba(61,123,255,.12), transparent 58%),
+                 repeating-linear-gradient(57deg, rgba(245,238,228,.028) 0 1px, transparent 1px 21px),
+                 repeating-linear-gradient(-28deg, rgba(245,238,228,.022) 0 1px, transparent 1px 27px),
+                 #100d0a;">
+              <img src="https://a.basemaps.cartocdn.com/dark_all/15/15634/12393.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.1), rgba(19,16,12,.42)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.14), transparent 60%);"></div><svg viewBox="0 0 340 226" width="100%" height="100%" style="position:absolute; inset:0;">
+                <defs>
+                  <linearGradient id="flRouteA" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#6fae5f"/><stop offset=".55" stop-color="#3d7bff"/><stop offset="1" stop-color="#d07a43"/>
+                  </linearGradient>
+                </defs>
+                <path id="flPathA" d="M44,42 C78,96 96,150 128,150 C168,150 196,70 230,70 C268,70 292,150 312,196" fill="none" stroke="rgba(245,238,228,.10)" stroke-width="7" stroke-linecap="round"/>
+                <path d="M44,42 C78,96 96,150 128,150 C168,150 196,70 230,70 C268,70 292,150 312,196" fill="none" stroke="url(#flRouteA)" stroke-width="3.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="animation:fl-draw 1.8s ease forwards .2s;"/>
+                <!-- start -->
+                <circle cx="44" cy="42" r="6" fill="#13100c" stroke="#6fae5f" stroke-width="3"/>
+                <!-- checkpoints -->
+                <circle cx="128" cy="150" r="4.5" fill="#13100c" stroke="#cabfae" stroke-width="2.5"/>
+                <circle cx="230" cy="70" r="4.5" fill="#13100c" stroke="#cabfae" stroke-width="2.5"/>
+                <!-- finish -->
+                <circle cx="312" cy="196" r="6" fill="#13100c" stroke="#d07a43" stroke-width="3"/>
+                <!-- live dot -->
+                <circle r="11" fill="rgba(61,123,255,.35)"><animateMotion dur="6s" repeatCount="indefinite" rotate="auto"><mpath href="#flPathA"/></animateMotion></circle>
+                <circle r="5" fill="#3d7bff" stroke="#fff" stroke-width="1.5"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#flPathA"/></animateMotion></circle>
+              </svg>
+              <!-- floating chips -->
+              <div style="position:absolute; left:14px; bottom:14px; background:rgba(13,10,7,.62); backdrop-filter:blur(8px); border:1px solid rgba(245,238,228,.1); border-radius:14px; padding:9px 13px;">
+                <div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.18em; color:#8a7f70;">TEMPO</div>
+                <div style="font-size:26px; font-weight:800; letter-spacing:-.02em; line-height:1.05;">2:14.8</div>
+              </div>
+              <div style="position:absolute; right:14px; top:14px; background:rgba(13,10,7,.62); backdrop-filter:blur(8px); border:1px solid rgba(245,238,228,.1); border-radius:12px; padding:7px 11px;">
+                <div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.16em; color:#8a7f70;">VEL MÁX</div>
+                <div style="font-size:16px; font-weight:700; color:#3d7bff;">54 km/h</div>
+              </div>
+            </div>
+
+            <!-- metrics grid -->
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px; margin-top:14px; background:rgba(245,238,228,.07); border:1px solid rgba(245,238,228,.07); border-radius:18px; overflow:hidden;">
+              <div style="background:#1a1510; padding:14px 14px 13px;"><div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.16em; color:#8a7f70;">VEL MÉD</div><div style="font-size:22px; font-weight:800; letter-spacing:-.02em; margin-top:5px;">31.6<span style="font-size:11px; font-weight:500; color:#8a7f70; margin-left:3px;">km/h</span></div></div>
+              <div style="background:#1a1510; padding:14px 14px 13px;"><div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.16em; color:#8a7f70;">DESNÍVEL</div><div style="font-size:22px; font-weight:800; letter-spacing:-.02em; margin-top:5px;">−312<span style="font-size:11px; font-weight:500; color:#8a7f70; margin-left:3px;">m</span></div></div>
+              <div style="background:#1a1510; padding:14px 14px 13px;"><div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.16em; color:#8a7f70;">G MÁX</div><div style="font-size:22px; font-weight:800; letter-spacing:-.02em; margin-top:5px;">1.8<span style="font-size:11px; font-weight:500; color:#8a7f70; margin-left:3px;">g</span></div></div>
+              <div style="background:#1a1510; padding:14px 14px 13px;"><div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.16em; color:#8a7f70;">DISTÂNCIA</div><div style="font-size:22px; font-weight:800; letter-spacing:-.02em; margin-top:5px;">1.84<span style="font-size:11px; font-weight:500; color:#8a7f70; margin-left:3px;">km</span></div></div>
+              <div style="background:#1a1510; padding:14px 14px 13px;"><div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.16em; color:#8a7f70;">CADÊNCIA</div><div style="font-size:22px; font-weight:800; letter-spacing:-.02em; margin-top:5px;">—</div></div>
+              <div style="background:#1a1510; padding:14px 14px 13px;"><div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.16em; color:#8a7f70;">AR TOTAL</div><div style="font-size:22px; font-weight:800; letter-spacing:-.02em; margin-top:5px;">4.1<span style="font-size:11px; font-weight:500; color:#8a7f70; margin-left:3px;">s</span></div></div>
+            </div>
+
+            <!-- speed chart -->
+            <div style="margin-top:14px; background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:18px; padding:16px 16px 12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <div style="font-size:15px; font-weight:700;">Velocidade</div>
+                <div style="display:flex; background:#241e17; border-radius:9px; padding:2px;">
+                  <span style="font-family:'Geist Mono',monospace; font-size:10px; padding:4px 9px; border-radius:7px; background:#3d7bff; color:#fff;">DIST</span>
+                  <span style="font-family:'Geist Mono',monospace; font-size:10px; padding:4px 9px; color:#8a7f70;">TEMPO</span>
+                </div>
+              </div>
+              <div style="position:relative;">
+                <svg viewBox="0 0 320 112" width="100%" height="112" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="flAreaA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(61,123,255,.42)"/><stop offset="1" stop-color="rgba(61,123,255,0)"/></linearGradient>
+                  </defs>
+                  <line x1="84" y1="6" x2="84" y2="100" stroke="rgba(245,238,228,.07)" stroke-width="1"/>
+                  <line x1="170" y1="6" x2="170" y2="100" stroke="rgba(245,238,228,.07)" stroke-width="1"/>
+                  <line x1="250" y1="6" x2="250" y2="100" stroke="rgba(245,238,228,.07)" stroke-width="1"/>
+                  <path d="M0,78 C30,40 52,30 84,46 C112,60 132,92 170,72 C200,56 214,18 250,34 C282,48 300,74 320,60 L320,108 L0,108 Z" fill="url(#flAreaA)"/>
+                  <path d="M0,78 C30,40 52,30 84,46 C112,60 132,92 170,72 C200,56 214,18 250,34 C282,48 300,74 320,60" fill="none" stroke="#6699ff" stroke-width="2.4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="animation:fl-draw 1.6s ease forwards .3s;"/>
+                  <circle cx="250" cy="34" r="4" fill="#fff" stroke="#3d7bff" stroke-width="2.5"/>
+                </svg>
+                <div style="display:flex; justify-content:space-between; font-family:'Geist Mono',monospace; font-size:9px; color:#6f6356; margin-top:6px;"><span>S1 FLORESTA</span><span>S2 RAÍZES</span><span>S3 PEDRAS</span><span>S4 SALTO</span></div>
+              </div>
+            </div>
+
+            <!-- sectors -->
+            <div style="margin-top:14px; background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:18px; padding:16px 16px 8px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <div style="font-size:15px; font-weight:700;">Sectores</div>
+                <div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70;">vs RECORDE</div>
+              </div>
+              <!-- row -->
+              <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                <div style="width:96px; flex-shrink:0;"><div style="font-size:13px; font-weight:600;">Floresta</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70;">0:38.4</div></div>
+                <div style="flex:1; height:7px; border-radius:4px; background:#241e17; overflow:hidden;"><div style="height:100%; width:62%; border-radius:4px; background:#cabfae; transform-origin:left; animation:fl-bar .7s ease forwards;"></div></div>
+                <div style="width:48px; text-align:right; font-family:'Geist Mono',monospace; font-size:12px; font-weight:600; color:#e0654a;">+0.4</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                <div style="width:96px; flex-shrink:0;"><div style="font-size:13px; font-weight:600;">Raízes</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70;">0:41.2</div></div>
+                <div style="flex:1; height:7px; border-radius:4px; background:#241e17; overflow:hidden;"><div style="height:100%; width:88%; border-radius:4px; background:#6fae5f; transform-origin:left; animation:fl-bar .7s ease forwards .08s;"></div></div>
+                <div style="width:48px; text-align:right; font-family:'Geist Mono',monospace; font-size:12px; font-weight:600; color:#6fae5f;">−0.8</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                <div style="width:96px; flex-shrink:0;"><div style="font-size:13px; font-weight:600;">Pedras</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70;">0:33.1</div></div>
+                <div style="flex:1; height:7px; border-radius:4px; background:#241e17; overflow:hidden;"><div style="height:100%; width:54%; border-radius:4px; background:#cabfae; transform-origin:left; animation:fl-bar .7s ease forwards .16s;"></div></div>
+                <div style="width:48px; text-align:right; font-family:'Geist Mono',monospace; font-size:12px; font-weight:600; color:#e0654a;">+0.6</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                <div style="width:96px; flex-shrink:0;"><div style="font-size:13px; font-weight:600;">Salto Final</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70;">0:22.1</div></div>
+                <div style="flex:1; height:7px; border-radius:4px; background:#241e17; overflow:hidden;"><div style="height:100%; width:40%; border-radius:4px; background:#6fae5f; transform-origin:left; animation:fl-bar .7s ease forwards .24s;"></div></div>
+                <div style="width:48px; text-align:right; font-family:'Geist Mono',monospace; font-size:12px; font-weight:600; color:#6fae5f;">−0.7</div>
+              </div>
+            </div>
+
+            <!-- AI insight -->
+            <div style="margin-top:14px; border-radius:18px; padding:16px; background:linear-gradient(135deg, rgba(61,123,255,.16), rgba(61,123,255,.04)); border:1px solid rgba(61,123,255,.28); animation:fl-rise .6s ease both;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#6699ff"><path d="M12 2l2.2 6.3L20 10.5l-5.8 2.2L12 19l-2.2-6.3L4 10.5l5.8-2.2z"/></svg>
+                <span style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.2em; color:#6699ff;">ANÁLISE FAST&nbsp;LANE</span>
+              </div>
+              <p style="margin:0 0 14px; font-size:14px; line-height:1.55; color:#e7e0d4;">Ganhaste <b style="color:#fff;">0.8s nas Raízes</b> — entraste mais alto e seguraste a velocidade. Mas estás a travar <b style="color:#fff;">0.4s cedo</b> antes do Salto Final; carrega o apoio mais tarde.</p>
+              <div style="display:flex; gap:8px;">
+                <button style="flex:1; font-family:'Archivo'; font-size:13px; font-weight:600; color:#fff; background:#3d7bff; border:none; border-radius:11px; padding:11px; box-shadow:0 6px 16px rgba(61,123,255,.35);">Perguntar à IA</button>
+                <button style="font-family:'Archivo'; font-size:13px; font-weight:600; color:#cabfae; background:#241e17; border:1px solid rgba(245,238,228,.08); border-radius:11px; padding:11px 16px;">Comparar</button>
+              </div>
+            </div>
+
+            <!-- setup chip -->
+            <div style="margin-top:14px; display:flex; align-items:center; gap:12px; background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:16px; padding:13px 16px;">
+              <div style="width:38px; height:38px; border-radius:10px; background:repeating-linear-gradient(45deg,#2b241c 0 6px,#241e17 6px 12px); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cabfae" stroke-width="1.6"><circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="M6 17l5-9h5l-3 9M9 8h5"/></svg>
+              </div>
+              <div style="flex:1;">
+                <div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.16em; color:#8a7f70;">SETUP USADO</div>
+                <div style="font-size:13px; font-weight:600; margin-top:3px;">Trail 29 · 22/25 psi · 78 sag</div>
+              </div>
+              <svg width="7" height="13" viewBox="0 0 7 13" fill="none"><path d="M1 1l5 5.5L1 12" stroke="#6f6356" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+
+            <div style="height:78px;"></div>
+          </div>
+
+          <!-- bottom nav -->
+          <div style="position:sticky; bottom:0; z-index:7; padding:10px 22px 24px; background:linear-gradient(rgba(19,16,12,0), #13100c 38%); display:flex; align-items:flex-end; justify-content:space-between;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+              <span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">FEED</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#3d7bff;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>
+              <span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">TRILHOS</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; transform:translateY(-8px);">
+              <div style="width:54px; height:54px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #e0654a, #c14628); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(224,101,74,.45); border:3px solid #13100c;">
+                <span style="width:16px; height:16px; border-radius:50%; background:#fff;"></span>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.7 5L19 9.7l-5.3 1.6L12 16l-1.7-4.7L5 9.7 10.3 8z"/></svg>
+              <span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">IA</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+              <span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">PERFIL</span>
+            </div>
+          </div>
+
+        </div>
+      </x-import>
+    </div>
+
+    <!-- ---------- VARIATION B ---------- -->
+    <div style="display:flex; flex-direction:column; align-items:flex-start; gap:18px; width:390px;">
+      <div>
+        <div style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.24em; color:#d07a43; margin-bottom:7px;">VARIAÇÃO B</div>
+        <div style="font-size:21px; font-weight:700; letter-spacing:-.01em;">Editorial</div>
+        <div style="font-size:13px; color:#a89c8c; margin-top:3px; max-width:330px; line-height:1.5;">Mais espaço e atitude. Herói com vídeo, tempo gigante, métricas em carrossel e onde ganhaste/perdeste tempo.</div>
+      </div>
+
+      <x-import component="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" width="{{ 390 }}" height="{{ 844 }}" hint-size="390px,844px">
+        <div style="min-height:100%; background:radial-gradient(135% 52% at 50% 113%, rgba(199,107,58,.15), transparent 60%), linear-gradient(180deg, #13100c 0%, #150f0a 55%, #1a1209 100%); color:#f4efe7; font-family:'Archivo',sans-serif; position:relative; padding-bottom:8px;">
+
+          <!-- hero photo -->
+          <div style="position:relative; height:380px; overflow:hidden; background:
+               repeating-linear-gradient(135deg,#26201a 0 13px,#1d1711 13px 26px);">
+            <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;">
+              <span style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.22em; color:rgba(202,191,174,.35);">POV&nbsp;DA&nbsp;DESCIDA · ARRASTA UM VÍDEO</span>
+            </div>
+            <div style="position:absolute; inset:0; background:linear-gradient(rgba(19,16,12,.55), rgba(19,16,12,0) 30%, rgba(19,16,12,.15) 55%, #13100c);"></div>
+            <!-- top bar -->
+            <div style="position:absolute; top:54px; left:18px; right:18px; display:flex; align-items:center; justify-content:space-between;">
+              <div style="width:34px; height:34px; border-radius:50%; background:rgba(13,10,7,.5); backdrop-filter:blur(8px); border:1px solid rgba(245,238,228,.14); display:flex; align-items:center; justify-content:center;">
+                <svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M7 1L1.5 7.5 7 14" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.22em; color:rgba(255,255,255,.8);">PENA NEGRA · LOUSÃ</div>
+              <div style="width:34px; height:34px; border-radius:50%; background:rgba(13,10,7,.5); backdrop-filter:blur(8px); border:1px solid rgba(245,238,228,.14); display:flex; align-items:center; justify-content:center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+              </div>
+            </div>
+            <!-- big time -->
+            <div style="position:absolute; left:20px; right:20px; bottom:22px;">
+              <div style="display:inline-flex; align-items:center; gap:7px; background:#d07a43; padding:5px 11px; border-radius:9px; margin-bottom:12px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#1a0f06"><path d="M12 2l2.6 7.5H22l-6 4.6 2.3 7.4L12 17l-6.3 4.5L8 14.1 2 9.5h7.4z"/></svg>
+                <span style="font-family:'Geist Mono',monospace; font-size:11px; font-weight:600; letter-spacing:.12em; color:#1a0f06;">NOVO RECORDE</span>
+              </div>
+              <div style="font-size:74px; font-weight:900; letter-spacing:-.04em; line-height:.9;">2:14<span style="font-size:40px; color:#cabfae;">.8</span></div>
+              <div style="font-family:'Geist Mono',monospace; font-size:12px; color:#cabfae; margin-top:8px;">−0.9s sobre o teu melhor · P2 de 38</div>
+            </div>
+          </div>
+
+          <!-- metric carousel -->
+          <div style="display:flex; gap:11px; overflow-x:auto; padding:18px 20px 4px; scroll-snap-type:x mandatory;">
+            <div style="scroll-snap-align:start; flex-shrink:0; width:118px; background:#211c16; border:1px solid rgba(245,238,228,.07); border-radius:16px; padding:15px;">
+              <div style="font-size:34px; font-weight:800; letter-spacing:-.03em; color:#3d7bff;">54</div>
+              <div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.14em; color:#8a7f70; margin-top:4px;">VEL MÁX · KM/H</div>
+            </div>
+            <div style="scroll-snap-align:start; flex-shrink:0; width:118px; background:#211c16; border:1px solid rgba(245,238,228,.07); border-radius:16px; padding:15px;">
+              <div style="font-size:34px; font-weight:800; letter-spacing:-.03em;">312</div>
+              <div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.14em; color:#8a7f70; margin-top:4px;">DESNÍVEL · M</div>
+            </div>
+            <div style="scroll-snap-align:start; flex-shrink:0; width:118px; background:#211c16; border:1px solid rgba(245,238,228,.07); border-radius:16px; padding:15px;">
+              <div style="font-size:34px; font-weight:800; letter-spacing:-.03em; color:#d07a43;">1.8</div>
+              <div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.14em; color:#8a7f70; margin-top:4px;">G MÁX</div>
+            </div>
+            <div style="scroll-snap-align:start; flex-shrink:0; width:118px; background:#211c16; border:1px solid rgba(245,238,228,.07); border-radius:16px; padding:15px;">
+              <div style="font-size:34px; font-weight:800; letter-spacing:-.03em;">4.1</div>
+              <div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.14em; color:#8a7f70; margin-top:4px;">AR TOTAL · S</div>
+            </div>
+          </div>
+
+          <!-- where you gained time -->
+          <div style="padding:22px 20px 0;">
+            <div style="font-size:18px; font-weight:700; letter-spacing:-.01em;">Onde ganhaste tempo</div>
+            <div style="font-family:'Geist Mono',monospace; font-size:11px; color:#8a7f70; margin-top:4px;">delta por sector vs recorde</div>
+
+            <div style="display:flex; align-items:flex-end; gap:14px; height:150px; margin-top:24px; padding-bottom:1px; border-bottom:1px dashed rgba(245,238,228,.14); position:relative;">
+              <div style="position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(245,238,228,.12);"></div>
+              <!-- bars: up=slower(clay), down=faster(green); baseline center -->
+              <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; position:relative;">
+                <div style="position:absolute; bottom:50%; width:100%; display:flex; justify-content:center;"><div style="width:60%; height:24px; border-radius:6px 6px 0 0; background:#e0654a; transform-origin:bottom; animation:fl-bar .6s ease forwards;"></div></div>
+                <div style="position:absolute; bottom:calc(50% + 30px); font-family:'Geist Mono',monospace; font-size:11px; font-weight:600; color:#e0654a;">+0.4</div>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; position:relative;">
+                <div style="position:absolute; top:50%; width:100%; display:flex; justify-content:center;"><div style="width:60%; height:48px; border-radius:0 0 6px 6px; background:#6fae5f; transform-origin:top; animation:fl-bar .6s ease forwards .08s;"></div></div>
+                <div style="position:absolute; top:calc(50% + 54px); font-family:'Geist Mono',monospace; font-size:11px; font-weight:600; color:#6fae5f;">−0.8</div>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; position:relative;">
+                <div style="position:absolute; bottom:50%; width:100%; display:flex; justify-content:center;"><div style="width:60%; height:36px; border-radius:6px 6px 0 0; background:#e0654a; transform-origin:bottom; animation:fl-bar .6s ease forwards .16s;"></div></div>
+                <div style="position:absolute; bottom:calc(50% + 42px); font-family:'Geist Mono',monospace; font-size:11px; font-weight:600; color:#e0654a;">+0.6</div>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; position:relative;">
+                <div style="position:absolute; top:50%; width:100%; display:flex; justify-content:center;"><div style="width:60%; height:42px; border-radius:0 0 6px 6px; background:#6fae5f; transform-origin:top; animation:fl-bar .6s ease forwards .24s;"></div></div>
+                <div style="position:absolute; top:calc(50% + 48px); font-family:'Geist Mono',monospace; font-size:11px; font-weight:600; color:#6fae5f;">−0.7</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:14px; margin-top:10px;">
+              <div style="flex:1; text-align:center; font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">FLORESTA</div>
+              <div style="flex:1; text-align:center; font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">RAÍZES</div>
+              <div style="flex:1; text-align:center; font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">PEDRAS</div>
+              <div style="flex:1; text-align:center; font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">SALTO</div>
+            </div>
+          </div>
+
+          <!-- mini map -->
+          <div style="margin:22px 20px 0; display:flex; align-items:center; gap:14px; background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:18px; padding:14px;">
+            <div style="width:74px; height:74px; border-radius:14px; overflow:hidden; flex-shrink:0; position:relative; background:
+                 repeating-linear-gradient(50deg, rgba(245,238,228,.04) 0 1px, transparent 1px 14px), #100d0a;">
+              <img src="https://a.basemaps.cartocdn.com/dark_all/15/15634/12393.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.12), rgba(19,16,12,.45)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.12), transparent 60%);"></div><svg viewBox="0 0 74 74" width="100%" height="100%"><path d="M14,16 C26,38 22,52 38,52 C54,52 50,26 62,40" fill="none" stroke="#3d7bff" stroke-width="2.5" stroke-linecap="round"/><circle cx="14" cy="16" r="3.5" fill="#6fae5f"/><circle cx="62" cy="40" r="3.5" fill="#d07a43"/></svg>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:14px; font-weight:700;">Mapa da pista</div>
+              <div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70; margin-top:3px;">4 sectores · 1.84 km · 3 saltos</div>
+            </div>
+            <span style="font-family:'Geist Mono',monospace; font-size:10px; color:#3d7bff;">VER ›</span>
+          </div>
+
+          <!-- AI editorial quote -->
+          <div style="margin:22px 20px 0; border-left:2px solid #3d7bff; padding:4px 0 4px 16px;">
+            <div style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.2em; color:#6699ff; margin-bottom:10px;">FAST LANE · IA</div>
+            <p style="margin:0; font-size:18px; line-height:1.45; font-weight:600; letter-spacing:-.01em; font-style:italic;">“As Raízes foram o teu sector. Repete a linha alta nas Pedras e baixas para 2:13.”</p>
+            <button style="margin-top:16px; font-family:'Archivo'; font-size:13px; font-weight:600; color:#fff; background:#3d7bff; border:none; border-radius:11px; padding:11px 18px; box-shadow:0 6px 16px rgba(61,123,255,.32);">Falar com a IA</button>
+          </div>
+
+          <div style="height:90px;"></div>
+
+          <!-- bottom nav -->
+          <div style="position:sticky; bottom:0; z-index:7; padding:10px 22px 24px; background:linear-gradient(rgba(19,16,12,0), #13100c 38%); display:flex; align-items:flex-end; justify-content:space-between;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+              <span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">FEED</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#d07a43;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>
+              <span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">TRILHOS</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; transform:translateY(-8px);">
+              <div style="width:54px; height:54px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #e0654a, #c14628); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(224,101,74,.45); border:3px solid #13100c;">
+                <span style="width:16px; height:16px; border-radius:50%; background:#fff;"></span>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.7 5L19 9.7l-5.3 1.6L12 16l-1.7-4.7L5 9.7 10.3 8z"/></svg>
+              <span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">IA</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+              <span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">PERFIL</span>
+            </div>
+          </div>
+
+        </div>
+      </x-import>
+    </div>
+
+  </div>
+
+  <!-- ===================== SECTION: SOCIAL ===================== -->
+  <div style="max-width:1120px; margin:84px auto 0;">
+    <div style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.24em; color:#6699ff; margin-bottom:8px;">01 · SOCIAL</div>
+    <h2 style="margin:0 0 4px; font-size:30px; font-weight:800; letter-spacing:-.02em;">Comunidade &amp; trilhos</h2>
+    <p style="margin:0 0 30px; font-size:14px; color:#a89c8c; max-width:560px; line-height:1.5;">O coração social: vê as descidas dos amigos, dá kudos e persegue tempos. Os trilhos têm leaderboards — cada sector é uma corrida.</p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:56px;">
+
+      <!-- FEED -->
+      <div style="display:flex; flex-direction:column; gap:16px; width:390px;">
+        <div><div style="font-size:18px; font-weight:700;">Feed</div><div style="font-size:13px; color:#a89c8c; margin-top:2px;">Descidas dos amigos, kudos e PRs.</div></div>
+        <x-import component="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" width="{{ 390 }}" height="{{ 844 }}" hint-size="390px,844px">
+          <div style="min-height:100%; background:radial-gradient(135% 52% at 50% 113%, rgba(199,107,58,.15), transparent 60%), linear-gradient(180deg, #13100c 0%, #150f0a 55%, #1a1209 100%); color:#f4efe7; font-family:'Archivo',sans-serif; position:relative;">
+            <div style="position:sticky; top:0; z-index:6; padding:54px 18px 10px; background:linear-gradient(#13100c, rgba(19,16,12,.88)); backdrop-filter:blur(10px);">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <h2 style="margin:0; font-size:28px; font-weight:800; letter-spacing:-.02em;">Feed</h2>
+                <div style="display:flex; gap:8px;">
+                  <div style="width:34px; height:34px; border-radius:50%; background:#241e17; border:1px solid rgba(245,238,228,.08); display:flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#cabfae" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></div>
+                  <div style="width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#6699ff,#2a55c0);"></div>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:14px;">
+                <span style="font-family:'Geist Mono',monospace; font-size:11px; padding:7px 13px; border-radius:9px; background:#3d7bff; color:#fff;">AMIGOS</span>
+                <span style="font-family:'Geist Mono',monospace; font-size:11px; padding:7px 13px; border-radius:9px; background:#241e17; color:#a89c8c;">PERTO</span>
+                <span style="font-family:'Geist Mono',monospace; font-size:11px; padding:7px 13px; border-radius:9px; background:#241e17; color:#a89c8c;">CLUBE</span>
+              </div>
+            </div>
+            <div style="padding:6px 18px 0;">
+              <!-- stories -->
+              <div style="display:flex; gap:14px; overflow-x:auto; padding:8px 0 14px;">
+                <div style="display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0;"><div style="width:56px; height:56px; border-radius:50%; padding:2px; background:linear-gradient(135deg,#6fae5f,#3d7bff);"><div style="width:100%; height:100%; border-radius:50%; border:2px solid #13100c; background:radial-gradient(circle at 30% 25%,#d07a43,#8a4a22);"></div></div><span style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">Rita</span></div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0;"><div style="width:56px; height:56px; border-radius:50%; padding:2px; background:linear-gradient(135deg,#6fae5f,#3d7bff);"><div style="width:100%; height:100%; border-radius:50%; border:2px solid #13100c; background:radial-gradient(circle at 30% 25%,#6699ff,#2a55c0);"></div></div><span style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">Diogo</span></div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0;"><div style="width:56px; height:56px; border-radius:50%; padding:2px; background:#241e17;"><div style="width:100%; height:100%; border-radius:50%; border:2px solid #13100c; background:radial-gradient(circle at 30% 25%,#6fae5f,#3a6b2e);"></div></div><span style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">Inês</span></div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0;"><div style="width:56px; height:56px; border-radius:50%; padding:2px; background:#241e17;"><div style="width:100%; height:100%; border-radius:50%; border:2px solid #13100c; background:radial-gradient(circle at 30% 25%,#c79a5a,#7a5a2e);"></div></div><span style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">Nuno</span></div>
+              </div>
+              <!-- card 1 -->
+              <div style="background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:20px; overflow:hidden; margin-bottom:16px;">
+                <div style="display:flex; align-items:center; gap:11px; padding:14px 15px 12px;">
+                  <div style="width:40px; height:40px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#d07a43,#8a4a22); flex-shrink:0;"></div>
+                  <div style="flex:1;"><div style="font-size:14px; font-weight:700;">Rita Salgueiro</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70; margin-top:2px;">Pena Negra · há 1h</div></div>
+                  <span style="font-family:'Geist Mono',monospace; font-size:10px; font-weight:600; color:#0d1a0a; background:#6fae5f; padding:4px 8px; border-radius:7px;">NOVO PR</span>
+                </div>
+                <div style="position:relative; height:168px; background:radial-gradient(120% 90% at 25% 8%, rgba(61,123,255,.12), transparent 58%), repeating-linear-gradient(57deg, rgba(245,238,228,.028) 0 1px, transparent 1px 20px), #100d0a;">
+                  <img src="https://a.basemaps.cartocdn.com/dark_all/15/15633/12393.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.12), rgba(19,16,12,.45)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.12), transparent 60%);"></div><svg viewBox="0 0 360 168" width="100%" height="100%" style="position:absolute; inset:0;"><path d="M40,34 C76,84 92,128 126,128 C166,128 192,58 226,58 C262,58 300,120 320,150" fill="none" stroke="#3d7bff" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="34" r="5" fill="#13100c" stroke="#6fae5f" stroke-width="2.5"/><circle cx="320" cy="150" r="5" fill="#13100c" stroke="#d07a43" stroke-width="2.5"/></svg>
+                  <div style="position:absolute; left:13px; bottom:13px; background:rgba(13,10,7,.62); backdrop-filter:blur(8px); border:1px solid rgba(245,238,228,.1); border-radius:11px; padding:7px 11px;"><span style="font-size:20px; font-weight:800; letter-spacing:-.02em;">2:11.4</span></div>
+                </div>
+                <div style="display:flex; padding:13px 15px; gap:18px; border-bottom:1px solid rgba(245,238,228,.06);">
+                  <div><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">VEL MÁX</div><div style="font-size:15px; font-weight:700; margin-top:2px;">56 km/h</div></div>
+                  <div><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">DESNÍVEL</div><div style="font-size:15px; font-weight:700; margin-top:2px;">−312 m</div></div>
+                  <div><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">RANK</div><div style="font-size:15px; font-weight:700; margin-top:2px; color:#6fae5f;">P1 / 38</div></div>
+                </div>
+                <div style="display:flex; align-items:center; padding:11px 15px; gap:18px;">
+                  <div style="display:flex; align-items:center; gap:6px; color:#d07a43;"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4 5 9a5 5 0 01-10 0c0-1.5.6-2.8 1.3-3.8C8.8 8 9 9 10 9.5 9.5 7 11 4 12 2z"/></svg><span style="font-size:13px; font-weight:600;">24</span></div>
+                  <div style="display:flex; align-items:center; gap:6px; color:#a89c8c;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 01-11.5 7.2L4 20l1-5A8 8 0 1121 12z"/></svg><span style="font-size:13px; font-weight:600;">3</span></div>
+                  <span style="margin-left:auto; font-family:'Geist Mono',monospace; font-size:11px; color:#3d7bff;">ANÁLISE ›</span>
+                </div>
+              </div>
+              <!-- card 2 (compact) -->
+              <div style="background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:20px; overflow:hidden; margin-bottom:16px;">
+                <div style="display:flex; align-items:center; gap:11px; padding:14px 15px 12px;">
+                  <div style="width:40px; height:40px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#6699ff,#2a55c0); flex-shrink:0;"></div>
+                  <div style="flex:1;"><div style="font-size:14px; font-weight:700;">Diogo Marques</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70; margin-top:2px;">Cabeço da Neve · há 3h</div></div>
+                  <span style="font-family:'Geist Mono',monospace; font-size:10px; color:#a89c8c;">P4 / 52</span>
+                </div>
+                <div style="position:relative; height:150px; background:radial-gradient(120% 90% at 70% 10%, rgba(208,122,67,.1), transparent 58%), repeating-linear-gradient(-40deg, rgba(245,238,228,.028) 0 1px, transparent 1px 22px), #100d0a;">
+                  <img src="https://a.basemaps.cartocdn.com/dark_all/15/15635/12392.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.12), rgba(19,16,12,.45)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.12), transparent 60%);"></div><svg viewBox="0 0 360 150" width="100%" height="100%" style="position:absolute; inset:0;"><path d="M50,30 C90,30 100,90 140,90 C180,90 180,40 220,55 C260,70 290,120 320,118" fill="none" stroke="#d07a43" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="30" r="5" fill="#13100c" stroke="#6fae5f" stroke-width="2.5"/><circle cx="320" cy="118" r="5" fill="#13100c" stroke="#d07a43" stroke-width="2.5"/></svg>
+                  <div style="position:absolute; left:13px; bottom:13px; background:rgba(13,10,7,.62); backdrop-filter:blur(8px); border:1px solid rgba(245,238,228,.1); border-radius:11px; padding:7px 11px;"><span style="font-size:20px; font-weight:800; letter-spacing:-.02em;">3:02.7</span></div>
+                </div>
+                <div style="display:flex; align-items:center; padding:11px 15px; gap:18px;">
+                  <div style="display:flex; align-items:center; gap:6px; color:#8a7f70;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2s5 4 5 9a5 5 0 01-10 0c0-1.5.6-2.8 1.3-3.8C8.8 8 9 9 10 9.5 9.5 7 11 4 12 2z"/></svg><span style="font-size:13px; font-weight:600;">11</span></div>
+                  <div style="display:flex; align-items:center; gap:6px; color:#8a7f70;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 01-11.5 7.2L4 20l1-5A8 8 0 1121 12z"/></svg><span style="font-size:13px; font-weight:600;">1</span></div>
+                  <span style="margin-left:auto; font-family:'Geist Mono',monospace; font-size:11px; color:#3d7bff;">ANÁLISE ›</span>
+                </div>
+              </div>
+              <div style="height:80px;"></div>
+            </div>
+            <div style="position:sticky; bottom:0; z-index:7; padding:10px 22px 24px; background:linear-gradient(rgba(19,16,12,0), #13100c 38%); display:flex; align-items:flex-end; justify-content:space-between;">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#3d7bff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">FEED</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">TRILHOS</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; transform:translateY(-8px);"><div style="width:54px; height:54px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #e0654a, #c14628); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(224,101,74,.45); border:3px solid #13100c;"><span style="width:16px; height:16px; border-radius:50%; background:#fff;"></span></div></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.7 5L19 9.7l-5.3 1.6L12 16l-1.7-4.7L5 9.7 10.3 8z"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">IA</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">PERFIL</span></div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+
+      <!-- TRILHOS -->
+      <div style="display:flex; flex-direction:column; gap:16px; width:390px;">
+        <div><div style="font-size:18px; font-weight:700;">Trilhos &amp; leaderboard</div><div style="font-size:13px; color:#a89c8c; margin-top:2px;">Descobre pistas e luta pelo KOM de cada sector.</div></div>
+        <x-import component="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" width="{{ 390 }}" height="{{ 844 }}" hint-size="390px,844px">
+          <div style="min-height:100%; background:radial-gradient(135% 52% at 50% 113%, rgba(199,107,58,.15), transparent 60%), linear-gradient(180deg, #13100c 0%, #150f0a 55%, #1a1209 100%); color:#f4efe7; font-family:'Archivo',sans-serif; position:relative;">
+            <div style="position:sticky; top:0; z-index:6; padding:54px 18px 10px; background:linear-gradient(#13100c, rgba(19,16,12,.88)); backdrop-filter:blur(10px);">
+              <h2 style="margin:0 0 12px; font-size:28px; font-weight:800; letter-spacing:-.02em;">Trilhos</h2>
+              <div style="display:flex; align-items:center; gap:10px; background:#1a1510; border:1px solid rgba(245,238,228,.08); border-radius:12px; padding:10px 13px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8a7f70" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+                <span style="font-family:'Geist Mono',monospace; font-size:12px; color:#8a7f70;">Procurar pista ou zona…</span>
+              </div>
+            </div>
+            <div style="padding:8px 18px 0;">
+              <!-- featured -->
+              <div style="border-radius:20px; overflow:hidden; border:1px solid rgba(245,238,228,.08); margin-bottom:18px;">
+                <div style="position:relative; height:140px; background:radial-gradient(120% 90% at 25% 8%, rgba(61,123,255,.16), transparent 58%), repeating-linear-gradient(57deg, rgba(245,238,228,.03) 0 1px, transparent 1px 18px), #100d0a;">
+                  <img src="https://a.basemaps.cartocdn.com/dark_all/15/15634/12392.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.12), rgba(19,16,12,.45)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.12), transparent 60%);"></div><svg viewBox="0 0 360 140" width="100%" height="100%" style="position:absolute; inset:0;"><path d="M36,30 C80,80 90,116 130,116 C170,116 196,46 230,46 C266,46 308,108 330,124" fill="none" stroke="#3d7bff" stroke-width="3" stroke-linecap="round"/></svg>
+                  <div style="position:absolute; left:14px; top:14px; display:flex; gap:7px;"><span style="font-family:'Geist Mono',monospace; font-size:10px; font-weight:600; background:#3d7bff; color:#fff; padding:4px 8px; border-radius:7px;">BLUE</span><span style="font-family:'Geist Mono',monospace; font-size:10px; background:rgba(13,10,7,.6); backdrop-filter:blur(6px); color:#cabfae; padding:4px 8px; border-radius:7px;">1.84 km · −312 m</span></div>
+                  <div style="position:absolute; left:14px; bottom:12px;"><div style="font-size:22px; font-weight:800; letter-spacing:-.02em;">Pena Negra</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#cabfae;">Lousã, Serra · 4 sectores</div></div>
+                </div>
+                <div style="padding:14px 15px; background:#1a1510;">
+                  <div style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.2em; color:#8a7f70; margin-bottom:12px;">LEADERBOARD · ESTE MÊS</div>
+                  <div style="display:flex; align-items:center; gap:11px; margin-bottom:11px;"><span style="font-family:'Geist Mono',monospace; font-size:13px; font-weight:600; color:#d07a43; width:18px;">1</span><div style="width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#d07a43,#8a4a22);"></div><span style="flex:1; font-size:13px; font-weight:600;">Rita Salgueiro</span><span style="font-family:'Geist Mono',monospace; font-size:13px; font-weight:700;">2:11.4</span></div>
+                  <div style="display:flex; align-items:center; gap:11px; margin-bottom:11px;"><span style="font-family:'Geist Mono',monospace; font-size:13px; font-weight:600; color:#cabfae; width:18px;">2</span><div style="width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#6699ff,#2a55c0);"></div><span style="flex:1; font-size:13px; font-weight:600; color:#6699ff;">Tu</span><span style="font-family:'Geist Mono',monospace; font-size:13px; font-weight:700; color:#6699ff;">2:14.8</span></div>
+                  <div style="display:flex; align-items:center; gap:11px;"><span style="font-family:'Geist Mono',monospace; font-size:13px; font-weight:600; color:#8a7f70; width:18px;">3</span><div style="width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#6fae5f,#3a6b2e);"></div><span style="flex:1; font-size:13px; font-weight:600;">Inês Costa</span><span style="font-family:'Geist Mono',monospace; font-size:13px; font-weight:700;">2:16.0</span></div>
+                </div>
+              </div>
+              <!-- trail rows -->
+              <div style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.2em; color:#8a7f70; margin-bottom:12px;">PERTO DE TI</div>
+              <div style="display:flex; align-items:center; gap:13px; padding:12px 4px; border-bottom:1px solid rgba(245,238,228,.06);">
+                <div style="width:46px; height:46px; border-radius:12px; overflow:hidden; flex-shrink:0; position:relative; background:repeating-linear-gradient(50deg, rgba(245,238,228,.04) 0 1px, transparent 1px 11px), #100d0a;"><img src="https://a.basemaps.cartocdn.com/dark_all/15/15633/12392.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.12), rgba(19,16,12,.45)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.12), transparent 60%);"></div><svg viewBox="0 0 46 46" width="100%" height="100%"><path d="M8,12 C16,28 14,34 24,34 C34,34 30,16 40,26" fill="none" stroke="#d07a43" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+                <div style="flex:1;"><div style="font-size:14px; font-weight:700;">Cabeço da Neve</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70; margin-top:2px;">Viseu · 2.9 km · <span style="color:#d07a43;">BLACK</span></div></div>
+                <div style="text-align:right;"><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">O TEU MELHOR</div><div style="font-size:13px; font-weight:700;">3:02.7</div></div>
+              </div>
+              <div style="display:flex; align-items:center; gap:13px; padding:12px 4px; border-bottom:1px solid rgba(245,238,228,.06);">
+                <div style="width:46px; height:46px; border-radius:12px; overflow:hidden; flex-shrink:0; position:relative; background:repeating-linear-gradient(50deg, rgba(245,238,228,.04) 0 1px, transparent 1px 11px), #100d0a;"><img src="https://a.basemaps.cartocdn.com/dark_all/15/15633/12392.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.12), rgba(19,16,12,.45)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.12), transparent 60%);"></div><svg viewBox="0 0 46 46" width="100%" height="100%"><path d="M8,14 C18,14 16,30 26,30 C36,30 34,18 40,24" fill="none" stroke="#6fae5f" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+                <div style="flex:1;"><div style="font-size:14px; font-weight:700;">Trilho da Pena</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70; margin-top:2px;">Sintra · 1.2 km · <span style="color:#6fae5f;">GREEN</span></div></div>
+                <div style="text-align:right;"><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">O TEU MELHOR</div><div style="font-size:13px; font-weight:700; color:#6f6356;">—</div></div>
+              </div>
+              <div style="display:flex; align-items:center; gap:13px; padding:12px 4px;">
+                <div style="width:46px; height:46px; border-radius:12px; overflow:hidden; flex-shrink:0; position:relative; background:repeating-linear-gradient(50deg, rgba(245,238,228,.04) 0 1px, transparent 1px 11px), #100d0a;"><img src="https://a.basemaps.cartocdn.com/dark_all/15/15633/12392.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.12), rgba(19,16,12,.45)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.12), transparent 60%);"></div><svg viewBox="0 0 46 46" width="100%" height="100%"><path d="M8,10 C14,26 18,32 24,30 C32,28 30,14 40,28" fill="none" stroke="#3d7bff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+                <div style="flex:1;"><div style="font-size:14px; font-weight:700;">Madeira · Norte</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70; margin-top:2px;">Funchal · 3.4 km · <span style="color:#3d7bff;">BLUE</span></div></div>
+                <div style="text-align:right;"><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">O TEU MELHOR</div><div style="font-size:13px; font-weight:700;">4:41.2</div></div>
+              </div>
+              <div style="height:80px;"></div>
+            </div>
+            <div style="position:sticky; bottom:0; z-index:7; padding:10px 22px 24px; background:linear-gradient(rgba(19,16,12,0), #13100c 38%); display:flex; align-items:flex-end; justify-content:space-between;">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">FEED</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#3d7bff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">TRILHOS</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; transform:translateY(-8px);"><div style="width:54px; height:54px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #e0654a, #c14628); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(224,101,74,.45); border:3px solid #13100c;"><span style="width:16px; height:16px; border-radius:50%; background:#fff;"></span></div></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.7 5L19 9.7l-5.3 1.6L12 16l-1.7-4.7L5 9.7 10.3 8z"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">IA</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">PERFIL</span></div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== SECTION: PERFIL & GARAGEM ===================== -->
+  <div style="max-width:1120px; margin:84px auto 0;">
+    <div style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.24em; color:#d07a43; margin-bottom:8px;">02 · PERFIL &amp; GARAGEM</div>
+    <h2 style="margin:0 0 4px; font-size:30px; font-weight:800; letter-spacing:-.02em;">A tua garagem</h2>
+    <p style="margin:0 0 30px; font-size:14px; color:#a89c8c; max-width:560px; line-height:1.5;">O teu perfil e as tuas bikes, com setup guardado: pressão de pneus, forqueta, amortecedor, sag e rebound. Cada descida regista que setup usaste.</p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:56px;">
+      <div style="display:flex; flex-direction:column; gap:16px; width:390px;">
+        <div><div style="font-size:18px; font-weight:700;">Perfil &amp; bikes</div><div style="font-size:13px; color:#a89c8c; margin-top:2px;">Setup ativo + histórico por bike.</div></div>
+        <x-import component="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" width="{{ 390 }}" height="{{ 844 }}" hint-size="390px,844px">
+          <div style="min-height:100%; background:radial-gradient(135% 52% at 50% 113%, rgba(199,107,58,.15), transparent 60%), linear-gradient(180deg, #13100c 0%, #150f0a 55%, #1a1209 100%); color:#f4efe7; font-family:'Archivo',sans-serif; position:relative;">
+            <!-- profile hero -->
+            <div style="padding:56px 18px 18px; background:radial-gradient(120% 70% at 50% 0%, rgba(61,123,255,.12), transparent 60%);">
+              <div style="display:flex; align-items:center; gap:15px;">
+                <div style="width:72px; height:72px; border-radius:50%; padding:2.5px; background:linear-gradient(135deg,#3d7bff,#d07a43); flex-shrink:0;"><div style="width:100%; height:100%; border-radius:50%; border:3px solid #13100c; background:radial-gradient(circle at 30% 25%,#6699ff,#2a55c0);"></div></div>
+                <div style="flex:1;"><div style="font-size:22px; font-weight:800; letter-spacing:-.02em;">Tomás Vieira</div><div style="font-family:'Geist Mono',monospace; font-size:11px; color:#8a7f70; margin-top:3px;">@tomasdh · Lousã 🇵🇹</div></div>
+                <div style="width:34px; height:34px; border-radius:50%; background:#241e17; border:1px solid rgba(245,238,228,.08); display:flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#cabfae" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.3l2-1.5-2-3.5-2.4 1a7 7 0 00-2.3-1.3L13.5 2h-3l-.4 2.6a7 7 0 00-2.3 1.3l-2.4-1-2 3.5 2 1.5A7 7 0 005 12c0 .4 0 .9.1 1.3l-2 1.5 2 3.5 2.4-1a7 7 0 002.3 1.3l.4 2.6h3l.4-2.6a7 7 0 002.3-1.3l2.4 1 2-3.5-2-1.5c.1-.4.1-.9.1-1.3z"/></svg></div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1px; margin-top:20px; background:rgba(245,238,228,.07); border:1px solid rgba(245,238,228,.07); border-radius:16px; overflow:hidden;">
+                <div style="background:#1a1510; padding:13px 8px; text-align:center;"><div style="font-size:20px; font-weight:800;">248</div><div style="font-family:'Geist Mono',monospace; font-size:8px; color:#8a7f70; margin-top:3px;">DESCIDAS</div></div>
+                <div style="background:#1a1510; padding:13px 8px; text-align:center;"><div style="font-size:20px; font-weight:800; color:#6fae5f;">17</div><div style="font-family:'Geist Mono',monospace; font-size:8px; color:#8a7f70; margin-top:3px;">PRs</div></div>
+                <div style="background:#1a1510; padding:13px 8px; text-align:center;"><div style="font-size:20px; font-weight:800;">1.2k</div><div style="font-family:'Geist Mono',monospace; font-size:8px; color:#8a7f70; margin-top:3px;">KM</div></div>
+                <div style="background:#1a1510; padding:13px 8px; text-align:center;"><div style="font-size:20px; font-weight:800;">84k</div><div style="font-family:'Geist Mono',monospace; font-size:8px; color:#8a7f70; margin-top:3px;">M DESC.</div></div>
+              </div>
+            </div>
+            <div style="padding:6px 18px 0;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin:12px 0 14px;">
+                <div style="font-size:18px; font-weight:800; letter-spacing:-.01em;">A minha garagem</div>
+                <span style="font-family:'Geist Mono',monospace; font-size:11px; color:#3d7bff;">+ BIKE</span>
+              </div>
+              <!-- bike expanded -->
+              <div style="background:#1a1510; border:1px solid rgba(61,123,255,.25); border-radius:20px; overflow:hidden; margin-bottom:14px;">
+                <div style="display:flex; align-items:center; gap:13px; padding:15px;">
+                  <div style="width:54px; height:54px; border-radius:13px; flex-shrink:0; background:repeating-linear-gradient(45deg,#2b241c 0 7px,#241e17 7px 14px); display:flex; align-items:center; justify-content:center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#cabfae" stroke-width="1.5"><circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="M6 17l5-9h5l-3 9M9 8h5"/></svg></div>
+                  <div style="flex:1;"><div style="font-size:16px; font-weight:800; letter-spacing:-.01em;">Propain Tyee</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70; margin-top:3px;">Enduro · 29&quot; · 160mm</div></div>
+                  <span style="font-family:'Geist Mono',monospace; font-size:9px; font-weight:600; color:#0a1426; background:#3d7bff; padding:4px 8px; border-radius:7px;">ATIVA</span>
+                </div>
+                <div style="padding:0 15px 15px;">
+                  <div style="font-family:'Geist Mono',monospace; font-size:9px; letter-spacing:.2em; color:#8a7f70; margin-bottom:11px;">SETUP GUARDADO</div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+                    <div style="background:#211c16; border-radius:12px; padding:12px;"><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">PNEUS F / R</div><div style="font-size:18px; font-weight:800; margin-top:5px;">22<span style="color:#6f6356;">/</span>25<span style="font-size:10px; font-weight:500; color:#8a7f70; margin-left:3px;">psi</span></div></div>
+                    <div style="background:#211c16; border-radius:12px; padding:12px;"><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">FORQUETA</div><div style="font-size:18px; font-weight:800; margin-top:5px;">78<span style="font-size:10px; font-weight:500; color:#8a7f70; margin-left:3px;">psi · 22% sag</span></div></div>
+                    <div style="background:#211c16; border-radius:12px; padding:12px;"><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">AMORTECEDOR</div><div style="font-size:18px; font-weight:800; margin-top:5px;">185<span style="font-size:10px; font-weight:500; color:#8a7f70; margin-left:3px;">psi · 30% sag</span></div></div>
+                    <div style="background:#211c16; border-radius:12px; padding:12px;"><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70;">REBOUND F / R</div><div style="font-size:18px; font-weight:800; margin-top:5px;">8<span style="color:#6f6356;">/</span>6<span style="font-size:10px; font-weight:500; color:#8a7f70; margin-left:3px;">clk</span></div></div>
+                  </div>
+                  <button style="width:100%; margin-top:12px; font-family:'Archivo'; font-size:13px; font-weight:600; color:#cabfae; background:#241e17; border:1px solid rgba(245,238,228,.08); border-radius:11px; padding:11px;">Editar setup</button>
+                </div>
+              </div>
+              <!-- bike collapsed -->
+              <div style="background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:18px; display:flex; align-items:center; gap:13px; padding:15px; margin-bottom:14px;">
+                <div style="width:46px; height:46px; border-radius:12px; flex-shrink:0; background:repeating-linear-gradient(45deg,#2b241c 0 7px,#241e17 7px 14px); display:flex; align-items:center; justify-content:center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8a7f70" stroke-width="1.5"><circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="M6 17l5-9h5l-3 9M9 8h5"/></svg></div>
+                <div style="flex:1;"><div style="font-size:15px; font-weight:700;">Commencal Meta HT</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70; margin-top:3px;">Hardtail · 27.5&quot; · 140mm</div></div>
+                <svg width="7" height="13" viewBox="0 0 7 13" fill="none"><path d="M1 1l5 5.5L1 12" stroke="#6f6356" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <button style="width:100%; font-family:'Archivo'; font-size:14px; font-weight:600; color:#3d7bff; background:rgba(61,123,255,.1); border:1px dashed rgba(61,123,255,.4); border-radius:16px; padding:15px;">+ Adicionar bike</button>
+              <div style="height:80px;"></div>
+            </div>
+            <div style="position:sticky; bottom:0; z-index:7; padding:10px 22px 24px; background:linear-gradient(rgba(19,16,12,0), #13100c 38%); display:flex; align-items:flex-end; justify-content:space-between;">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">FEED</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">TRILHOS</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; transform:translateY(-8px);"><div style="width:54px; height:54px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #e0654a, #c14628); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(224,101,74,.45); border:3px solid #13100c;"><span style="width:16px; height:16px; border-radius:50%; background:#fff;"></span></div></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#8a7f70;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.7 5L19 9.7l-5.3 1.6L12 16l-1.7-4.7L5 9.7 10.3 8z"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">IA</span></div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px; color:#3d7bff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg><span style="font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:.1em;">PERFIL</span></div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SECTION: GRAVAR ===================== -->
+  <div style="max-width:1120px; margin:84px auto 0;">
+    <div style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.24em; color:#e0654a; margin-bottom:8px;">03 · GRAVAR</div>
+    <h2 style="margin:0 0 4px; font-size:30px; font-weight:800; letter-spacing:-.02em;">Gravar &amp; criar pistas</h2>
+    <p style="margin:0 0 30px; font-size:14px; color:#a89c8c; max-width:560px; line-height:1.5;">Modo de descida em ecrã cheio para olhares de relance, e criação de pistas por GPS — defines início, checkpoints e fim a partir do traçado gravado.</p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:56px;">
+
+      <!-- GRAVAÇÃO AO VIVO -->
+      <div style="display:flex; flex-direction:column; gap:16px; width:390px;">
+        <div><div style="font-size:18px; font-weight:700;">Gravação ao vivo</div><div style="font-size:13px; color:#a89c8c; margin-top:2px;">Velocidade gigante, sector atual, mapa.</div></div>
+        <x-import component="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" width="{{ 390 }}" height="{{ 844 }}" hint-size="390px,844px">
+          <div style="min-height:100%; background:radial-gradient(130% 60% at 50% 0%, rgba(224,101,74,.1), transparent 55%), radial-gradient(120% 50% at 50% 100%, rgba(61,123,255,.1), transparent 55%), #0d0a07; color:#f4efe7; font-family:'Archivo',sans-serif; position:relative; display:flex; flex-direction:column;">
+            <!-- rec header -->
+            <div style="padding:58px 22px 0; display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:8px;"><span style="width:9px; height:9px; border-radius:50%; background:#e0654a; box-shadow:0 0 0 4px rgba(224,101,74,.25); animation:fl-blip 1.4s ease-in-out infinite;"></span><span style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.2em; color:#e0654a;">A GRAVAR</span></div>
+              <span style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:.1em; color:#cabfae;">PENA NEGRA</span>
+            </div>
+            <!-- elapsed -->
+            <div style="text-align:center; margin-top:34px;"><div style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.2em; color:#8a7f70;">TEMPO</div><div style="font-family:'Geist Mono',monospace; font-size:30px; font-weight:600; margin-top:4px;">01:24.6</div></div>
+            <!-- big speed -->
+            <div style="text-align:center; margin-top:30px;">
+              <div style="font-size:150px; font-weight:900; letter-spacing:-.05em; line-height:.82; color:#fff;">47</div>
+              <div style="font-family:'Geist Mono',monospace; font-size:14px; letter-spacing:.3em; color:#3d7bff; margin-top:6px;">KM / H</div>
+              <div style="font-family:'Geist Mono',monospace; font-size:11px; color:#8a7f70; margin-top:10px;">máx 54 · méd 32</div>
+            </div>
+            <!-- sector -->
+            <div style="margin:32px 22px 0; background:rgba(26,21,16,.7); border:1px solid rgba(245,238,228,.08); border-radius:16px; padding:14px 16px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><span style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.18em; color:#8a7f70;">SECTOR 2 · RAÍZES</span><span style="font-family:'Geist Mono',monospace; font-size:12px; font-weight:600; color:#6fae5f;">−0.6s</span></div>
+              <div style="height:7px; border-radius:4px; background:#241e17; overflow:hidden;"><div style="height:100%; width:64%; border-radius:4px; background:linear-gradient(90deg,#6fae5f,#3d7bff);"></div></div>
+            </div>
+            <!-- mini map -->
+            <div style="margin:16px 22px 0; height:96px; border-radius:16px; overflow:hidden; border:1px solid rgba(245,238,228,.08); background:repeating-linear-gradient(57deg, rgba(245,238,228,.03) 0 1px, transparent 1px 16px), #100d0a; position:relative;">
+              <img src="https://a.basemaps.cartocdn.com/dark_all/15/15634/12393.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.12), rgba(19,16,12,.45)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.12), transparent 60%);"></div><svg viewBox="0 0 346 96" width="100%" height="100%"><path id="flLivePath" d="M30,22 C70,62 80,74 120,74 C160,74 180,30 220,38 C260,46 300,70 316,76" fill="none" stroke="rgba(245,238,228,.12)" stroke-width="5" stroke-linecap="round"/><path d="M30,22 C70,62 80,74 120,74 C160,74 180,30 220,38" fill="none" stroke="#3d7bff" stroke-width="3" stroke-linecap="round"/><circle r="6" fill="#3d7bff" stroke="#fff" stroke-width="2"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#flLivePath"/></animateMotion></circle></svg>
+            </div>
+            <div style="flex:1;"></div>
+            <!-- controls -->
+            <div style="padding:18px 30px 40px; display:flex; align-items:center; justify-content:space-between;">
+              <div style="width:58px; height:58px; border-radius:50%; background:#241e17; border:1px solid rgba(245,238,228,.1); display:flex; align-items:center; justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="#cabfae"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></div>
+              <div style="width:88px; height:88px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#e0654a,#b53d22); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(224,101,74,.5); border:4px solid #0d0a07;"><span style="width:30px; height:30px; border-radius:8px; background:#fff;"></span></div>
+              <div style="width:58px; height:58px; border-radius:50%; background:#241e17; border:1px solid rgba(245,238,228,.1); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6fae5f" stroke-width="2"><path d="M5 5v14l4-3h6l4 3V5z"/></svg><span style="font-family:'Geist Mono',monospace; font-size:7px; color:#8a7f70;">LAP</span></div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+
+      <!-- CRIAR PISTA -->
+      <div style="display:flex; flex-direction:column; gap:16px; width:390px;">
+        <div><div style="font-size:18px; font-weight:700;">Criar pista</div><div style="font-size:13px; color:#a89c8c; margin-top:2px;">Marca início, checkpoints e fim no traçado.</div></div>
+        <x-import component="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" width="{{ 390 }}" height="{{ 844 }}" hint-size="390px,844px">
+          <div style="min-height:100%; background:radial-gradient(135% 52% at 50% 113%, rgba(199,107,58,.15), transparent 60%), linear-gradient(180deg, #13100c 0%, #150f0a 55%, #1a1209 100%); color:#f4efe7; font-family:'Archivo',sans-serif; position:relative; display:flex; flex-direction:column;">
+            <!-- big map -->
+            <div style="position:relative; height:430px; background:radial-gradient(120% 90% at 30% 10%, rgba(61,123,255,.14), transparent 58%), repeating-linear-gradient(57deg, rgba(245,238,228,.03) 0 1px, transparent 1px 24px), repeating-linear-gradient(-30deg, rgba(245,238,228,.022) 0 1px, transparent 1px 30px), #100d0a;">
+              <!-- top bar -->
+              <div style="position:absolute; top:54px; left:18px; right:18px; display:flex; align-items:center; justify-content:space-between; z-index:3;">
+                <div style="width:34px; height:34px; border-radius:50%; background:rgba(13,10,7,.55); backdrop-filter:blur(8px); border:1px solid rgba(245,238,228,.12); display:flex; align-items:center; justify-content:center;"><svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M7 1L1.5 7.5 7 14" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <span style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.16em; color:rgba(255,255,255,.85);">CRIAR PISTA</span>
+                <div style="display:inline-flex; align-items:center; gap:7px; background:rgba(111,174,95,.18); border:1px solid rgba(111,174,95,.4); border-radius:9px; padding:6px 10px;"><span style="width:7px; height:7px; border-radius:50%; background:#6fae5f;"></span><span style="font-family:'Geist Mono',monospace; font-size:10px; color:#6fae5f;">GRAVADO</span></div>
+              </div>
+              <!-- recorded trace + markers -->
+              <img src="https://a.basemaps.cartocdn.com/dark_all/14/7817/6196.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.12), rgba(19,16,12,.45)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.12), transparent 60%);"></div><svg viewBox="0 0 390 430" width="100%" height="100%" style="position:absolute; inset:0;">
+                <path d="M70,70 C130,150 110,210 170,210 C230,210 250,110 300,140 C340,164 330,260 280,300 C230,340 150,320 200,370" fill="none" stroke="rgba(61,123,255,.35)" stroke-width="9" stroke-linecap="round"/>
+                <path d="M70,70 C130,150 110,210 170,210 C230,210 250,110 300,140 C340,164 330,260 280,300 C230,340 150,320 200,370" fill="none" stroke="#3d7bff" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+                <g><circle cx="70" cy="70" r="9" fill="#6fae5f" stroke="#13100c" stroke-width="3"/><circle cx="170" cy="210" r="7" fill="#13100c" stroke="#cabfae" stroke-width="3"/><circle cx="300" cy="140" r="7" fill="#13100c" stroke="#cabfae" stroke-width="3"/><circle cx="200" cy="370" r="9" fill="#d07a43" stroke="#13100c" stroke-width="3"/></g>
+              </svg>
+              <div style="position:absolute; left:78px; top:46px; font-family:'Geist Mono',monospace; font-size:10px; font-weight:600; color:#6fae5f; background:rgba(13,10,7,.6); padding:3px 7px; border-radius:6px;">INÍCIO</div>
+              <div style="position:absolute; left:208px; top:362px; font-family:'Geist Mono',monospace; font-size:10px; font-weight:600; color:#d07a43; background:rgba(13,10,7,.6); padding:3px 7px; border-radius:6px;">FIM</div>
+            </div>
+            <!-- bottom sheet -->
+            <div style="flex:1; margin-top:-22px; border-radius:24px 24px 0 0; background:#1a1510; border-top:1px solid rgba(245,238,228,.08); padding:14px 18px 0; position:relative; z-index:4;">
+              <div style="width:38px; height:4px; border-radius:3px; background:#3a332b; margin:0 auto 16px;"></div>
+              <input value="Trilho da Pena Negra" style="width:100%; box-sizing:border-box; background:#211c16; border:1px solid rgba(245,238,228,.08); border-radius:12px; padding:13px 14px; color:#f4efe7; font-family:'Archivo'; font-size:16px; font-weight:700; margin-bottom:16px;"/>
+              <div style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.2em; color:#8a7f70; margin-bottom:12px;">PONTOS DA PISTA</div>
+              <div style="display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid rgba(245,238,228,.06);"><span style="width:24px; height:24px; border-radius:50%; background:#6fae5f; display:flex; align-items:center; justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0d1a0a" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span><div style="flex:1;"><div style="font-size:14px; font-weight:600;">Início</div></div><span style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70;">0:00 · 712 m</span></div>
+              <div style="display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid rgba(245,238,228,.06);"><span style="width:24px; height:24px; border-radius:50%; background:#241e17; border:1.5px solid #cabfae; display:flex; align-items:center; justify-content:center; font-family:'Geist Mono',monospace; font-size:11px; color:#cabfae;">1</span><div style="flex:1;"><div style="font-size:14px; font-weight:600;">Checkpoint · Raízes</div></div><span style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70;">0:41 · 560 m</span></div>
+              <div style="display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid rgba(245,238,228,.06);"><span style="width:24px; height:24px; border-radius:50%; background:#241e17; border:1.5px solid #cabfae; display:flex; align-items:center; justify-content:center; font-family:'Geist Mono',monospace; font-size:11px; color:#cabfae;">2</span><div style="flex:1;"><div style="font-size:14px; font-weight:600;">Checkpoint · Pedras</div></div><span style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70;">1:32 · 470 m</span></div>
+              <div style="display:flex; align-items:center; gap:12px; padding:11px 0;"><span style="width:24px; height:24px; border-radius:50%; background:#d07a43; display:flex; align-items:center; justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="#1a0f06"><path d="M5 3v18M5 4h13l-3 4 3 4H5"/></svg></span><div style="flex:1;"><div style="font-size:14px; font-weight:600;">Fim</div></div><span style="font-family:'Geist Mono',monospace; font-size:10px; color:#8a7f70;">2:14 · 400 m</span></div>
+              <button style="width:100%; margin-top:14px; font-family:'Archivo'; font-size:15px; font-weight:700; color:#fff; background:#3d7bff; border:none; border-radius:14px; padding:15px; box-shadow:0 8px 20px rgba(61,123,255,.35);">Guardar pista</button>
+              <div style="height:34px;"></div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== SECTION: IA & EXPORT ===================== -->
+  <div style="max-width:1120px; margin:84px auto 0;">
+    <div style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.24em; color:#6699ff; margin-bottom:8px;">04 · IA &amp; EXPORT</div>
+    <h2 style="margin:0 0 4px; font-size:30px; font-weight:800; letter-spacing:-.02em;">Assistente &amp; overlay</h2>
+    <p style="margin:0 0 30px; font-size:14px; color:#a89c8c; max-width:560px; line-height:1.5;">Pergunta à IA sobre as tuas descidas e recebe dicas de linha e de setup. E exporta os teus vídeos com overlay de mapa, posição e velocidade.</p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:56px;">
+
+      <!-- CHAT IA -->
+      <div style="display:flex; flex-direction:column; gap:16px; width:390px;">
+        <div><div style="font-size:18px; font-weight:700;">Chat da IA</div><div style="font-size:13px; color:#a89c8c; margin-top:2px;">Análise, comparações e dicas de setup.</div></div>
+        <x-import component="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" width="{{ 390 }}" height="{{ 844 }}" hint-size="390px,844px">
+          <div style="min-height:100%; background:radial-gradient(135% 52% at 50% 113%, rgba(199,107,58,.15), transparent 60%), linear-gradient(180deg, #13100c 0%, #150f0a 55%, #1a1209 100%); color:#f4efe7; font-family:'Archivo',sans-serif; position:relative; display:flex; flex-direction:column;">
+            <div style="padding:54px 18px 12px; background:linear-gradient(#13100c, rgba(19,16,12,.88)); border-bottom:1px solid rgba(245,238,228,.06); display:flex; align-items:center; gap:11px;">
+              <div style="width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,#3d7bff,#6699ff); display:flex; align-items:center; justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.2 6.3L20 10.5l-5.8 2.2L12 19l-2.2-6.3L4 10.5l5.8-2.2z"/></svg></div>
+              <div style="flex:1;"><div style="font-size:17px; font-weight:800; letter-spacing:-.01em;">Fast Lane IA</div><div style="font-family:'Geist Mono',monospace; font-size:10px; color:#6fae5f; margin-top:2px;">● online · sabe as tuas descidas</div></div>
+            </div>
+            <div style="flex:1; padding:18px 18px 0; display:flex; flex-direction:column; gap:14px;">
+              <!-- AI msg -->
+              <div style="max-width:86%; align-self:flex-start; background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:16px 16px 16px 5px; padding:13px 15px;"><p style="margin:0; font-size:14px; line-height:1.5; color:#e7e0d4;">Boa descida na Pena Negra! Bateste o teu recorde por <b style="color:#fff;">0.9s</b>. Queres perceber onde ainda há tempo a ganhar?</p></div>
+              <!-- user msg -->
+              <div style="max-width:80%; align-self:flex-end; background:#3d7bff; border-radius:16px 16px 5px 16px; padding:13px 15px;"><p style="margin:0; font-size:14px; line-height:1.5; color:#fff;">Porque perdi tempo nas Pedras?</p></div>
+              <!-- AI msg with viz -->
+              <div style="max-width:90%; align-self:flex-start; background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:16px 16px 16px 5px; padding:13px 15px;">
+                <p style="margin:0 0 12px; font-size:14px; line-height:1.5; color:#e7e0d4;">Perdeste <b style="color:#e0654a;">+0.6s</b> nas Pedras. A telemetria mostra que travas a fundo a meio da secção e perdes velocidade de saída:</p>
+                <div style="background:#211c16; border-radius:11px; padding:12px; margin-bottom:12px;">
+                  <div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70; margin-bottom:9px;">VELOCIDADE · PEDRAS</div>
+                  <svg viewBox="0 0 280 54" width="100%" height="44" preserveAspectRatio="none"><path d="M0,40 C40,12 60,10 90,22 C120,34 130,48 160,42 C190,36 210,16 280,28" fill="none" stroke="#6699ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="135" cy="46" r="3.5" fill="#e0654a"/></svg>
+                  <div style="font-family:'Geist Mono',monospace; font-size:9px; color:#e0654a; margin-top:4px;">▲ travagem demasiado cedo aqui</div>
+                </div>
+                <p style="margin:0 0 12px; font-size:14px; line-height:1.5; color:#e7e0d4;">Tenta uma linha mais à direita e larga o travão 2 m mais tarde. Para mais aderência:</p>
+                <div style="display:flex; align-items:center; gap:11px; background:linear-gradient(135deg,rgba(208,122,67,.16),rgba(208,122,67,.04)); border:1px solid rgba(208,122,67,.3); border-radius:11px; padding:11px 13px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d07a43" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><div style="font-size:13px; font-weight:700;">−1 psi à frente · 21 psi</div><div style="font-family:'Geist Mono',monospace; font-size:9px; color:#8a7f70; margin-top:2px;">DICA DE SETUP · PROPAIN TYEE</div></div></div>
+              </div>
+            </div>
+            <!-- suggestions + input -->
+            <div style="padding:10px 18px 0;">
+              <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:12px;">
+                <span style="flex-shrink:0; font-family:'Geist Mono',monospace; font-size:11px; color:#6699ff; background:rgba(61,123,255,.1); border:1px solid rgba(61,123,255,.25); border-radius:9px; padding:7px 12px;">Comparar com a Rita</span>
+                <span style="flex-shrink:0; font-family:'Geist Mono',monospace; font-size:11px; color:#6699ff; background:rgba(61,123,255,.1); border:1px solid rgba(61,123,255,.25); border-radius:9px; padding:7px 12px;">Melhor linha</span>
+                <span style="flex-shrink:0; font-family:'Geist Mono',monospace; font-size:11px; color:#6699ff; background:rgba(61,123,255,.1); border:1px solid rgba(61,123,255,.25); border-radius:9px; padding:7px 12px;">Sugerir setup</span>
+              </div>
+            </div>
+            <div style="padding:0 18px 30px; display:flex; align-items:center; gap:10px;">
+              <div style="flex:1; background:#1a1510; border:1px solid rgba(245,238,228,.08); border-radius:14px; padding:13px 15px; font-family:'Geist Mono',monospace; font-size:12px; color:#6f6356;">Pergunta sobre as tuas descidas…</div>
+              <div style="width:46px; height:46px; border-radius:13px; background:#3d7bff; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(61,123,255,.35);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+
+      <!-- OVERLAY -->
+      <div style="display:flex; flex-direction:column; gap:16px; width:390px;">
+        <div><div style="font-size:18px; font-weight:700;">Overlay de vídeo</div><div style="font-size:13px; color:#a89c8c; margin-top:2px;">Mapa, posição e velocidade sobre o teu vídeo.</div></div>
+        <x-import component="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" width="{{ 390 }}" height="{{ 844 }}" hint-size="390px,844px">
+          <div style="min-height:100%; background:radial-gradient(135% 52% at 50% 113%, rgba(199,107,58,.15), transparent 60%), linear-gradient(180deg, #13100c 0%, #150f0a 55%, #1a1209 100%); color:#f4efe7; font-family:'Archivo',sans-serif; position:relative; display:flex; flex-direction:column;">
+            <div style="padding:54px 18px 12px; display:flex; align-items:center; justify-content:space-between;">
+              <div style="width:34px; height:34px; border-radius:50%; background:#241e17; border:1px solid rgba(245,238,228,.08); display:flex; align-items:center; justify-content:center;"><svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M7 1L1.5 7.5 7 14" stroke="#cabfae" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <span style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.16em; color:#cabfae;">OVERLAY</span>
+              <span style="font-family:'Geist Mono',monospace; font-size:11px; color:#3d7bff;">EXPORTAR</span>
+            </div>
+            <div style="padding:0 18px;">
+              <!-- video preview with composited overlay -->
+              <div style="position:relative; height:340px; border-radius:18px; overflow:hidden; background:repeating-linear-gradient(135deg,#26201a 0 14px,#1d1711 14px 28px);">
+                <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;"><span style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.2em; color:rgba(202,191,174,.3);">VÍDEO · POV</span></div>
+                <!-- mini map TL -->
+                <div style="position:absolute; left:12px; top:12px; width:96px; height:78px; border-radius:12px; overflow:hidden; background:rgba(13,10,7,.6); backdrop-filter:blur(8px); border:1px solid rgba(245,238,228,.14);"><img src="https://a.basemaps.cartocdn.com/dark_all/15/15635/12393.png" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(1.9) contrast(1.05) saturate(1.2);"/><div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(19,16,12,.12), rgba(19,16,12,.45)), radial-gradient(120% 90% at 25% 6%, rgba(61,123,255,.12), transparent 60%);"></div><svg viewBox="0 0 96 78" width="100%" height="100%"><path id="flOvPath" d="M16,16 C34,46 30,58 48,58 C66,58 60,28 82,46" fill="none" stroke="#3d7bff" stroke-width="2.5" stroke-linecap="round"/><circle r="4.5" fill="#fff" stroke="#3d7bff" stroke-width="2"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#flOvPath"/></animateMotion></circle></svg></div>
+                <!-- time TR -->
+                <div style="position:absolute; right:12px; top:12px; background:rgba(13,10,7,.6); backdrop-filter:blur(8px); border:1px solid rgba(245,238,228,.14); border-radius:10px; padding:6px 10px; font-family:'Geist Mono',monospace; font-size:13px; font-weight:600;">01:24</div>
+                <!-- speed BL -->
+                <div style="position:absolute; left:12px; bottom:42px; background:rgba(13,10,7,.55); backdrop-filter:blur(8px); border:1px solid rgba(245,238,228,.14); border-radius:12px; padding:9px 13px;"><div style="display:flex; align-items:baseline; gap:5px;"><span style="font-size:38px; font-weight:900; letter-spacing:-.03em; line-height:1;">47</span><span style="font-family:'Geist Mono',monospace; font-size:11px; color:#3d7bff;">KM/H</span></div></div>
+                <!-- sector strip bottom -->
+                <div style="position:absolute; left:0; right:0; bottom:0; padding:9px 14px; background:linear-gradient(rgba(13,10,7,0),rgba(13,10,7,.8)); display:flex; align-items:center; justify-content:space-between;"><span style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:.14em; color:#fff;">SECTOR 2 · RAÍZES</span><span style="font-family:'Geist Mono',monospace; font-size:11px; color:#d07a43;">1.2 g</span></div>
+              </div>
+            </div>
+            <!-- toggles -->
+            <div style="padding:18px 18px 0;">
+              <div style="font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:.2em; color:#8a7f70; margin-bottom:12px;">ELEMENTOS DO OVERLAY</div>
+              <div style="display:flex; flex-direction:column; gap:9px;">
+                <div style="display:flex; align-items:center; gap:12px; background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:13px; padding:12px 14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3d7bff" stroke-width="1.7"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/></svg><span style="flex:1; font-size:14px; font-weight:600;">Mini-mapa &amp; posição</span><span style="width:42px; height:24px; border-radius:13px; background:#3d7bff; position:relative;"><span style="position:absolute; right:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff;"></span></span></div>
+                <div style="display:flex; align-items:center; gap:12px; background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:13px; padding:12px 14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3d7bff" stroke-width="1.7"><path d="M12 3a9 9 0 109 9"/><path d="M12 12l5-3"/></svg><span style="flex:1; font-size:14px; font-weight:600;">Velocidade</span><span style="width:42px; height:24px; border-radius:13px; background:#3d7bff; position:relative;"><span style="position:absolute; right:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff;"></span></span></div>
+                <div style="display:flex; align-items:center; gap:12px; background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:13px; padding:12px 14px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d07a43" stroke-width="1.7"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg><span style="flex:1; font-size:14px; font-weight:600;">Força G</span><span style="width:42px; height:24px; border-radius:13px; background:#3d7bff; position:relative;"><span style="position:absolute; right:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff;"></span></span></div>
+                <div style="display:flex; align-items:center; gap:12px; background:#1a1510; border:1px solid rgba(245,238,228,.07); border-radius:13px; padding:12px 14px; opacity:.6;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a7f70" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span style="flex:1; font-size:14px; font-weight:600;">Splits por sector</span><span style="width:42px; height:24px; border-radius:13px; background:#3a332b; position:relative;"><span style="position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#8a7f70;"></span></span></div>
+              </div>
+              <button style="width:100%; margin-top:16px; font-family:'Archivo'; font-size:15px; font-weight:700; color:#fff; background:#3d7bff; border:none; border-radius:14px; padding:15px; box-shadow:0 8px 20px rgba(61,123,255,.35);">Exportar vídeo</button>
+              <div style="height:30px;"></div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</x-dc>
+</body>
+</html>
