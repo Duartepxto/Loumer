@@ -1,6 +1,6 @@
 # Design do Loumer
 
-A interface usa ardósia escura e cobre suave para ações e traçados. O Início separa a fotografia das ações principais. A navegação flutuante apresenta cinco destinos com rótulos e destaca Gravar com um núcleo de cobre.
+O Início e a navegação usam grafite quase preto (#0C1114), superfícies grafite (#181F23) e coral (#FF9B80) nas ações e na seleção. O Início organiza a fotografia de downhill, os acessos a Gravar e Explorar, a última atividade e as pistas de demonstração. A pílula escura translúcida tem cinco destinos com rótulos e destaca o separador ativo. A posição e o espaço no fim do conteúdo respeitam as margens seguras do dispositivo.
 
 | Ecrã | Tarefa principal | Conteúdo |
 | --- | --- | --- |
