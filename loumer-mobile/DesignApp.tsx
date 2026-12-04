@@ -14,23 +14,25 @@ import {
 import Svg, {
   Circle,
   Defs,
+  Ellipse,
   LinearGradient,
   Path,
+  RadialGradient,
   Rect,
   Stop,
 } from "react-native-svg";
+import ExploreMap from "./ExploreMap";
 
-// Loumer uses a warm, nearly black base, a single yellow signal and trail geometry.
+// Dark mineral surfaces, cool secondary text and copper for controls and traces.
 const c = {
-  bg: "#171310",
-  black: "#100F0E",
-  surface: "#251E19",
-  edge: "#40352C",
-  white: "#FFF4E8",
-  sub: "#C7B6A6",
-  acid: "#E5F393",
-  green: "#BED7A4",
-  orange: "#F4A583",
+  bg: "#191B23",
+  black: "#15141A",
+  surface: "#232632",
+  edge: "#3B4152",
+  white: "#F7F1EB",
+  sub: "#BCC2D3",
+  copper: "#F0AB8B",
+  green: "#B6D7C8",
 };
 const paths = {
   home: "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z",
@@ -83,6 +85,38 @@ const trails = [
     length: "1,9 km",
     drop: "−291 m",
     condition: "Pedra solta",
+  },
+];
+const descents = [
+  {
+    title: "Linha do Vale",
+    date: "3 dez",
+    type: "Downhill",
+    length: "2,8 km",
+    drop: "−348 m",
+    time: "4:46",
+    elevation: ["642 m", "294 m"],
+    sectors: ["1:12", "2:09", "1:25"],
+  },
+  {
+    title: "Curvas do Pinhal",
+    date: "29 nov",
+    type: "Enduro",
+    length: "3,1 km",
+    drop: "−260 m",
+    time: "5:18",
+    elevation: ["580 m", "320 m"],
+    sectors: ["1:38", "1:50", "1:50"],
+  },
+  {
+    title: "Pedra Solta",
+    date: "21 nov",
+    type: "Downhill",
+    length: "1,9 km",
+    drop: "−291 m",
+    time: "3:52",
+    elevation: ["615 m", "324 m"],
+    sectors: ["0:57", "1:27", "1:28"],
   },
 ];
 
@@ -170,9 +204,11 @@ function Metrics({ data }: { data: [string, string][] }) {
 function Terrain({
   height = 220,
   index = 0,
+  compact = false,
 }: {
   height?: number;
   index?: number;
+  compact?: boolean;
 }) {
   const lines = Array.from({ length: 13 }, (_, i) => i * 12 - 74);
   return (
@@ -187,17 +223,17 @@ function Terrain({
         preserveAspectRatio="xMidYMid slice"
         accessible={false}
       >
-        <Path d="M0 0H360V220H0Z" fill="#292B21" />
+        <Path d="M0 0H360V220H0Z" fill="#252C39" />
         <Path
           d="M0 165C88 114 94 52 159 0H0Z M360 46C246 90 272 154 228 220H360Z"
-          fill="#35392A"
+          fill="#303949"
         />
         {lines.map((i) => (
           <Path
             key={i}
             d={`M-30 ${51 + i}C41 ${72 + i} 64 ${-15 + i} 139 ${21 + i}S242 ${109 + i} 390 ${33 + i}`}
             fill="none"
-            stroke="#565A43"
+            stroke="#515B6D"
             strokeWidth={0.9}
           />
         ))}
@@ -215,7 +251,7 @@ function Terrain({
               : "M94 61 131 67 149 88 135 107 181 121 164 141 212 151 232 171 266 166"
           }
           fill="none"
-          stroke={c.acid}
+          stroke={c.copper}
           strokeWidth={3.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -224,7 +260,7 @@ function Terrain({
           cx={index % 2 ? 97 : 94}
           cy={index % 2 ? 70 : 61}
           r={5}
-          fill={c.acid}
+          fill={c.copper}
           stroke={c.black}
           strokeWidth={2}
         />
@@ -233,13 +269,15 @@ function Terrain({
           cy={index % 2 ? 177 : 166}
           r={5}
           fill={c.black}
-          stroke={c.acid}
+          stroke={c.copper}
           strokeWidth={2}
         />
       </Svg>
-      <View style={s.mapNote}>
-        <Text style={s.mapInk}>MAPA ILUSTRATIVO</Text>
-      </View>
+      {!compact && (
+        <View style={s.mapNote}>
+          <Text style={s.mapInk}>MAPA ILUSTRATIVO</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -255,12 +293,12 @@ function MiniProfile() {
       <Path d="M0 27H360 M0 54H360 M0 81H360" stroke={c.edge} strokeWidth={1} />
       <Path
         d="M0 14 20 12 37 19 52 21 75 29 94 28 111 42 129 36 151 50 177 55 197 51 228 64 252 63 275 72 298 69 319 78 342 77 360 83V88H0Z"
-        fill="#4C5030"
+        fill="#563D45"
       />
       <Path
         d="M0 14 20 12 37 19 52 21 75 29 94 28 111 42 129 36 151 50 177 55 197 51 228 64 252 63 275 72 298 69 319 78 342 77 360 83"
         fill="none"
-        stroke={c.acid}
+        stroke={c.copper}
         strokeWidth={2.2}
       />
     </Svg>
@@ -274,7 +312,15 @@ export default function DesignApp() {
   const [trail, setTrail] = useState(0);
   const [recording, setRecording] = useState<"idle" | "live" | "saved">("idle");
   const [activity, setActivity] = useState("Resumo");
+  const [detail, setDetail] = useState<number | null>(null);
   const [setup, setSetup] = useState(false);
+  const [garageLight, setGarageLight] = useState("Estúdio");
+  const ride = detail === null ? null : descents[detail];
+  const openRide = (index: number) => {
+    setDetail(index);
+    setActivity("Resumo");
+    setTab("activity");
+  };
   const found = trails.filter(
     (item) =>
       (filter === "Todas" || item.difficulty === filter) &&
@@ -292,7 +338,7 @@ export default function DesignApp() {
       <StatusBar barStyle="light-content" />
       <View style={s.phone}>
         <ScrollView
-          key={tab}
+          key={tab === "activity" ? `${tab}-${detail}` : tab}
           style={s.scroll}
           contentContainerStyle={s.content}
           showsVerticalScrollIndicator={false}
@@ -300,7 +346,7 @@ export default function DesignApp() {
         >
           <View style={s.top}>
             <View style={s.brand}>
-              <Icon name="mountain" color={c.acid} size={25} />
+              <Icon name="mountain" color={c.copper} size={25} />
               <Text style={s.brandText}>loumer</Text>
             </View>
             <Text style={s.demo}>DEMONSTRAÇÃO</Text>
@@ -334,14 +380,24 @@ export default function DesignApp() {
                 </Svg>
                 <View style={s.heroCopy}>
                   <Text accessibilityRole="header" style={s.heroTitle}>
-                    A próxima{"\n"}descida.
+                    A montanha{"\n"}chama.
                   </Text>
-                  <Button
-                    label="Gravar descida"
-                    onPress={() => setTab("record")}
-                    icon="record"
-                  />
                 </View>
+              </View>
+              <View style={s.homeActions}>
+                <Button
+                  label="Gravar descida"
+                  onPress={() => setTab("record")}
+                  icon="record"
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => openTrail(0)}
+                  style={s.secondaryAction}
+                >
+                  <Icon name="map" color={c.copper} size={19} />
+                  <Text style={s.h3}>Explorar</Text>
+                </Pressable>
               </View>
               <View style={s.sectionHead}>
                 <Text accessibilityRole="header" style={s.h2}>
@@ -353,12 +409,12 @@ export default function DesignApp() {
                   style={s.link}
                 >
                   <Text style={s.linkText}>Ver atividade</Text>
-                  <Icon name="chevron" color={c.acid} size={15} />
+                  <Icon name="chevron" color={c.copper} size={15} />
                 </Pressable>
               </View>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => setTab("activity")}
+                onPress={() => openRide(0)}
                 style={s.panel}
               >
                 <View style={s.panelBody}>
@@ -378,7 +434,7 @@ export default function DesignApp() {
                 onPress={() => openTrail(0)}
                 style={s.row}
               >
-                <Icon name="map" color={c.acid} />
+                <Icon name="map" color={c.copper} />
                 <View style={s.grow}>
                   <Text style={s.h3}>Explorar pistas</Text>
                   <Text style={s.small}>Traçados e condições do terreno</Text>
@@ -389,7 +445,15 @@ export default function DesignApp() {
           )}
           {tab === "map" && (
             <>
-              <Heading>Explorar</Heading>
+              <View style={s.sectionHead}>
+                <Heading>Explorar</Heading>
+                <Text style={s.small}>Serra da Lousã</Text>
+              </View>
+              <View style={s.realMap}>
+                <ExploreMap
+                  index={selected ? trails.indexOf(selected) : trail}
+                />
+              </View>
               <View style={s.search}>
                 <Icon name="search" size={19} color={c.sub} />
                 <TextInput
@@ -411,7 +475,6 @@ export default function DesignApp() {
                   />
                 ))}
               </View>
-              {selected && <Terrain index={trails.indexOf(selected)} />}
               <View style={s.sectionHead}>
                 <Text style={s.h2}>Pistas</Text>
                 <Text style={s.small}>{found.length} na demonstração</Text>
@@ -429,7 +492,7 @@ export default function DesignApp() {
                   onPress={() => setTrail(trails.indexOf(item))}
                   style={[s.row, item === selected && s.chosen]}
                 >
-                  <Icon name="pin" color={c.acid} />
+                  <Icon name="pin" color={c.copper} />
                   <View style={s.grow}>
                     <Text style={s.h3}>{item.name}</Text>
                     <Text style={s.small}>
@@ -443,16 +506,15 @@ export default function DesignApp() {
           )}
           {tab === "record" && (
             <>
-              <Heading>Gravar</Heading>
+              <Heading>Gravar descida</Heading>
               <View style={s.sectionHead}>
                 <View style={s.inline}>
-                  <Icon name="bike" color={c.acid} />
+                  <Icon name="bike" color={c.copper} />
                   <Text style={s.h3}>Downhill</Text>
                 </View>
                 <Text style={s.condition}>Sessão simulada</Text>
               </View>
-              <Terrain height={236} />
-              <View style={s.panel}>
+              <View style={s.console}>
                 <View style={s.panelBody}>
                   <Text style={s.small}>
                     {recording === "live"
@@ -488,16 +550,52 @@ export default function DesignApp() {
                 icon={recording === "saved" ? "arrow" : "record"}
                 onPress={() => {
                   if (recording === "saved") {
-                    setActivity("Resumo");
-                    setTab("activity");
+                    openRide(0);
                   } else setRecording(recording === "idle" ? "live" : "saved");
                 }}
               />
+              <Terrain height={200} />
             </>
           )}
-          {tab === "activity" && (
+          {tab === "activity" && !ride && (
             <>
               <Heading>Atividade</Heading>
+              <Text style={s.small}>Histórico de descidas de exemplo</Text>
+              {descents.map((entry, index) => (
+                <Pressable
+                  key={entry.title}
+                  accessibilityRole="button"
+                  onPress={() => openRide(index)}
+                  style={s.rideCard}
+                >
+                  <View style={s.rideThumb}>
+                    <Terrain height={88} index={index} compact />
+                  </View>
+                  <View style={s.grow}>
+                    <Text style={s.small}>
+                      {entry.date} · {entry.type}
+                    </Text>
+                    <Text style={s.h3}>{entry.title}</Text>
+                    <Text style={s.small}>
+                      {entry.length} · {entry.drop}
+                    </Text>
+                  </View>
+                  <Text style={s.rideTime}>{entry.time}</Text>
+                  <Icon name="chevron" color={c.copper} size={17} />
+                </Pressable>
+              ))}
+            </>
+          )}
+          {tab === "activity" && ride && (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                style={s.link}
+                onPress={() => setDetail(null)}
+              >
+                <Text style={s.linkText}>Voltar à atividade</Text>
+              </Pressable>
+              <Heading>{ride.title}</Heading>
               <View style={s.chips}>
                 {["Resumo", "Setores"].map((value) => (
                   <Chip
@@ -509,17 +607,16 @@ export default function DesignApp() {
                 ))}
               </View>
               <View style={s.panel}>
-                <Terrain height={178} />
+                <Terrain height={178} index={detail ?? 0} />
                 <View style={s.panelBody}>
-                  <Text style={s.h2}>Linha do Vale</Text>
                   <Text style={s.small}>
-                    Serra da Lousã · Descida de exemplo
+                    Serra da Lousã · {ride.date} · {ride.type}
                   </Text>
                   <Metrics
                     data={[
-                      ["4:46", "Tempo"],
-                      ["2,8 km", "Distância"],
-                      ["−348 m", "Descida"],
+                      [ride.time, "Tempo"],
+                      [ride.length, "Distância"],
+                      [ride.drop, "Descida"],
                     ]}
                   />
                 </View>
@@ -529,21 +626,16 @@ export default function DesignApp() {
                   <Text style={s.h2}>Elevação</Text>
                   <MiniProfile />
                   <View style={s.sectionHead}>
-                    <Text style={s.small}>642 m · Partida</Text>
-                    <Text style={s.small}>294 m · Meta</Text>
+                    <Text style={s.small}>{ride.elevation[0]} · Partida</Text>
+                    <Text style={s.small}>{ride.elevation[1]} · Meta</Text>
                   </View>
                 </>
               ) : (
                 <>
                   <Text style={s.h2}>Tempos por setor</Text>
-                  {[
-                    ["01", "Entrada no bosque", "1:12"],
-                    ["02", "Curvas do vale", "2:09"],
-                    ["03", "Reta da meta", "1:25"],
-                  ].map(([number, label, time]) => (
-                    <View key={number} style={s.row}>
-                      <Text style={s.condition}>{number}</Text>
-                      <Text style={[s.h3, s.grow]}>{label}</Text>
+                  {ride.sectors.map((time, index) => (
+                    <View key={index} style={s.row}>
+                      <Text style={[s.h3, s.grow]}>Setor {index + 1}</Text>
                       <Text style={s.value}>{time}</Text>
                     </View>
                   ))}
@@ -554,33 +646,90 @@ export default function DesignApp() {
           {tab === "profile" && (
             <>
               <Heading>Perfil</Heading>
-              <View style={s.inline}>
-                <View style={s.avatar}>
-                  <Text style={s.avatarInk}>D</Text>
+              <View style={s.profileSurface}>
+                <View style={s.inline}>
+                  <View style={s.avatar}>
+                    <Text style={s.avatarInk}>D</Text>
+                  </View>
+                  <View>
+                    <Text style={s.h2}>Duarte</Text>
+                    <Text style={s.small}>Perfil de demonstração</Text>
+                  </View>
                 </View>
-                <View>
-                  <Text style={s.h2}>Duarte</Text>
-                  <Text style={s.small}>Perfil de demonstração</Text>
-                </View>
-              </View>
-              <Metrics
-                data={[
-                  ["12", "Descidas"],
-                  ["28,4 km", "Distância"],
-                  ["3 240 m", "Descida"],
-                ]}
-              />
-              <Text style={s.h2}>Garagem</Text>
-              <View style={s.panel}>
-                <Image
-                  source={require("./assets/preview-bike.jpg")}
-                  resizeMode="cover"
-                  style={s.bike}
-                  accessibilityLabel="Bicicleta de downhill Commencal"
+                <Metrics
+                  data={[
+                    ["12", "Descidas"],
+                    ["28,4 km", "Distância"],
+                    ["3 240 m", "Descida"],
+                  ]}
                 />
+              </View>
+              <View style={s.sectionHead}>
+                <Text style={s.h2}>Garagem</Text>
+                <Text style={s.small}>1 bicicleta</Text>
+              </View>
+              <View style={s.panel}>
+                <View style={s.garageStage}>
+                  <Svg
+                    style={StyleSheet.absoluteFill}
+                    width="100%"
+                    height="100%"
+                    viewBox="0 0 360 245"
+                    preserveAspectRatio="none"
+                    accessible={false}
+                  >
+                    <Defs>
+                      <RadialGradient
+                        id="garage"
+                        cx="50%"
+                        cy="42%"
+                        rx="68%"
+                        ry="65%"
+                      >
+                        <Stop
+                          offset="0"
+                          stopColor={
+                            garageLight === "Estúdio" ? "#785349" : "#3A536D"
+                          }
+                        />
+                        <Stop offset="1" stopColor="#191920" />
+                      </RadialGradient>
+                    </Defs>
+                    <Rect width="360" height="245" fill="url(#garage)" />
+                    <Path
+                      d="M0 204H360 M58 245 161 204 M310 245 205 204"
+                      stroke={garageLight === "Estúdio" ? "#9D7365" : "#59748E"}
+                      strokeOpacity={0.45}
+                    />
+                    <Ellipse
+                      cx="181"
+                      cy="202"
+                      rx="142"
+                      ry="13"
+                      fill="#101016"
+                      opacity={0.6}
+                    />
+                  </Svg>
+                  <Image
+                    source={require("./assets/garage-bike.png")}
+                    resizeMode="contain"
+                    style={s.bike}
+                    accessibilityLabel="Bicicleta de downhill Commencal"
+                  />
+                </View>
                 <View style={s.panelBody}>
                   <Text style={s.h3}>Commencal Supreme DH</Text>
                   <Text style={s.small}>Downhill · Bicicleta de exemplo</Text>
+                  <View style={s.chips}>
+                    {["Estúdio", "Noite"].map((light) => (
+                      <Chip
+                        key={light}
+                        label={light}
+                        selected={light === garageLight}
+                        onPress={() => setGarageLight(light)}
+                      />
+                    ))}
+                  </View>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ expanded: setup }}
@@ -590,7 +739,7 @@ export default function DesignApp() {
                     <Text style={s.linkText}>
                       {setup ? "Fechar setup" : "Ver setup"}
                     </Text>
-                    <Icon name="chevron" size={16} color={c.acid} />
+                    <Icon name="chevron" size={16} color={c.copper} />
                   </Pressable>
                   {setup && (
                     <Metrics
@@ -615,18 +764,27 @@ export default function DesignApp() {
                 accessibilityRole="tab"
                 accessibilityLabel={item.label}
                 accessibilityState={{ selected: active }}
-                onPress={() => setTab(item.id)}
-                style={({ pressed }) => [
-                  s.tab,
-                  active && s.tabOn,
-                  pressed && s.pressed,
-                ]}
+                onPress={() => {
+                  if (item.id === "activity") setDetail(null);
+                  setTab(item.id);
+                }}
+                style={({ pressed }) => [s.tab, pressed && s.pressed]}
               >
-                <Icon
-                  name={item.id}
-                  color={active ? c.acid : c.white}
-                  size={21}
-                />
+                <View
+                  style={[
+                    s.tabIcon,
+                    item.id === "record" && s.recordIcon,
+                    active && item.id !== "record" && s.activeIcon,
+                  ]}
+                >
+                  <Icon
+                    name={item.id}
+                    color={
+                      item.id === "record" ? c.black : active ? c.copper : c.sub
+                    }
+                    size={21}
+                  />
+                </View>
                 <Text
                   numberOfLines={1}
                   style={[s.tabLabel, active && s.tabLabelOn]}
@@ -643,10 +801,67 @@ export default function DesignApp() {
 }
 
 const s = StyleSheet.create({
+  realMap: {
+    height: 365,
+    overflow: "hidden",
+    borderRadius: 18,
+    backgroundColor: "#e5e2d8",
+  },
+  homeActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 9,
+    alignItems: "stretch",
+  },
+  secondaryAction: {
+    flexGrow: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: c.edge,
+    borderRadius: 14,
+    gap: 8,
+    paddingHorizontal: 13,
+  },
+  console: {
+    backgroundColor: "#292B39",
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: c.edge,
+  },
+  rideCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+    padding: 10,
+    backgroundColor: c.surface,
+    borderRadius: 16,
+  },
+  rideThumb: { width: 76, borderRadius: 10, overflow: "hidden" },
+  rideTime: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: c.white,
+    fontVariant: ["tabular-nums"],
+  },
+  profileSurface: {
+    padding: 17,
+    gap: 14,
+    borderRadius: 16,
+    backgroundColor: c.surface,
+  },
+  garageStage: {
+    height: 245,
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    backgroundColor: "#27222A",
+  },
   frame: {
     flex: 1,
     alignItems: "center",
-    backgroundColor: "#100E0D",
+    backgroundColor: "#111219",
     paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight ?? 24) : 0,
   },
   phone: {
@@ -685,7 +900,7 @@ const s = StyleSheet.create({
     color: c.white,
   },
   hero: {
-    height: 366,
+    height: 292,
     borderRadius: 22,
     overflow: "hidden",
     justifyContent: "flex-end",
@@ -707,7 +922,7 @@ const s = StyleSheet.create({
     fontWeight: "900",
   },
   button: {
-    backgroundColor: c.acid,
+    backgroundColor: c.copper,
     minHeight: 52,
     borderRadius: 14,
     flexDirection: "row",
@@ -729,7 +944,7 @@ const s = StyleSheet.create({
   h3: { fontSize: 16, lineHeight: 20, fontWeight: "700", color: c.white },
   small: { fontSize: 13, lineHeight: 19, color: c.sub },
   link: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 3 },
-  linkText: { fontSize: 13, color: c.acid, fontWeight: "700" },
+  linkText: { fontSize: 13, color: c.copper, fontWeight: "700" },
   panel: { backgroundColor: c.surface, borderRadius: 16, overflow: "hidden" },
   panelBody: { padding: 16, gap: 8 },
   metrics: {
@@ -783,9 +998,9 @@ const s = StyleSheet.create({
     borderColor: c.edge,
     paddingHorizontal: 15,
   },
-  chipActive: { backgroundColor: c.acid, borderColor: c.acid },
+  chipActive: { backgroundColor: c.copper, borderColor: c.copper },
   chipInk: { color: c.black, fontWeight: "800" },
-  terrain: { overflow: "hidden", backgroundColor: "#292B21", borderRadius: 14 },
+  terrain: { overflow: "hidden", backgroundColor: "#252C39", borderRadius: 14 },
   mapNote: {
     position: "absolute",
     right: 9,
@@ -797,7 +1012,7 @@ const s = StyleSheet.create({
   },
   mapInk: { color: c.sub, fontSize: 9, fontWeight: "700", letterSpacing: 0.7 },
   timer: {
-    fontSize: 48,
+    fontSize: 66,
     fontWeight: "800",
     letterSpacing: -1.4,
     color: c.white,
@@ -809,21 +1024,21 @@ const s = StyleSheet.create({
     height: 48,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: c.acid,
+    backgroundColor: c.copper,
   },
   avatarInk: { fontSize: 23, fontWeight: "800", color: c.black },
-  bike: { width: "100%", height: 195 },
+  bike: { width: "100%", height: 215 },
   nav: {
     position: "absolute",
-    bottom: 12,
-    left: 13,
-    right: 13,
-    borderRadius: 36,
-    backgroundColor: "#100F0E",
-    borderColor: "#4D4338",
+    bottom: 15,
+    left: 18,
+    right: 18,
+    borderRadius: 34,
+    backgroundColor: "#111116",
+    borderColor: "#353644",
     borderWidth: 1,
     padding: 5,
-    minHeight: 66,
+    minHeight: 62,
     flexDirection: "row",
     gap: 2,
     elevation: 7,
@@ -840,7 +1055,15 @@ const s = StyleSheet.create({
     gap: 4,
     minHeight: 54,
   },
-  tabOn: { backgroundColor: "#393A23" },
+  tabIcon: {
+    width: 34,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  recordIcon: { backgroundColor: c.copper, width: 38, height: 31 },
+  activeIcon: { backgroundColor: "#382A2C" },
   tabLabel: { fontSize: 10, fontWeight: "600", color: c.sub },
-  tabLabelOn: { color: c.acid },
+  tabLabelOn: { color: c.copper },
 });

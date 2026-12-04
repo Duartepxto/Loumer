@@ -1,14 +1,14 @@
 # Design do Loumer
 
-A primeira proposta de cinco ecrãs usa um fundo castanho profundo, fotografia de trilho e amarelo esverdeado para ações e traçados. A navegação tem uma única pílula preta com cinco destinos rotulados e seleção visível.
+A interface usa ardósia escura e cobre suave para ações e traçados. O Início separa a fotografia das ações principais. A navegação flutuante apresenta cinco destinos com rótulos e destaca Gravar com um núcleo de cobre.
 
 | Ecrã | Tarefa principal | Conteúdo |
 | --- | --- | --- |
 | Início | Começar uma descida | Ação principal e acesso à última atividade |
-| Explorar | Encontrar uma pista | Pesquisa, dificuldade, mapa ilustrativo e condições |
+| Explorar | Encontrar uma pista | Mapa interativo da Lousã, pesquisa, dificuldade e condições de exemplo |
 | Gravar | Iniciar ou terminar uma descida | Traçado, duração e estatísticas legíveis |
-| Atividade | Interpretar uma descida | Mapa, métricas, elevação e setores |
-| Perfil | Rever atividade pessoal e bicicleta | Totais, garagem e setup |
+| Atividade | Interpretar uma descida | Lista de descidas, seguida da ficha com métricas, elevação e setores |
+| Perfil | Rever atividade pessoal e bicicleta | Totais, bicicleta recortada com dois cenários de iluminação e setup |
 
 ## Referências analisadas
 
@@ -20,6 +20,6 @@ A primeira proposta de cinco ecrãs usa um fundo castanho profundo, fotografia d
 ## Imagens
 
 - [Mountain bike in downhill race](https://commons.wikimedia.org/wiki/File:Mountain_bike_in_downhill_race.jpg), Paul Jerry, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). O enquadramento adapta-se ao espaço disponível e a app sobrepõe um sombreado para ler o texto.
-- [DownhillMountainBike 2010 Commencal Supreme DH v2](https://commons.wikimedia.org/wiki/File:DownhillMountainBike_2010_Commencal_Supreme_DH_v2.jpg), Victorvandenberg, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Imagem original com enquadramento adaptado à ficha.
+- [DownhillMountainBike 2010 Commencal Supreme DH v2](https://commons.wikimedia.org/wiki/File:DownhillMountainBike_2010_Commencal_Supreme_DH_v2.jpg), Victorvandenberg, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Recorte 2D produzido com ImageGen a partir da fotografia. A adaptação usa a mesma licença da fonte.
 
-O protótipo usa dados de exemplo e não representa condições reais das pistas. Nesta branch, a entrada é o protótipo navegável. A implementação de gravação existente pode ser aberta com `EXPO_PUBLIC_RECORDING_BUILD=1`.
+O Explorar incorpora cartografia interativa do [OpenStreetMap](https://www.openstreetmap.org/copyright). Os marcadores e as descidas da demonstração não representam pistas ou condições verificadas. A garagem usa um recorte 2D com iluminação gerada pela interface. Nesta branch, a entrada é o protótipo navegável. A implementação de gravação existente pode ser aberta com `EXPO_PUBLIC_RECORDING_BUILD=1`.
