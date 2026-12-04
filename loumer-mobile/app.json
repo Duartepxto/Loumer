@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Loumer",
+    "slug": "loumer-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "ios": { "supportsTablet": false, "bundleIdentifier": "app.loumer.mobile" },
+    "android": { "package": "app.loumer.mobile" },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O Loumer utiliza a localização para gravar a tua descida.",
+          "locationAlwaysAndWhenInUsePermission": "O Loumer utiliza a localização para continuar a gravar com o ecrã bloqueado.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "isIosBackgroundLocationEnabled": true
+        }
+      ]
+    ]
+  }
+}
