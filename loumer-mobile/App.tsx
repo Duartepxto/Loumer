@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import Svg, { Polyline, Circle } from "react-native-svg";
+import { TrackEditor } from "./TrackEditor";
 import {
   getActive,
   getError,
@@ -78,9 +79,9 @@ export default function App() {
       const all = getRides();
       setRides(all);
       const active = getActive();
-      setRunning(active ? await serviceRunning() : null);
       if (selected !== null) setPoints(getPoints(selected));
       setError(active ? getError(active.id) : null);
+      setRunning(active ? await serviceRunning() : null);
     } catch (e) {
       setError(String(e));
     }
@@ -112,6 +113,7 @@ export default function App() {
   const active = rides.find((r) => r.status === "recording");
   const activePoints = active ? getPoints(active.id) : [];
   const lastPoint = activePoints[activePoints.length - 1];
+  const selectedRide = rides.find((ride) => ride.id === selected);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
@@ -178,14 +180,14 @@ export default function App() {
             <Text style={{ fontWeight: "bold" }}>
               Percurso · {points.length} pontos
             </Text>
-            <Route points={points} />
+            {selectedRide?.status === "saved" && points.length >= 2 ? (
+              <TrackEditor key={selected} rideId={selected} points={points} />
+            ) : (
+              <Route points={points} />
+            )}
             <Text>
               Desenho GPS, sem mapa de fundo. Os pontos são guardados com data,
               precisão, altitude e velocidade quando fornecidas pelo telemóvel.
-            </Text>
-            <Text>
-              O tempo em movimento, os setores e os tempos de pista ainda não
-              são calculados.
             </Text>
           </>
         )}

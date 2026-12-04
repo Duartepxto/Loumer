@@ -1,6 +1,7 @@
 import * as SQLite from "expo-sqlite";
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
+import { validateTrack, type Track } from "./track";
 
 const TASK = "loumer-location";
 export type Ride = {
@@ -22,6 +23,35 @@ db.execSync(`PRAGMA journal_mode = WAL;
 CREATE TABLE IF NOT EXISTS rides (id INTEGER PRIMARY KEY AUTOINCREMENT, started INTEGER NOT NULL, ended INTEGER, status TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS points (id INTEGER PRIMARY KEY AUTOINCREMENT, ride_id INTEGER NOT NULL, timestamp INTEGER NOT NULL, latitude REAL NOT NULL, longitude REAL NOT NULL, accuracy REAL, altitude REAL, speed REAL, UNIQUE(ride_id, timestamp));
 CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, ride_id INTEGER, timestamp INTEGER NOT NULL, message TEXT NOT NULL);`);
+db.execSync(
+  "CREATE TABLE IF NOT EXISTS tracks (rideId INTEGER PRIMARY KEY, name TEXT NOT NULL, markers TEXT NOT NULL)",
+);
+
+export function getTrack(rideId: number): Track | null {
+  const record = db.getFirstSync<{
+    rideId: number;
+    name: string;
+    markers: string;
+  }>("SELECT * FROM tracks WHERE rideId=?", rideId);
+  return record ? { ...record, markers: JSON.parse(record.markers) } : null;
+}
+
+export function saveTrack(track: Track) {
+  const ride = db.getFirstSync<Ride>(
+    "SELECT * FROM rides WHERE id=?",
+    track.rideId,
+  );
+  if (ride?.status !== "saved")
+    throw new Error("Termina e guarda a gravação antes de criar a pista.");
+  validateTrack(track, getPoints(track.rideId));
+  db.runSync(
+    `INSERT INTO tracks (rideId,name,markers) VALUES (?,?,?)
+    ON CONFLICT(rideId) DO UPDATE SET name=excluded.name, markers=excluded.markers`,
+    track.rideId,
+    track.name.trim(),
+    JSON.stringify(track.markers),
+  );
+}
 
 TaskManager.defineTask(TASK, async ({ data, error }) => {
   const ride = getActive();

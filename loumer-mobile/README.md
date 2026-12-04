@@ -6,7 +6,7 @@ Projeto novo em React Native e Expo. Objetivo atual: registar uma descida com lo
 
 Esta versão é experimental e ainda exige validação em Android real, incluindo ecrã bloqueado, perda de GPS, poupança de bateria, interrupções e gravações longas. Não usar como único registo de uma atividade importante até esses testes passarem. A aplicação não oferece segurança, navegação ou deteção de acidentes.
 
-Cada ponto é guardado em SQLite com instante, latitude, longitude e, quando disponíveis, precisão, altitude e velocidade. A vista é um desenho dos pontos e não um mapa. Não há edição de início/fim, setores, cálculo de tempo em movimento, deteção automática de pausas ou sincronização entre dispositivos. O tempo decorrido não é tempo de pista. Os dados ficam só no dispositivo: desinstalar a app pode apagá-los.
+Cada ponto é guardado em SQLite com instante, latitude, longitude e, quando disponíveis, precisão, altitude e velocidade. A vista é um desenho dos pontos e não um mapa. Numa descida guardada, podes nomear uma pista, marcar partida, meta e divisões de setor no traçado e consultar os tempos entre marcadores. As paragens dentro dos marcadores contam para o tempo de pista. Tempo em movimento, deteção automática de pistas e sincronização entre dispositivos estão por implementar. Os dados ficam só no dispositivo: desinstalar a app pode apagá-los.
 
 O serviço de localização apresenta uma notificação durante a gravação. Se a localização for negada, desligada ou o sistema interromper o serviço, a gravação pode falhar ou ficar incompleta. Android pode exigir que a permissão de localização seja alterada nas definições para permitir localização contínua.
 
