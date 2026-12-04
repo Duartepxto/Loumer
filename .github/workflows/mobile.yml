@@ -2,7 +2,6 @@ name: Verificar app móvel
 
 on:
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
