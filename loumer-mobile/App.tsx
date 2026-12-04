@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   Alert,
   AppState,
-  Button,
+  Platform,
+  Pressable,
+  StatusBar,
+  StyleSheet,
   SafeAreaView,
   ScrollView,
-  Text,
   View,
 } from "react-native";
-import Svg, { Polyline, Circle } from "react-native-svg";
+import { Action, Copy, palette } from "./theme";
+import { GpsStatus, Wordmark } from "./Brand";
 import { TrackEditor } from "./TrackEditor";
 import {
   getActive,
@@ -23,51 +26,8 @@ import {
   type Ride,
 } from "./recording";
 
-function Route({ points }: { points: Point[] }) {
-  if (points.length < 2)
-    return (
-      <Text>
-        Ainda não existem pontos suficientes para desenhar o percurso.
-      </Text>
-    );
-  const lats = points.map((p) => p.latitude),
-    lons = points.map((p) => p.longitude);
-  const minLat = Math.min(...lats),
-    maxLat = Math.max(...lats),
-    minLon = Math.min(...lons),
-    maxLon = Math.max(...lons);
-  const span = Math.max(
-    maxLat - minLat,
-    (maxLon - minLon) * Math.cos((minLat * Math.PI) / 180),
-    0.00001,
-  );
-  const xy = points.map((p) => [
-    150 +
-      (((p.longitude - (minLon + maxLon) / 2) *
-        Math.cos((minLat * Math.PI) / 180)) /
-        span) *
-        250,
-    150 - ((p.latitude - (minLat + maxLat) / 2) / span) * 250,
-  ]);
-  return (
-    <Svg width="300" height="300" style={{ backgroundColor: "#eee" }}>
-      <Polyline
-        points={xy.map((p) => p.join(",")).join(" ")}
-        fill="none"
-        stroke="#245bd6"
-        strokeWidth="3"
-      />
-      <Circle cx={xy[0][0]} cy={xy[0][1]} r="5" fill="green" />
-      <Circle
-        cx={xy[xy.length - 1][0]}
-        cy={xy[xy.length - 1][1]}
-        r="5"
-        fill="red"
-      />
-    </Svg>
-  );
-}
 export default function App() {
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [rides, setRides] = useState<Ride[]>([]),
     [selected, setSelected] = useState<number | null>(null),
     [points, setPoints] = useState<Point[]>([]),
@@ -115,83 +75,198 @@ export default function App() {
   const lastPoint = activePoints[activePoints.length - 1];
   const selectedRide = rides.find((ride) => ride.id === selected);
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
-        <Text style={{ fontSize: 28, fontWeight: "bold" }}>Loumer</Text>
-        <Text>Gravação de descidas · versão de teste</Text>
-        {busy ? (
-          <ActivityIndicator />
-        ) : active ? (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="light-content" />
+      <ScrollView
+        ref={scroll}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.screen}
+      >
+        <Wordmark />
+        {selectedRide ? (
           <>
-            <Text>
-              Gravação iniciada: {new Date(active.started).toLocaleString()}
-            </Text>
-            <Text>
-              {running
-                ? "Serviço de localização ativo"
-                : "Atenção: serviço de localização parado. Guarda a gravação e verifica o GPS."}
-            </Text>
-            <Text>Pontos guardados: {activePoints.length}</Text>
-            <Text>
-              {lastPoint
-                ? `Último ponto: ${new Date(lastPoint.timestamp).toLocaleTimeString()} · precisão ${lastPoint.accuracy == null ? "desconhecida" : `±${Math.round(lastPoint.accuracy)} m`}`
-                : "Ainda sem pontos GPS. Aguarda sinal antes de começar a descer."}
-            </Text>
-            {lastPoint && Date.now() - lastPoint.timestamp > 30000 ? (
-              <Text style={{ color: "#a00" }}>
-                O GPS não atualiza há mais de 30 segundos. A gravação pode estar
-                incompleta.
-              </Text>
-            ) : null}
-            <Button
-              title="Terminar e guardar"
-              onPress={() => void act(stopRide)}
-            />
+            <Pressable
+              onPress={() => {
+                setSelected(null);
+                scroll.current?.scrollTo({ y: 0, animated: false });
+              }}
+              accessibilityRole="button"
+              style={styles.back}
+            >
+              <Copy style={styles.link}>Voltar às descidas</Copy>
+            </Pressable>
+            <Copy style={styles.secondary}>
+              {formatDate(selectedRide.started)} · {points.length} pontos GPS
+            </Copy>
+            {selectedRide.status === "saved" && points.length >= 2 ? (
+              <TrackEditor
+                key={selectedRide.id}
+                rideId={selectedRide.id}
+                points={points}
+              />
+            ) : (
+              <Copy>
+                Pontos insuficientes para criar uma pista nesta gravação.
+              </Copy>
+            )}
           </>
         ) : (
-          <Button
-            title="Começar a gravar"
-            onPress={() => void act(startRide)}
-          />
-        )}
-        {error && <Text style={{ color: "#a00" }}>Aviso: {error}</Text>}
-        <Text>
-          O sinal GPS e a bateria podem afetar a gravação. Mantém a notificação
-          ativa durante a descida.
-        </Text>
-        <Text style={{ fontSize: 20, fontWeight: "bold" }}>
-          Gravações guardadas
-        </Text>
-        {rides
-          .filter((r) => r.status !== "failed")
-          .map((r) => (
-            <View key={r.id} style={{ paddingVertical: 8 }}>
-              <Button
-                title={`${new Date(r.started).toLocaleString()} · ${r.status === "recording" ? "em curso" : r.status === "empty" ? "sem pontos GPS" : "guardada"}`}
-                onPress={() => {
-                  setSelected(r.id);
-                  setPoints(getPoints(r.id));
-                }}
-              />
-            </View>
-          ))}
-        {selected !== null && (
           <>
-            <Text style={{ fontWeight: "bold" }}>
-              Percurso · {points.length} pontos
-            </Text>
-            {selectedRide?.status === "saved" && points.length >= 2 ? (
-              <TrackEditor key={selected} rideId={selected} points={points} />
-            ) : (
-              <Route points={points} />
-            )}
-            <Text>
-              Desenho GPS, sem mapa de fundo. Os pontos são guardados com data,
-              precisão, altitude e velocidade quando fornecidas pelo telemóvel.
-            </Text>
+            <View style={styles.recorder}>
+              <Copy accessibilityRole="header" style={styles.heading}>
+                {active ? "A gravar" : "Gravar descida"}
+              </Copy>
+              {active ? (
+                <>
+                  <GpsStatus
+                    fixed={
+                      running === true &&
+                      !!lastPoint &&
+                      Date.now() - lastPoint.timestamp <= 30_000
+                    }
+                    label={
+                      running === false
+                        ? "Serviço de localização parado"
+                        : lastPoint
+                          ? Date.now() - lastPoint.timestamp > 30_000
+                            ? "Último ponto há mais de 30 segundos"
+                            : `${activePoints.length} pontos guardados`
+                          : "À espera do primeiro ponto GPS"
+                    }
+                  />
+                  {lastPoint && (
+                    <Copy style={styles.secondary}>
+                      Último ponto às{" "}
+                      {new Date(lastPoint.timestamp).toLocaleTimeString(
+                        "pt-PT",
+                      )}
+                      {lastPoint.accuracy === null
+                        ? ""
+                        : ` · precisão ±${Math.round(lastPoint.accuracy)} m`}
+                    </Copy>
+                  )}
+                  <Action
+                    primary
+                    title="Terminar e guardar"
+                    disabled={busy}
+                    onPress={() => void act(stopRide)}
+                  />
+                </>
+              ) : (
+                <>
+                  <Copy style={styles.secondary}>
+                    Espera pelo sinal GPS antes de guardar o telemóvel no bolso.
+                  </Copy>
+                  <Action
+                    primary
+                    title="Começar a gravar"
+                    disabled={busy}
+                    onPress={() => void act(startRide)}
+                  />
+                </>
+              )}
+              {busy && (
+                <ActivityIndicator
+                  color={palette.accent}
+                  accessibilityLabel="A preparar gravação"
+                />
+              )}
+              {error && <Copy style={styles.error}>{error}</Copy>}
+            </View>
+            <View style={styles.history}>
+              <Copy accessibilityRole="header" style={styles.section}>
+                Descidas
+              </Copy>
+              {!rides.some(
+                (ride) => ride.status === "saved" || ride.status === "empty",
+              ) && (
+                <Copy style={styles.secondary}>
+                  As tuas descidas guardadas aparecem aqui.
+                </Copy>
+              )}
+              {rides
+                .filter(
+                  (ride) => ride.status === "saved" || ride.status === "empty",
+                )
+                .map((ride) => (
+                  <Pressable
+                    key={ride.id}
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setPoints(getPoints(ride.id));
+                      setSelected(ride.id);
+                    scroll.current?.scrollTo({ y: 0, animated: false });
+                    }}
+                    style={({ pressed }) => [
+                      styles.row,
+                      pressed && styles.rowPressed,
+                    ]}
+                  >
+                    <Copy style={styles.rowTitle}>
+                      {formatDate(ride.started)}
+                    </Copy>
+                    <Copy style={styles.secondary}>
+                      {ride.status === "empty"
+                        ? "Sem pontos GPS"
+                        : "Ver percurso"}
+                    </Copy>
+                  </Pressable>
+                ))}
+            </View>
           </>
         )}
       </ScrollView>
     </SafeAreaView>
   );
 }
+
+function formatDate(timestamp: number) {
+  return new Intl.DateTimeFormat("pt-PT", {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(timestamp);
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: palette.ground,
+    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight ?? 24) : 0,
+  },
+  screen: { paddingHorizontal: 22, paddingTop: 18, paddingBottom: 48, gap: 20 },
+  recorder: {
+    padding: 20,
+    backgroundColor: palette.panel,
+    borderRadius: 18,
+    gap: 14,
+  },
+  heading: {
+    fontSize: 35,
+    lineHeight: 42,
+    fontWeight: "800",
+    letterSpacing: -1.1,
+  },
+  secondary: { color: palette.quiet },
+  link: { color: palette.accent, fontWeight: "700" },
+  back: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  error: { color: palette.warning },
+  history: { gap: 10 },
+  section: {
+    fontSize: 23,
+    lineHeight: 30,
+    fontWeight: "800",
+    letterSpacing: -0.45,
+  },
+  row: {
+    borderTopWidth: 1,
+    borderTopColor: palette.line,
+    minHeight: 64,
+    paddingVertical: 10,
+    justifyContent: "center",
+    gap: 2,
+  },
+  rowPressed: { backgroundColor: palette.panel },
+  rowTitle: { fontWeight: "700" },
+});

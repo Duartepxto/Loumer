@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { Alert, Button, Pressable, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, TextInput, View } from "react-native";
 import Svg, { Circle, Polyline } from "react-native-svg";
+import { Action, Copy, palette } from "./theme";
 import { getTrack, saveTrack, type Point } from "./recording";
 import { formatDuration, measureTrack } from "./track";
 
@@ -65,19 +66,22 @@ export function TrackEditor({
   };
   return (
     <View style={{ gap: 12 }}>
-      <Text style={{ fontSize: 24, fontWeight: "700" }}>
+      <Copy style={{ fontSize: 24, fontWeight: "700" }}>
         {editing ? "Editar pista" : saved?.name}
-      </Text>
+      </Copy>
       {editing && (
         <TextInput
           accessibilityLabel="Nome da pista"
           placeholder="Nome da pista"
+          placeholderTextColor={palette.quiet}
           value={name}
           onChangeText={setName}
           maxLength={64}
           style={{
             borderWidth: 1,
-            borderColor: "#9b8876",
+            borderColor: palette.line,
+            color: palette.ink,
+            backgroundColor: palette.panel,
             padding: 12,
             borderRadius: 8,
           }}
@@ -87,7 +91,7 @@ export function TrackEditor({
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
         style={{
           height: 220,
-          backgroundColor: "#eee3d7",
+          backgroundColor: palette.panel,
           borderRadius: 14,
           overflow: "hidden",
         }}
@@ -101,7 +105,7 @@ export function TrackEditor({
         >
           <Polyline
             points={positions.map((p) => p.join(",")).join(" ")}
-            stroke="#a58e78"
+            stroke={palette.line}
             strokeWidth={2}
             fill="none"
           />
@@ -114,7 +118,7 @@ export function TrackEditor({
               )
               .map((p) => p.join(","))
               .join(" ")}
-            stroke="#74452d"
+            stroke={palette.route}
             strokeWidth={4}
             fill="none"
             strokeLinejoin="round"
@@ -130,9 +134,13 @@ export function TrackEditor({
                 cy={point[1]}
                 r={5}
                 fill={
-                  index === 0 ? "#47684b" : mark === end ? "#8f3a25" : "#845927"
+                  index === 0
+                    ? palette.start
+                    : mark === end
+                      ? palette.end
+                      : palette.accent
                 }
-                stroke="white"
+                stroke={palette.ground}
                 strokeWidth={2}
               />
             ) : null;
@@ -143,7 +151,7 @@ export function TrackEditor({
               cy={positions[cursor][1]}
               r={9}
               fill="none"
-              stroke="#392316"
+              stroke={palette.ink}
               strokeWidth={2}
             />
           )}
@@ -173,17 +181,17 @@ export function TrackEditor({
       </View>
       {editing && (
         <>
-          <Text>
+          <Copy>
             Toca no traçado ou ajusta o ponto pelos botões. Selecionado aos{" "}
             {formatDuration(picked - points[0].timestamp)}.
-          </Text>
+          </Copy>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-            <Button
+            <Action
               title="Ponto anterior"
               disabled={cursor === 0}
               onPress={() => setCursor((i) => Math.max(0, i - 1))}
             />
-            <Button
+            <Action
               title="Ponto seguinte"
               disabled={cursor === points.length - 1}
               onPress={() =>
@@ -192,7 +200,7 @@ export function TrackEditor({
             />
           </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-            <Button
+            <Action
               title="Marcar partida"
               disabled={picked >= end}
               onPress={() => {
@@ -200,7 +208,7 @@ export function TrackEditor({
                 setSectors((marks) => marks.filter((mark) => mark > picked));
               }}
             />
-            <Button
+            <Action
               title="Marcar meta"
               disabled={picked <= start}
               onPress={() => {
@@ -208,7 +216,7 @@ export function TrackEditor({
                 setSectors((marks) => marks.filter((mark) => mark < picked));
               }}
             />
-            <Button
+            <Action
               title="Dividir setor"
               disabled={
                 picked <= start || picked >= end || sectors.includes(picked)
@@ -219,7 +227,7 @@ export function TrackEditor({
             />
           </View>
           {sectors.map((mark, index) => (
-            <Button
+            <Action
               key={mark}
               title={`Remover divisão ${index + 1}`}
               onPress={() =>
@@ -229,22 +237,22 @@ export function TrackEditor({
           ))}
         </>
       )}
-      <Text style={{ fontSize: 20, fontWeight: "700" }}>
+      <Copy style={{ fontSize: 20, fontWeight: "700" }}>
         {formatDuration(end - start)} · Tempo de pista
-      </Text>
+      </Copy>
       {results.map((sector, index) => (
-        <Text key={markers[index]}>
+        <Copy key={markers[index]}>
           Setor {index + 1} · {formatDuration(sector.durationMs)}
           {sector.gpsGap ? " · com falha de sinal" : ""}
-        </Text>
+        </Copy>
       ))}
-      <Text>
+      <Copy>
         Tempo entre os marcadores, incluindo eventuais paragens dentro da pista.
-      </Text>
+      </Copy>
       {editing ? (
-        <Button title="Guardar pista" onPress={save} />
+        <Action primary title="Guardar pista" onPress={save} />
       ) : (
-        <Button
+        <Action
           title="Editar partida, meta e setores"
           onPress={() => setEditing(true)}
         />

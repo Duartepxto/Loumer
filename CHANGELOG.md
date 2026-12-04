@@ -4,6 +4,7 @@
 
 - Criar uma pista local a partir de uma descida guardada, com partida, meta e divisões de setor.
 - Consultar tempo entre os marcadores e avisos quando faltam amostras GPS num setor.
+- Aplicar a identidade em castanho profundo à gravação, ao histórico e ao editor da pista.
 
 ## 0.1.0 em preparação
 
