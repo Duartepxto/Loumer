@@ -5,10 +5,10 @@ O Início e a navegação usam grafite quase preto (#0C1114), superfícies grafi
 | Ecrã | Tarefa principal | Conteúdo |
 | --- | --- | --- |
 | Início | Começar uma descida | Ação principal e acesso à última atividade |
-| Explorar | Encontrar uma pista | Mapa interativo da Lousã, pesquisa, dificuldade e condições de exemplo |
-| Gravar | Iniciar ou terminar uma descida | Traçado, duração e estatísticas legíveis |
+| Explorar | Encontrar uma pista | Cartografia escura da Lousã, traçados de exemplo, ficha da seleção, pesquisa e lista |
+| Gravar | Iniciar ou terminar uma descida | Velocidade, distância e altitude, com pausa, retoma e confirmação de fim |
 | Atividade | Interpretar uma descida | Lista de descidas, seguida da ficha com métricas, elevação e setores |
-| Perfil | Rever atividade pessoal e bicicleta | Totais, bicicleta recortada com dois cenários de iluminação e setup |
+| Perfil | Rever atividade pessoal e bicicleta | Totais, bicicleta bronze com dois cenários de iluminação e ecrã de setup |
 
 ## Referências analisadas
 
@@ -22,4 +22,9 @@ O Início e a navegação usam grafite quase preto (#0C1114), superfícies grafi
 - [Mountain bike in downhill race](https://commons.wikimedia.org/wiki/File:Mountain_bike_in_downhill_race.jpg), Paul Jerry, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). O enquadramento adapta-se ao espaço disponível e a app sobrepõe um sombreado para ler o texto.
 - [DownhillMountainBike 2010 Commencal Supreme DH v2](https://commons.wikimedia.org/wiki/File:DownhillMountainBike_2010_Commencal_Supreme_DH_v2.jpg), Victorvandenberg, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Recorte 2D produzido com ImageGen a partir da fotografia. A adaptação usa a mesma licença da fonte.
 
-O Explorar incorpora cartografia interativa do [OpenStreetMap](https://www.openstreetmap.org/copyright). Os marcadores e as descidas da demonstração não representam pistas ou condições verificadas. A garagem usa um recorte 2D com iluminação gerada pela interface. Nesta branch, a entrada é o protótipo navegável. A implementação de gravação existente pode ser aberta com `EXPO_PUBLIC_RECORDING_BUILD=1`.
+O Explorar usa [OpenFreeMap](https://openfreemap.org/quick_start/) com dados do [OpenStreetMap](https://www.openstreetmap.org/copyright), num mapa MapLibre embebido no protótipo. Os marcadores e as descidas da demonstração não representam pistas ou condições verificadas. A garagem usa um recorte 2D com iluminação gerada pela interface. Nesta branch, a entrada é o protótipo navegável. A implementação de gravação existente pode ser aberta com `EXPO_PUBLIC_RECORDING_BUILD=1`.
+
+
+## Revisão pelo moodboard
+
+A pré-visualização usa fotografia editorial e uma bicicleta bronze de demonstração geradas com ImageGen. São ativos de interface, sem associação a pistas reais nem especificações de um modelo comercial. O ecrã Gravar mostra dados simulados bem identificados, com controlo de pausa separado e confirmação de fim; a lógica de sensores e de gravação real fica na variante nativa existente.

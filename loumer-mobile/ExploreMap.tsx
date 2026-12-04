@@ -1,14 +1,26 @@
 import { WebView } from "react-native-webview";
-import { exploreMapUrl } from "./exploreMapUrl";
+import {
+  exploreMapHtml,
+  mapSelection,
+  type ExploreMapProps,
+} from "./exploreMapDesign";
 
-export default function ExploreMap({ index }: { index: number }) {
+export default function ExploreMap({
+  index,
+  visible,
+  onSelect,
+}: ExploreMapProps) {
   return (
     <WebView
       accessibilityLabel="Mapa da região da Lousã"
-      source={{ uri: exploreMapUrl(index) }}
+      source={{ html: exploreMapHtml({ index, visible }) }}
       applicationNameForUserAgent="Loumer/0.1"
       nestedScrollEnabled
-      style={{ backgroundColor: "#e5e2d8" }}
+      onMessage={({ nativeEvent }) => {
+        const selected = mapSelection(nativeEvent.data);
+        if (selected !== null) onSelect(selected);
+      }}
+      style={{ backgroundColor: "#172021" }}
     />
   );
 }

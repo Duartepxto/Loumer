@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from "react-native";
 import Svg, {
@@ -20,6 +21,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 import ExploreMap from "./ExploreMap";
+import { RecordDesign, type RecordingState } from "./RecordDesign";
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
@@ -307,6 +309,51 @@ function MiniProfile() {
   );
 }
 
+function BikeStage({ garageLight }: { garageLight: string }) {
+  return (
+    <View style={s.garageStage}>
+      <Svg
+        style={StyleSheet.absoluteFill}
+        width="100%"
+        height="100%"
+        viewBox="0 0 360 245"
+        preserveAspectRatio="none"
+        accessible={false}
+      >
+        <Defs>
+          <RadialGradient id="garage" cx="50%" cy="42%" rx="68%" ry="65%">
+            <Stop
+              offset="0"
+              stopColor={garageLight === "Estúdio" ? "#785349" : "#3A536D"}
+            />
+            <Stop offset="1" stopColor="#191920" />
+          </RadialGradient>
+        </Defs>
+        <Rect width="360" height="245" fill="url(#garage)" />
+        <Path
+          d="M0 204H360 M58 245 161 204 M310 245 205 204"
+          stroke={garageLight === "Estúdio" ? "#9D7365" : "#59748E"}
+          strokeOpacity={0.45}
+        />
+        <Ellipse
+          cx="181"
+          cy="202"
+          rx="142"
+          ry="13"
+          fill="#101016"
+          opacity={0.6}
+        />
+      </Svg>
+      <Image
+        source={require("./assets/reference-bike.png")}
+        resizeMode="contain"
+        style={s.bike}
+        accessibilityLabel="Bicicleta de downhill em bronze"
+      />
+    </View>
+  );
+}
+
 export default function DesignApp() {
   return (
     <SafeAreaProvider>
@@ -317,12 +364,14 @@ export default function DesignApp() {
 
 function DesignScreens() {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const compactRecorder = height - insets.top - insets.bottom < 735;
   const dockBottom = Math.max(12, insets.bottom + 5);
   const [tab, setTab] = useState<Tab>("home");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("Todas");
   const [trail, setTrail] = useState(0);
-  const [recording, setRecording] = useState<"idle" | "live" | "saved">("idle");
+  const [recording, setRecording] = useState<RecordingState>("idle");
   const [activity, setActivity] = useState("Resumo");
   const [detail, setDetail] = useState<number | null>(null);
   const [setup, setSetup] = useState(false);
@@ -352,7 +401,13 @@ function DesignScreens() {
       <StatusBar barStyle="light-content" />
       <View style={s.phone}>
         <ScrollView
-          key={tab === "activity" ? `${tab}-${detail}` : tab}
+          key={
+            tab === "activity"
+              ? `${tab}-${detail}`
+              : tab === "profile"
+                ? `${tab}-${setup}`
+                : tab
+          }
           style={s.scroll}
           contentContainerStyle={[
             s.content,
@@ -361,18 +416,20 @@ function DesignScreens() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={s.top}>
-            <View style={s.brand}>
-              <Icon name="mountain" color={c.coral} size={25} />
-              <Text style={s.brandText}>loumer</Text>
+          {tab !== "record" && (
+            <View style={s.top}>
+              <View style={s.brand}>
+                <Icon name="mountain" color={c.coral} size={25} />
+                <Text style={s.brandText}>loumer</Text>
+              </View>
+              <Text style={s.demo}>DEMONSTRAÇÃO</Text>
             </View>
-            <Text style={s.demo}>DEMONSTRAÇÃO</Text>
-          </View>
+          )}
           {tab === "home" && (
             <>
               <View style={s.hero}>
                 <Image
-                  source={require("./assets/preview-downhill.jpg")}
+                  source={require("./assets/reference-descent.png")}
                   style={s.heroImage}
                   resizeMode="cover"
                   accessibilityLabel="Praticante de downhill num trilho"
@@ -514,12 +571,10 @@ function DesignScreens() {
             <>
               <View style={s.sectionHead}>
                 <Heading>Explorar</Heading>
-                <Text style={s.small}>Serra da Lousã</Text>
-              </View>
-              <View style={s.realMap}>
-                <ExploreMap
-                  index={selected ? trails.indexOf(selected) : trail}
-                />
+                <View style={s.inline}>
+                  <Icon name="pin" size={15} color={c.coral} />
+                  <Text style={s.small}>Lousã</Text>
+                </View>
               </View>
               <View style={s.search}>
                 <Icon name="search" size={19} color={c.sub} />
@@ -542,6 +597,36 @@ function DesignScreens() {
                   />
                 ))}
               </View>
+              <View style={s.realMap}>
+                <ExploreMap
+                  index={selected ? trails.indexOf(selected) : -1}
+                  visible={found.map((item) => trails.indexOf(item))}
+                  onSelect={setTrail}
+                />
+              </View>
+              {selected && (
+                <View style={s.trailSheet} accessibilityLiveRegion="polite">
+                  <View style={s.trailHandle} />
+                  <View style={s.inline}>
+                    <View style={s.rideThumb}>
+                      <Terrain
+                        compact
+                        height={67}
+                        index={trails.indexOf(selected)}
+                      />
+                    </View>
+                    <View style={s.grow}>
+                      <Text style={s.h3}>{selected.name}</Text>
+                      <Text style={s.small}>
+                        {selected.region} · {selected.length}
+                      </Text>
+                      <Text style={s.linkText}>
+                        {selected.difficulty} · Pista de exemplo
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              )}
               <View style={s.sectionHead}>
                 <Text style={s.h2}>Pistas</Text>
                 <Text style={s.small}>{found.length} na demonstração</Text>
@@ -572,57 +657,15 @@ function DesignScreens() {
             </>
           )}
           {tab === "record" && (
-            <>
-              <Heading>Gravar descida</Heading>
-              <View style={s.sectionHead}>
-                <View style={s.inline}>
-                  <Icon name="bike" color={c.coral} />
-                  <Text style={s.h3}>Downhill</Text>
-                </View>
-                <Text style={s.condition}>Sessão simulada</Text>
-              </View>
-              <View style={s.console}>
-                <View style={s.panelBody}>
-                  <Text style={s.small}>
-                    {recording === "live"
-                      ? "A gravar · demonstração"
-                      : "Duração da gravação"}
-                  </Text>
-                  <Text style={s.timer}>
-                    {recording === "idle" ? "00:00" : "04:46"}
-                  </Text>
-                  <Metrics
-                    data={
-                      recording === "idle"
-                        ? [
-                            ["0,0 km", "Distância"],
-                            ["0 m", "Descida"],
-                          ]
-                        : [
-                            ["2,8 km", "Distância"],
-                            ["−348 m", "Descida"],
-                          ]
-                    }
-                  />
-                </View>
-              </View>
-              <Button
-                label={
-                  recording === "idle"
-                    ? "Iniciar demonstração"
-                    : recording === "live"
-                      ? "Terminar e guardar"
-                      : "Ver descida"
-                }
-                icon={recording === "saved" ? "arrow" : "record"}
-                onPress={() => {
-                  if (recording === "saved") {
-                    openRide(0);
-                  } else setRecording(recording === "idle" ? "live" : "saved");
-                }}
-              />
-              <Terrain height={200} />
-            </>
+            <RecordDesign
+              state={recording}
+              update={setRecording}
+              showActivity={() => openRide(0)}
+              bottomInset={insets.bottom}
+              compact={compactRecorder}
+            >
+              <Terrain height={compactRecorder ? 120 : 164} compact />
+            </RecordDesign>
           )}
           {tab === "activity" && !ride && (
             <>
@@ -660,19 +703,9 @@ function DesignScreens() {
                 style={s.link}
                 onPress={() => setDetail(null)}
               >
-                <Text style={s.linkText}>Voltar à atividade</Text>
+                <Text style={s.linkText}>Atividade</Text>
               </Pressable>
               <Heading>{ride.title}</Heading>
-              <View style={s.chips}>
-                {["Resumo", "Setores"].map((value) => (
-                  <Chip
-                    key={value}
-                    label={value}
-                    selected={activity === value}
-                    onPress={() => setActivity(value)}
-                  />
-                ))}
-              </View>
               <View style={s.panel}>
                 <Terrain height={178} index={detail ?? 0} />
                 <View style={s.panelBody}>
@@ -688,15 +721,63 @@ function DesignScreens() {
                   />
                 </View>
               </View>
+              <View style={s.segmentRail}>
+                {["Resumo", "Setores", "Pista"].map((value) => (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: activity === value }}
+                    onPress={() => setActivity(value)}
+                    style={[s.segment, activity === value && s.segmentOn]}
+                  >
+                    <Text style={[s.small, activity === value && s.segmentInk]}>
+                      {value}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
               {activity === "Resumo" ? (
                 <>
                   <Text style={s.h2}>Elevação</Text>
-                  <MiniProfile />
+                  <View style={s.elevationFrame}>
+                    <View style={s.elevationScale}>
+                      <Text style={s.axis}>{ride.elevation[0]}</Text>
+                      <Text style={s.axis}>{ride.elevation[1]}</Text>
+                    </View>
+                    <View style={s.grow}>
+                      <MiniProfile />
+                    </View>
+                  </View>
                   <View style={s.sectionHead}>
-                    <Text style={s.small}>{ride.elevation[0]} · Partida</Text>
-                    <Text style={s.small}>{ride.elevation[1]} · Meta</Text>
+                    <Text style={s.axis}>0 km</Text>
+                    <Text style={s.axis}>{ride.length}</Text>
+                  </View>
+                  <View style={s.sectionHead}>
+                    <Text style={s.h2}>Setores</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      style={s.link}
+                      onPress={() => setActivity("Setores")}
+                    >
+                      <Text style={s.linkText}>Ver todos</Text>
+                    </Pressable>
+                  </View>
+                  <View style={s.row}>
+                    <Icon name="flag" color={c.coral} />
+                    <Text style={[s.h3, s.grow]}>Setor 1</Text>
+                    <Text style={s.value}>{ride.sectors[0]}</Text>
                   </View>
                 </>
+              ) : activity === "Pista" ? (
+                <View style={s.panelBody}>
+                  <Text style={s.h2}>{ride.title}</Text>
+                  <Text style={s.small}>
+                    Traçado ilustrativo · Serra da Lousã
+                  </Text>
+                  <Text style={s.small}>
+                    {ride.sectors.length} setores · {ride.length}
+                  </Text>
+                </View>
               ) : (
                 <>
                   <Text style={s.h2}>Tempos por setor</Text>
@@ -710,7 +791,49 @@ function DesignScreens() {
               )}
             </>
           )}
-          {tab === "profile" && (
+          {tab === "profile" && setup && (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setSetup(false)}
+                style={s.link}
+              >
+                <Text style={s.linkText}>Voltar ao perfil</Text>
+              </Pressable>
+              <Heading>Setup da bicicleta</Heading>
+              <View style={s.panel}>
+                <BikeStage garageLight={garageLight} />
+                <View style={s.panelBody}>
+                  <Text style={s.h3}>Downhill Bronze</Text>
+                  <Text style={s.small}>Setup de exemplo</Text>
+                </View>
+              </View>
+              <Text style={s.h2}>Pneus</Text>
+              <View style={s.setupRows}>
+                {[
+                  ["Pressão dianteira", "24 psi"],
+                  ["Pressão traseira", "27 psi"],
+                ].map(([label, value]) => (
+                  <View key={label} style={s.setupRow}>
+                    <Text style={s.small}>{label}</Text>
+                    <Text style={s.homeStat}>{value}</Text>
+                  </View>
+                ))}
+              </View>
+              <Text style={s.h2}>Suspensão</Text>
+              <View style={s.setupRows}>
+                <View style={s.setupRow}>
+                  <Text style={s.small}>Curso dianteiro e traseiro</Text>
+                  <Text style={s.homeStat}>200 mm</Text>
+                </View>
+                <View style={s.setupRow}>
+                  <Text style={s.small}>Rebound</Text>
+                  <Text style={s.homeStat}>8 cliques</Text>
+                </View>
+              </View>
+            </>
+          )}
+          {tab === "profile" && !setup && (
             <>
               <Heading>Perfil</Heading>
               <View style={s.profileSurface}>
@@ -720,7 +843,7 @@ function DesignScreens() {
                   </View>
                   <View>
                     <Text style={s.h2}>Duarte</Text>
-                    <Text style={s.small}>Perfil de demonstração</Text>
+                    <Text style={s.small}>@duarte · Perfil de exemplo</Text>
                   </View>
                 </View>
                 <Metrics
@@ -736,56 +859,15 @@ function DesignScreens() {
                 <Text style={s.small}>1 bicicleta</Text>
               </View>
               <View style={s.panel}>
-                <View style={s.garageStage}>
-                  <Svg
-                    style={StyleSheet.absoluteFill}
-                    width="100%"
-                    height="100%"
-                    viewBox="0 0 360 245"
-                    preserveAspectRatio="none"
-                    accessible={false}
-                  >
-                    <Defs>
-                      <RadialGradient
-                        id="garage"
-                        cx="50%"
-                        cy="42%"
-                        rx="68%"
-                        ry="65%"
-                      >
-                        <Stop
-                          offset="0"
-                          stopColor={
-                            garageLight === "Estúdio" ? "#785349" : "#3A536D"
-                          }
-                        />
-                        <Stop offset="1" stopColor="#191920" />
-                      </RadialGradient>
-                    </Defs>
-                    <Rect width="360" height="245" fill="url(#garage)" />
-                    <Path
-                      d="M0 204H360 M58 245 161 204 M310 245 205 204"
-                      stroke={garageLight === "Estúdio" ? "#9D7365" : "#59748E"}
-                      strokeOpacity={0.45}
-                    />
-                    <Ellipse
-                      cx="181"
-                      cy="202"
-                      rx="142"
-                      ry="13"
-                      fill="#101016"
-                      opacity={0.6}
-                    />
-                  </Svg>
-                  <Image
-                    source={require("./assets/garage-bike.png")}
-                    resizeMode="contain"
-                    style={s.bike}
-                    accessibilityLabel="Bicicleta de downhill Commencal"
-                  />
-                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Abrir setup da bicicleta"
+                  onPress={() => setSetup(true)}
+                >
+                  <BikeStage garageLight={garageLight} />
+                </Pressable>
                 <View style={s.panelBody}>
-                  <Text style={s.h3}>Commencal Supreme DH</Text>
+                  <Text style={s.h3}>Downhill Bronze</Text>
                   <Text style={s.small}>Downhill · Bicicleta de exemplo</Text>
                   <View style={s.chips}>
                     {["Estúdio", "Noite"].map((light) => (
@@ -799,24 +881,12 @@ function DesignScreens() {
                   </View>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityState={{ expanded: setup }}
-                    onPress={() => setSetup(!setup)}
+                    onPress={() => setSetup(true)}
                     style={s.link}
                   >
-                    <Text style={s.linkText}>
-                      {setup ? "Fechar setup" : "Ver setup"}
-                    </Text>
+                    <Text style={s.linkText}>Ver setup</Text>
                     <Icon name="chevron" size={16} color={c.coral} />
                   </Pressable>
-                  {setup && (
-                    <Metrics
-                      data={[
-                        ["24 psi", "Frente"],
-                        ["27 psi", "Trás"],
-                        ["8 cliques", "Rebound"],
-                      ]}
-                    />
-                  )}
                 </View>
               </View>
             </>
@@ -837,6 +907,7 @@ function DesignScreens() {
                 aria-selected={active}
                 onPress={() => {
                   if (item.id === "activity") setDetail(null);
+                  if (item.id === "profile") setSetup(false);
                   setTab(item.id);
                 }}
                 style={({ pressed }) => [s.tab, pressed && s.pressed]}
@@ -864,6 +935,55 @@ function DesignScreens() {
 }
 
 const s = StyleSheet.create({
+  trailSheet: {
+    backgroundColor: c.surface,
+    borderRadius: 17,
+    padding: 12,
+    gap: 9,
+    borderWidth: 1,
+    borderColor: c.edge,
+  },
+  trailHandle: {
+    width: 28,
+    height: 3,
+    borderRadius: 2,
+    alignSelf: "center",
+    backgroundColor: "#657272",
+  },
+  segmentRail: {
+    backgroundColor: c.surface,
+    flexDirection: "row",
+    borderRadius: 18,
+    padding: 3,
+  },
+  segment: {
+    minHeight: 44,
+    flex: 1,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 6,
+  },
+  segmentOn: { backgroundColor: c.coral },
+  segmentInk: { color: c.black, fontWeight: "800" },
+  elevationFrame: { flexDirection: "row", gap: 9 },
+  elevationScale: { justifyContent: "space-between" },
+  axis: { color: c.sub, fontSize: 11, fontVariant: ["tabular-nums"] },
+  setupRows: {
+    backgroundColor: c.surface,
+    borderRadius: 14,
+    overflow: "hidden",
+  },
+  setupRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    minHeight: 47,
+    gap: 9,
+    paddingHorizontal: 13,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: c.edge,
+  },
   homeRecord: {
     flexGrow: 1.28,
     minHeight: 52,
