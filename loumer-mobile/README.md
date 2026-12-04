@@ -15,3 +15,7 @@ O serviço de localização apresenta uma notificação durante a gravação. Se
 Instalar Node.js, Android Studio, Android SDK e JDK. Em Windows, configurar `JAVA_HOME` para o JDK do Android Studio e `ANDROID_HOME` para o SDK. Instalar dependências com `npm install`. Gerar o projeto nativo com `npx expo prebuild --platform android` e compilar com `android\gradlew.bat assembleRelease` a partir da pasta `android`.
 
 Esta compilação local é uma versão de teste assinada com a chave de debug do projeto, não uma versão para publicação. Background location requer uma build própria; Expo Go não é adequado para este teste.
+
+## Pré-visualização no navegador
+
+Executa `npm run web` na pasta `loumer-mobile`. A pré-visualização reutiliza os ecrãs móveis e abre com uma descida de exemplo. A gravação é simulada e as alterações ficam em memória até recarregar a página. O teste de GPS real, localização em segundo plano e armazenamento permanente continua a ser feito no APK Android.

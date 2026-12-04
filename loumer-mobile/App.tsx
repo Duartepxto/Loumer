@@ -75,7 +75,7 @@ export default function App() {
   const lastPoint = activePoints[activePoints.length - 1];
   const selectedRide = rides.find((ride) => ride.id === selected);
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, Platform.OS === 'web' && styles.previewShell]}>
       <StatusBar barStyle="light-content" />
       <ScrollView
         ref={scroll}
@@ -83,6 +83,7 @@ export default function App() {
         contentContainerStyle={styles.screen}
       >
         <Wordmark />
+        {Platform.OS === 'web' && <Copy style={styles.secondary}>Pré-visualização · percurso e GPS simulados</Copy>}
         {selectedRide ? (
           <>
             <Pressable
@@ -230,6 +231,7 @@ function formatDate(timestamp: number) {
 }
 
 const styles = StyleSheet.create({
+  previewShell: { width: '100%', maxWidth: 430, alignSelf: 'center', borderWidth: 1, borderColor: palette.line },
   safe: {
     flex: 1,
     backgroundColor: palette.ground,
