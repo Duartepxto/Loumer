@@ -62,7 +62,7 @@ export function RideScreen({ id }: { id: string }) {
       {(scrollY) => (
         <>
           <Hero scrollY={scrollY}>
-            <TrackTile points={ride.points} width={width} height={HERO + 40} sectorMarks={marks} delay={250} />
+            <TrackTile points={ride.points} width={width} height={HERO + 40} sectorMarks={marks} delay={250} attribution={56} />
           </Hero>
 
           <View style={styles.body}>

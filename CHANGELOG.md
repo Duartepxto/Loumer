@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+- Mapa real dos montes de Braga (tiles do OpenTopoMap) no Explorar, nos cartões e nos cabeçalhos, com atribuição. As cinco pistas de demonstração passam para o Bom Jesus, o Sameiro e o Monte Frio; os traçados continuam inventados e marcados como demonstração.
+- Perfis de altitude a partir das curvas de nível do mapa real (aproximados).
 - Início sem repetições: saem o avatar (já há o separador Perfil) e os botões Gravar e Explorar (já estão na barra de baixo). O título passa a dizer o estado da serra.
 - Explorar: o mapa abre com as cinco pistas e os nomes inteiros num ecrã de 375 px.
 - Marca nova: sinal em L itálico e nome "loumer" em itálico pesado; ecrã de arranque animado no protótipo; ícone da app, ícone adaptativo de Android e favicon.

@@ -1,5 +1,5 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { forwardRef, useEffect, useImperativeHandle } from "react";
+import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   useAnimatedProps,
@@ -10,10 +10,11 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Circle, G, Path, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, G, Path } from "react-native-svg";
 import { bbox, smoothPath } from "../data/geo";
 import type { Track } from "../data/demo";
-import { MAP_H, MAP_W, getContours, places, river, roads } from "../data/terrain";
+import { MAP_H, MAP_W } from "../data/terrain";
+import { MapAttribution, MapTiles } from "./MapTiles";
 import { spring } from "../theme/motion";
 import { haptic } from "../theme/haptics";
 import { color, difficulty } from "../theme/tokens";
@@ -22,15 +23,18 @@ import { DrawPath } from "./Trace";
 import { Txt } from "./Txt";
 
 const ACircle = Animated.createAnimatedComponent(Circle);
-const FONT = Platform.select({ web: "Inter, system-ui, sans-serif", default: undefined });
 /** Posição do rider no mapa de demonstração. */
-const ME = { x: 520, y: 1110 };
+const ME = { x: 612, y: 528 };
 
 /** Zoom mínimo: o suficiente para ver as cinco pistas e os nomes num telemóvel de 375 px. */
 const MIN_SCALE = 0.55;
+const MIN_SCALE_AUTO = 0.3;
+/** Margem de mapa à volta da folha, em unidades. Cobre o ecrã inteiro no zoom mínimo. */
+const PAD = { x: 512, y: 640 };
 
 export type MapHandle = {
-  focus: (track: Track) => void;
+  /** `bottom`: altura da folha que vai ficar aberta (a câmara enquadra a pista acima dela). */
+  focus: (track: Track, bottom?: number) => void;
   fitAll: (tracks: Track[]) => void;
   locate: () => void;
 };
@@ -63,17 +67,17 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
   ref,
 ) {
   const base = width / 560;
-  const contours = useMemo(() => getContours(), []);
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
   const s = useSharedValue(1);
   const start = useSharedValue({ tx: 0, ty: 0, s: 1 });
 
-  const clampScale = (v: number) => Math.min(3.2, Math.max(MIN_SCALE, v));
+  // A câmara automática pode afastar-se mais do que o dedo: com a folha aberta sobra pouco mapa visível.
+  const clampScale = (v: number) => Math.min(3.2, Math.max(MIN_SCALE_AUTO, v));
 
-  const cameraTo = (cx: number, cy: number, scale: number, animated = true) => {
+  const cameraTo = (cx: number, cy: number, scale: number, animated = true, bottom = viewport.bottom) => {
     const k = clampScale(scale);
-    const focusY = viewport.top + (height - viewport.top - viewport.bottom) / 2;
+    const focusY = viewport.top + (height - viewport.top - bottom) / 2;
     const nx = width / 2 - cx * base * k;
     const ny = focusY - cy * base * k;
     if (animated) {
@@ -88,17 +92,17 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
   };
 
   // fill < 1 deixa margem para os nomes das pistas, que ficam ao lado do pino.
-  const frame = (list: Track[], animated: boolean, fill = 0.6) => {
+  const frame = (list: Track[], animated: boolean, fill = 0.6, bottom = viewport.bottom) => {
     const pts = list.flatMap((t) => t.points);
     if (!pts.length) return;
     const b = bbox(pts);
-    const visH = height - viewport.top - viewport.bottom;
+    const visH = height - viewport.top - bottom;
     const k = Math.min((width * fill) / (b.w * base), (visH * fill) / (b.h * base));
-    cameraTo(b.cx, b.cy, k, animated);
+    cameraTo(b.cx, b.cy, k, animated, bottom);
   };
 
   useImperativeHandle(ref, () => ({
-    focus: (track) => frame([track], true, 0.62),
+    focus: (track, bottom) => frame([track], true, 0.7, bottom),
     fitAll: (list) => frame(list, true),
     locate: () => cameraTo(ME.x, ME.y, 1.8),
   }));
@@ -145,36 +149,13 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
 
   return (
     <GestureDetector gesture={gesture}>
-      <View style={[styles.wrap, { width, height }]} accessibilityLabel="Mapa de pistas de demonstração">
+      <View style={[styles.wrap, { width, height }]} accessibilityLabel="Mapa dos montes de Braga com pistas de demonstração">
         <Animated.View style={[styles.canvas, { width: MAP_W * base, height: MAP_H * base }, camera]}>
-          <Svg width={MAP_W * base} height={MAP_H * base} viewBox={`0 0 ${MAP_W} ${MAP_H}`}>
-            <Path d={contours.minor} stroke={color.mapContour} strokeWidth={1} fill="none" />
-            <Path d={contours.major} stroke={color.mapContourIndex} strokeWidth={1.4} fill="none" />
-            <Path d={river} stroke={color.mapWater} strokeWidth={9} strokeLinecap="round" fill="none" />
-            {roads.map((d) => (
-              <Path key={d} d={d} stroke={color.mapRoad} strokeWidth={3} strokeDasharray="1 0" strokeLinecap="round" fill="none" />
-            ))}
-            {places.map((p) =>
-              p.kind === "peak" ? (
-                <G key={p.name}>
-                  <Path d={`M${p.x - 8} ${p.y + 6} L${p.x} ${p.y - 7} L${p.x + 8} ${p.y + 6} Z`} fill={color.text2} />
-                  <SvgText x={p.x + 14} y={p.y + 4} fill={color.text2} fontSize={17} fontWeight="700" fontFamily={FONT}>
-                    {p.name}
-                  </SvgText>
-                  <SvgText x={p.x + 14} y={p.y + 23} fill={color.text3} fontSize={14} fontFamily={FONT}>
-                    {p.sub}
-                  </SvgText>
-                </G>
-              ) : (
-                <G key={p.name}>
-                  <Circle cx={p.x} cy={p.y} r={5} fill={color.text3} />
-                  <SvgText x={p.x + 12} y={p.y + 6} fill={color.text3} fontSize={17} fontWeight="600" letterSpacing={2} fontFamily={FONT}>
-                    {p.name.toUpperCase()}
-                  </SvgText>
-                </G>
-              ),
-            )}
-
+          {/* Os tiles vão além da folha, para não haver faixas vazias com o mapa afastado. */}
+          <View style={{ position: "absolute", left: -PAD.x * base, top: -PAD.y * base, width: (MAP_W + PAD.x * 2) * base, height: (MAP_H + PAD.y * 2) * base }}>
+            <MapTiles x={-PAD.x} y={-PAD.y} w={MAP_W + PAD.x * 2} h={MAP_H + PAD.y * 2} scale={base} />
+          </View>
+          <Svg width={MAP_W * base} height={MAP_H * base} viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ position: "absolute", left: 0, top: 0 }}>
             {tracks.map((t) => {
               const tint = difficulty[t.difficulty].color;
               const dim = selected !== null && selected !== t.id;
@@ -256,6 +237,7 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
             );
           })}
         </Animated.View>
+        <MapAttribution style={{ position: "absolute", left: 8, bottom: viewport.bottom + 6 }} />
       </View>
     </GestureDetector>
   );

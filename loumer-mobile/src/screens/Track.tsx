@@ -58,7 +58,7 @@ export function TrackScreen({ id }: { id: string }) {
       {() => (
         <>
           <View style={{ height: 340 }}>
-            <TrackTile points={track.points} width={width} height={340} sectorMarks={marks} delay={250} tint={d.color === "#E6E9EB" ? color.accent : d.color} />
+            <TrackTile points={track.points} width={width} height={340} sectorMarks={marks} delay={250} attribution={96} tint={d.color === "#E6E9EB" ? color.accent : d.color} />
             <LinearGradient colors={["rgba(10,13,15,0.7)", "rgba(10,13,15,0)"]} style={[StyleSheet.absoluteFill, { height: 120 }]} pointerEvents="none" />
             <LinearGradient colors={["rgba(10,13,15,0)", color.bg]} style={[StyleSheet.absoluteFill, { top: 250 }]} pointerEvents="none" />
           </View>

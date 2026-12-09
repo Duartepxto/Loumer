@@ -28,7 +28,7 @@ type State = {
 };
 
 const route = densify(tracks[0].points, 14);
-const routeLen = 2100;
+const routeLen = 1700;
 
 const initial: State = {
   phase: "idle",

@@ -67,7 +67,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
         </Animated.View>
       </View>
       <Animated.View style={[styles.foot, name]}>
-        <Txt variant="caption" tone="text3">Serra da Lousã · Downhill e Enduro</Txt>
+        <Txt variant="caption" tone="text3">Braga · Downhill e Enduro</Txt>
       </Animated.View>
     </Animated.View>
   );

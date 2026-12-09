@@ -1,6 +1,7 @@
 /**
  * Dados de demonstração. Nenhum destes valores foi medido: pistas, descidas,
  * relatos e setup são exemplos para validar o design. A interface marca-os como demonstração.
+ * O mapa por baixo é real (montes de Braga); os traçados das pistas são inventados.
  */
 import type { Difficulty } from "../theme/tokens";
 import { densify, seeded, type Pt } from "./geo";
@@ -40,10 +41,10 @@ export const tracks: Track[] = [
     name: "Linha do Vale",
     difficulty: "preta",
     discipline: "Downhill",
-    lengthKm: 2.1,
-    dropM: 418,
-    expected: "3–5 min",
-    points: [[600, 330], [585, 392], [548, 432], [562, 492], [520, 542], [532, 602], [492, 652], [502, 712], [470, 762]],
+    lengthKm: 1.7,
+    dropM: 210,
+    expected: "3–4 min",
+    points: [[674, 646], [707, 688], [762, 705], [770, 766], [831, 787], [824, 849], [868, 892], [843, 950], [874, 1000]],
     sectors: [
       { name: "Partida rápida", from: 0, to: 2, features: ["Rápido", "Curvas apertadas"] },
       { name: "Jardim de pedra", from: 2, to: 4, features: ["Pedras", "Técnico"] },
@@ -62,10 +63,10 @@ export const tracks: Track[] = [
     name: "Curvas do Pinhal",
     difficulty: "azul",
     discipline: "Enduro",
-    lengthKm: 2.6,
-    dropM: 352,
-    expected: "5–7 min",
-    points: [[652, 342], [690, 382], [702, 442], [752, 472], [742, 542], [792, 582], [780, 642], [822, 702]],
+    lengthKm: 0.9,
+    dropM: 110,
+    expected: "2–3 min",
+    points: [[686, 571], [711, 547], [704, 509], [742, 494], [739, 454], [773, 436], [770, 396], [800, 374]],
     sectors: [
       { name: "Bosque", from: 0, to: 2, features: ["Curvas apertadas"] },
       { name: "Bermas", from: 2, to: 5, features: ["Rápido", "Saltos"] },
@@ -73,17 +74,17 @@ export const tracks: Track[] = [
     ],
     reports: [{ kind: "ok", text: "Piso seco e bermas em bom estado.", sector: 1, ago: "ontem", fresh: true, by: "Marta L." }],
     riders: 388,
-    record: { name: "Inês R.", time: 312.8 },
+    record: { name: "Inês R.", time: 140.8 },
   },
   {
     id: "pedra-solta",
     name: "Pedra Solta",
     difficulty: "vermelha",
     discipline: "Downhill",
-    lengthKm: 1.7,
-    dropM: 395,
+    lengthKm: 1.3,
+    dropM: 190,
     expected: "3–4 min",
-    points: [[300, 532], [280, 592], [302, 642], [252, 692], [262, 762], [222, 812], [212, 900]],
+    points: [[471, 857], [503, 901], [560, 916], [564, 976], [614, 1006], [619, 1067], [664, 1100]],
     sectors: [
       { name: "Lajes", from: 0, to: 2, features: ["Pedras", "Drop"] },
       { name: "Canal", from: 2, to: 4, features: ["Técnico", "Pedras"] },
@@ -98,10 +99,10 @@ export const tracks: Track[] = [
     name: "Trilho dos Moinhos",
     difficulty: "verde",
     discipline: "Enduro",
-    lengthKm: 3.2,
-    dropM: 286,
-    expected: "7–9 min",
-    points: [[332, 562], [372, 612], [360, 682], [410, 732], [400, 802], [440, 862], [430, 962]],
+    lengthKm: 1.7,
+    dropM: 150,
+    expected: "6–8 min",
+    points: [[429, 843], [374, 890], [369, 966], [304, 1010], [304, 1088], [242, 1133], [214, 1200]],
     sectors: [
       { name: "Moinho de cima", from: 0, to: 3, features: ["Curvas apertadas"] },
       { name: "Ribeira", from: 3, to: 6, features: ["Rápido"] },
@@ -111,14 +112,14 @@ export const tracks: Track[] = [
     record: { name: "Ana F.", time: 402.5 },
   },
   {
-    id: "raizes-do-trevim",
-    name: "Raízes do Trevim",
+    id: "raizes-do-bom-jesus",
+    name: "Raízes do Bom Jesus",
     difficulty: "preta",
     discipline: "Enduro",
-    lengthKm: 2.4,
-    dropM: 330,
-    expected: "5–6 min",
-    points: [[742, 842], [702, 902], [722, 962], [668, 1012], [690, 1082], [642, 1180]],
+    lengthKm: 0.8,
+    dropM: 160,
+    expected: "2 min",
+    points: [[500, 157], [468, 183], [455, 225], [408, 221], [383, 259], [343, 271]],
     sectors: [
       { name: "Raizame", from: 0, to: 2, features: ["Raízes", "Técnico"] },
       { name: "Escadas", from: 2, to: 4, features: ["Drop", "Pedras"] },
@@ -126,15 +127,22 @@ export const tracks: Track[] = [
     ],
     reports: [{ kind: "mud", text: "Muito escorregadio nas raízes.", sector: 0, ago: "há 3 dias", fresh: true, by: "Sofia B." }],
     riders: 156,
-    record: { name: "Pedro A.", time: 288.1 },
+    record: { name: "Pedro A.", time: 115.2 },
   },
 ];
 
 export const trackById = (id: string) => tracks.find((t) => t.id === id) ?? tracks[0];
 
-/** Perfil de altitude ao longo de uma pista, a partir do relevo do mapa. */
+/** Perfil de altitude ao longo de uma pista, a partir das altitudes aproximadas do mapa real. */
 export function elevationProfile(points: Pt[]): number[] {
-  return densify(points, 10).map(([x, y]) => altitudeAt(x, y));
+  // Altitude conhecida em cada ponto da pista e, entre eles, uma descida contínua.
+  const at = points.map(([x, y]) => altitudeAt(x, y));
+  const out: number[] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    for (let s = 0; s < 10; s++) out.push(Math.round(at[i] + ((at[i + 1] - at[i]) * s) / 10));
+  }
+  out.push(at[at.length - 1]);
+  return out;
 }
 
 /* ---------- Descidas ---------- */
@@ -193,7 +201,7 @@ function ride(
   const t = trackId ? trackById(trackId) : tracks[1];
   const pts = trackId
     ? t.points
-    : ([[652, 342], [690, 382], [702, 442], [752, 472], [742, 542], [792, 582], [780, 642], [822, 702], [790, 760], [742, 842], [702, 902], [722, 962], [668, 1012], [690, 1082], [642, 1180]] as Pt[]);
+    : ([[343, 271], [383, 259], [455, 225], [500, 157], [540, 330], [545, 480], [600, 540], [674, 646], [762, 705], [831, 787], [868, 892], [874, 1000], [820, 1120], [771, 1229]] as Pt[]);
   const altitude = elevationProfile(pts);
   const speed = series(seed, altitude.length, maxSpeed * 0.62, maxSpeed * 0.28);
   const peak = speed.indexOf(Math.max(...speed));
@@ -228,10 +236,10 @@ function ride(
 export const rides: Ride[] = [
   ride("r1", "linha-do-vale", "Hoje · 10:12", "Esta semana", 218.6, 146, [41.2, 63.8, 58.1, 55.5], [41.9, 62.2, 59.0, 57.5], 58.4, 3),
   ride("r2", "pedra-solta", "Ontem · 18:42", "Esta semana", 189.9, 98, [58.8, 74.6, 56.5], [57.1, 70.2, 55.0], 54.1, 7),
-  ride("r3", null, "Sáb. · 09:30", "Esta semana", null, 2460, [], [], 61.4, 11, "passeio", "Volta da Serra"),
+  ride("r3", null, "Sáb. · 09:30", "Esta semana", null, 2460, [], [], 61.4, 11, "passeio", "Volta do Sameiro"),
   ride("r4", "linha-do-vale", "Sáb. · 11:05", "Esta semana", 222.4, 121, [42.1, 61.2, 59.0, 60.1], [41.9, 62.2, 59.0, 57.5], 56.9, 13),
-  ride("r5", "curvas-do-pinhal", "Qua. 26 nov.", "Semana passada", 331.2, 204, [92.4, 141.3, 97.5], [90.1, 139.8, 96.0], 49.7, 17),
-  ride("r6", "raizes-do-trevim", "Seg. 24 nov.", "Semana passada", 301.7, 88, [111.2, 120.4, 70.1], [108.5, 118.0, 69.4], 47.2, 19),
+  ride("r5", "curvas-do-pinhal", "Qua. 26 nov.", "Semana passada", 149.1, 204, [41.6, 63.6, 43.9], [40.5, 62.9, 43.2], 49.7, 17),
+  ride("r6", "raizes-do-bom-jesus", "Seg. 24 nov.", "Semana passada", 120.7, 88, [44.5, 48.2, 28.0], [43.4, 47.2, 27.8], 47.2, 19),
   ride("r7", "linha-do-vale", "16 nov.", "Novembro", 229.8, 133, [43.0, 64.9, 60.2, 61.7], [41.9, 62.2, 59.0, 57.5], 55.0, 23),
 ];
 
@@ -245,9 +253,9 @@ export const week = {
   minutes: 47,
 };
 
-/** Estado da serra hoje (demonstração: não vem de nenhuma estação nem de relatos reais). */
+/** Estado dos trilhos hoje (demonstração: não vem de nenhuma estação nem de relatos reais). */
 export const today = {
-  place: "Lousã",
+  place: "Braga",
   tempC: 11,
   ground: "seco" as "seco" | "húmido" | "lama",
   dryDays: 3,
@@ -260,7 +268,7 @@ export const today = {
 export const user = {
   name: "Duarte",
   initials: "D",
-  place: "Lousã",
+  place: "Braga",
   discipline: "Downhill",
   stats: { descents: 128, dropKm: 46.2, maxSpeed: 61.4 },
   friends: ["R", "J", "M", "T", "S"],

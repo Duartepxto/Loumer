@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedProps, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
-import Svg, { Circle, G, Path, Rect } from "react-native-svg";
+import Svg, { Circle, G, Path } from "react-native-svg";
 import { bbox, pathLength, smoothPath, type Pt } from "../data/geo";
-import { contoursFor } from "../data/terrain";
 import { duration, ease } from "../theme/motion";
 import { color } from "../theme/tokens";
+import { MapAttribution, MapTiles } from "./MapTiles";
 
 const APath = Animated.createAnimatedComponent(Path);
 
@@ -67,7 +67,7 @@ export function regionFor(points: Pt[], aspect: number, pad = 0.28) {
 }
 
 /**
- * Mapa pequeno com relevo e traçado, para cartões e cabeçalhos.
+ * Mapa pequeno (tiles reais) com o traçado, para cartões e cabeçalhos.
  * O traçado desenha-se ao aparecer.
  */
 export function TrackTile({
@@ -82,6 +82,7 @@ export function TrackTile({
   style,
   pins = true,
   sectorMarks,
+  attribution,
 }: {
   points: Pt[];
   width: number;
@@ -95,21 +96,18 @@ export function TrackTile({
   style?: StyleProp<ViewStyle>;
   pins?: boolean;
   sectorMarks?: number[];
+  /** Mostra a atribuição do mapa a esta distância do fundo (para mapas grandes). */
+  attribution?: number;
 }) {
   const region = useMemo(() => regionFor(points, width / height), [points, width, height]);
   const k = region.w / width;
-  const contours = useMemo(
-    () => contoursFor(region.x, region.y, region.w, region.h, Math.max(4, region.w / 34)),
-    [region],
-  );
   const start = points[0];
   const end = points[points.length - 1];
   return (
     <View style={[{ width, height, borderRadius: radius, overflow: "hidden", backgroundColor: color.mapBg }, style]}>
-      <Svg width={width} height={height} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`}>
-        <Rect x={region.x} y={region.y} width={region.w} height={region.h} fill={color.mapBg} />
-        <Path d={contours.minor} stroke={color.mapContour} strokeWidth={1 * k} fill="none" />
-        <Path d={contours.major} stroke={color.mapContourIndex} strokeWidth={1.3 * k} fill="none" />
+      <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} />
+      {/* Posição absoluta: fica por cima dos tiles (também absolutos) em todas as plataformas. */}
+      <Svg width={width} height={height} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={{ position: "absolute", left: 0, top: 0 }}>
         <Path d={smoothPath(points)} stroke="#000" strokeOpacity={0.55} strokeWidth={7 * k} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         <DrawPath points={points} tint={highlight ? tint + "55" : tint} width={3.6 * k} animate={animate} delay={delay} />
         {highlight && (
@@ -126,6 +124,7 @@ export function TrackTile({
           </G>
         )}
       </Svg>
+      {attribution !== undefined && <MapAttribution style={{ position: "absolute", right: 8, bottom: attribution }} />}
     </View>
   );
 }

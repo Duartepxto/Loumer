@@ -17,7 +17,7 @@ Objetivo: o protótipo (`loumer-mobile/DesignApp.tsx`) passa a mostrar a app int
 | Cor | Grafite + o coral atual (`#FF7F5C`), sem mudança | Pensei puxá-lo para vermelho, mas isso aproximava-o do vermelho de erro da app (`#FF5F57`) e do laranja-avermelhado da Strava (`#FC4C02`). O coral claro já se distingue dos dois. |
 | Mapas | Tiles reais (imagens 256×256) em grelha com `Image`, traçado SVG por cima | Já temos tudo isto: não precisa de biblioteca. Funciona na web e no telemóvel. |
 | Fornecedor dos tiles | OpenTopoMap (relevo e curvas de nível) para o protótipo, com atribuição | É o mais bonito para montanha. Para lançar a app a sério é preciso um fornecedor com chave (MapTiler ou Stadia), porque os servidores gratuitos não aceitam uso intenso. |
-| Pistas de demonstração | Colocadas em coordenadas reais da Serra da Lousã, com nomes inventados | O mapa é verdadeiro, o traçado é exemplo e diz isso. |
+| Pistas de demonstração | Colocadas nos montes de Braga (Bom Jesus, Sameiro, Monte Frio), com nomes inventados | Pedido do Duarte. O mapa é verdadeiro, o traçado é exemplo e diz isso. Altitudes lidas das curvas de nível do mapa (aproximadas). |
 | Análise | Calculada a partir dos pontos (velocidade, inclinação, setores, comparação) | A mesma conta servirá para gravações reais depois. |
 
 ## O que vale a pena guardar em cada pista e descida
@@ -73,8 +73,8 @@ Novos:
 
 ## Fases (uma PR cada)
 
-1. **Marca:** símbolo L itálico no código, novo coral, ecrã de arranque, ícone. Atualiza o canvas.
-2. **Mapa real:** componente `MapTiles` + coordenadas reais das pistas de demonstração + atribuição.
+1. **Marca:** símbolo L itálico no código, ecrã de arranque, ícone. ✅
+2. **Mapa real (Braga):** componente `MapTiles` + coordenadas reais das pistas de demonstração + atribuição. ✅
 3. **Explorar:** mapa a ecrã inteiro, filtros, folha com a pista selecionada.
 4. **Pista:** dificuldade de 5 níveis, perfil de altitude, condições, acesso, classificação.
 5. **Gravar:** antes / durante / fim, com setores ao vivo e marcar "ups".

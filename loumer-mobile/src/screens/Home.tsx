@@ -24,8 +24,8 @@ import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 import { Txt } from "../ui/Txt";
 
-/** Título do Início: o estado da serra, que é o que se quer saber antes de sair de casa. */
-const groundLine = { seco: "A serra está seca.", húmido: "Piso húmido na serra.", lama: "Dia de lama na serra." } as const;
+/** Título do Início: o estado dos trilhos, que é o que se quer saber antes de sair de casa. */
+const groundLine = { seco: "Trilhos secos hoje.", húmido: "Trilhos húmidos hoje.", lama: "Dia de lama nos trilhos." } as const;
 
 function greeting() {
   const h = new Date().getHours();

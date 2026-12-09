@@ -180,7 +180,7 @@ export function ExploreScreen() {
     setSelected(id);
     if (id) {
       const t = tracks.find((x) => x.id === id);
-      if (t) map.current?.focus(t);
+      if (t) map.current?.focus(t, heights.card);
       goTo("card");
     } else {
       goTo("peek");
@@ -289,7 +289,7 @@ export function ExploreScreen() {
             {!current || snap === "full" ? (
               <View style={styles.peekRow}>
                 <View style={{ flex: 1 }}>
-                  <Txt variant="title3">{visible.length} pistas na Serra da Lousã</Txt>
+                  <Txt variant="title3">{visible.length} pistas em Braga</Txt>
                   <Txt variant="footnote" tone="text2">
                     {visible.filter((t) => t.reports.some((r) => r.fresh)).length} com relatos recentes · demonstração
                   </Txt>
