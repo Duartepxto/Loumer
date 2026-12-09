@@ -26,6 +26,9 @@ const FONT = Platform.select({ web: "Inter, system-ui, sans-serif", default: und
 /** Posição do rider no mapa de demonstração. */
 const ME = { x: 520, y: 1110 };
 
+/** Zoom mínimo: o suficiente para ver as cinco pistas e os nomes num telemóvel de 375 px. */
+const MIN_SCALE = 0.55;
+
 export type MapHandle = {
   focus: (track: Track) => void;
   fitAll: (tracks: Track[]) => void;
@@ -66,7 +69,7 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
   const s = useSharedValue(1);
   const start = useSharedValue({ tx: 0, ty: 0, s: 1 });
 
-  const clampScale = (v: number) => Math.min(3.2, Math.max(0.7, v));
+  const clampScale = (v: number) => Math.min(3.2, Math.max(MIN_SCALE, v));
 
   const cameraTo = (cx: number, cy: number, scale: number, animated = true) => {
     const k = clampScale(scale);
@@ -84,7 +87,8 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
     }
   };
 
-  const frame = (list: Track[], animated: boolean, fill = 0.78) => {
+  // fill < 1 deixa margem para os nomes das pistas, que ficam ao lado do pino.
+  const frame = (list: Track[], animated: boolean, fill = 0.6) => {
     const pts = list.flatMap((t) => t.points);
     if (!pts.length) return;
     const b = bbox(pts);
@@ -122,7 +126,7 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
       start.value = { tx: tx.value, ty: ty.value, s: s.value };
     })
     .onChange((e) => {
-      const next = Math.min(3.2, Math.max(0.7, start.value.s * e.scale));
+      const next = Math.min(3.2, Math.max(MIN_SCALE, start.value.s * e.scale));
       const r = next / start.value.s;
       tx.value = e.focalX - (e.focalX - start.value.tx) * r;
       ty.value = e.focalY - (e.focalY - start.value.ty) * r;
@@ -210,7 +214,11 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
           {tracks.map((t) => {
             const [x, y] = t.points[0];
             const on = selected === t.id;
-            const left = tracks.some((o) => o.id !== t.id && o.points[0][0] - x > 0 && o.points[0][0] - x < 260 && Math.abs(o.points[0][1] - y) < 45);
+            // O nome vai para a esquerda se outra pista lhe tapar a direita
+            // ou se esta for a partida mais à direita (o nome sairia do ecrã).
+            const crowded = tracks.some((o) => o.id !== t.id && o.points[0][0] - x > 0 && o.points[0][0] - x < 260 && Math.abs(o.points[0][1] - y) < 45);
+            const rightmost = x >= Math.max(...tracks.map((o) => o.points[0][0])) - 40;
+            const left = crowded || (rightmost && tracks.length > 1);
             return (
               <Animated.View
                 key={t.id}

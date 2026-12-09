@@ -245,6 +245,16 @@ export const week = {
   minutes: 47,
 };
 
+/** Estado da serra hoje (demonstração: não vem de nenhuma estação nem de relatos reais). */
+export const today = {
+  place: "Lousã",
+  tempC: 11,
+  ground: "seco" as "seco" | "húmido" | "lama",
+  dryDays: 3,
+  wind: "Vento fraco",
+  reports: 2,
+};
+
 /* ---------- Perfil e garagem ---------- */
 
 export const user = {

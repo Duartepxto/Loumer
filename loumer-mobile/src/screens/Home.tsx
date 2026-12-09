@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   Extrapolation,
@@ -9,12 +9,11 @@ import Animated, {
   useSharedValue,
   type SharedValue,
 } from "react-native-reanimated";
-import { clock, num, rides, tracks, user, week } from "../data/demo";
+import { clock, num, rides, today, tracks, user, week } from "../data/demo";
 import { useZoomOpen } from "../nav/useZoomOpen";
 import { useNav } from "../nav/nav";
 import { stagger } from "../theme/motion";
-import { color, elevation, layout, radius, space } from "../theme/tokens";
-import { Button } from "../ui/Button";
+import { color, layout, radius, space } from "../theme/tokens";
 import { RideDelta, Stat, TrackCard, Wordmark } from "../ui/Cards";
 import { TrackTile } from "../ui/Trace";
 import { Bars } from "../ui/Chart";
@@ -24,6 +23,9 @@ import { Icon } from "../ui/Icon";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 import { Txt } from "../ui/Txt";
+
+/** Título do Início: o estado da serra, que é o que se quer saber antes de sair de casa. */
+const groundLine = { seco: "A serra está seca.", húmido: "Piso húmido na serra.", lama: "Dia de lama na serra." } as const;
 
 function greeting() {
   const h = new Date().getHours();
@@ -108,7 +110,7 @@ export function HomeScreen() {
   const { setTab, setFocusTrack } = useNav();
   const { height, width } = useWindowDimensions();
   const top = useTopInset();
-  const heroH = Math.min(600, Math.max(480, height * 0.68));
+  const heroH = Math.min(460, Math.max(380, height * 0.5));
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.value = e.contentOffset.y;
@@ -157,13 +159,9 @@ export function HomeScreen() {
             style={StyleSheet.absoluteFill}
             pointerEvents="none"
           />
-          <View style={[styles.heroTop, { paddingTop: top + 6 }]}>
+          <View style={[styles.heroTop, { paddingTop: top + 10 }]}>
             <Wordmark />
-            <Tap onPress={() => setTab("profile")} scaleTo={0.9} accessibilityLabel="Abrir perfil">
-              <Glass style={styles.avatar}>
-                <Txt variant="headline">{user.initials}</Txt>
-              </Glass>
-            </Tap>
+            <DemoTag label="Demonstração" />
           </View>
           <Animated.View style={[styles.heroBottom, heroContent]}>
             <Animated.View entering={FadeInDown.delay(60).duration(500)}>
@@ -173,30 +171,20 @@ export function HomeScreen() {
             </Animated.View>
             <Animated.View entering={FadeInDown.delay(120).duration(500)}>
               <Txt variant="largeTitle" style={styles.headline} accessibilityRole="header">
-                Pronto para a próxima descida?
+                {groundLine[today.ground]}
+              </Txt>
+              <Txt variant="callout" tone="text2" style={{ marginTop: 4 }}>
+                {today.dryDays > 0 ? `Sem chuva há ${today.dryDays} dias` : "Choveu hoje"} · {today.tempC}° · {today.wind.toLowerCase()}
               </Txt>
             </Animated.View>
-            <Animated.View entering={FadeInDown.delay(200).duration(500)} style={styles.actions}>
-              <Button label="Gravar descida" icon="record" size="lg" onPress={() => setTab("record")} style={[{ flex: 1.25 }, elevation.glow]} />
-              <Button label="Explorar" icon="explore" size="lg" variant="glass" onPress={() => setTab("explore")} style={{ flex: 1 }} />
-            </Animated.View>
-            <Animated.View entering={FadeInDown.delay(280).duration(500)}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.conditions}>
+            <Animated.View entering={FadeInDown.delay(200).duration(500)} style={styles.conditions}>
+              <Tap onPress={() => { setFocusTrack(tracks[0].id); setTab("explore"); }} scaleTo={0.95} accessibilityLabel={`${today.reports} relatos recentes, ver no mapa`}>
                 <Glass style={styles.condition}>
-                  <Icon name="mountain" size={14} tint={color.text2} strokeWidth={2} />
-                  <Txt variant="footnote">Lousã · 11°</Txt>
+                  <View style={[styles.dot, { backgroundColor: color.warning }]} />
+                  <Txt variant="footnote">{today.reports} relatos recentes</Txt>
+                  <Icon name="chevronRight" size={12} tint={color.text2} strokeWidth={2.4} />
                 </Glass>
-                <Glass style={styles.condition}>
-                  <View style={[styles.dot, { backgroundColor: color.success }]} />
-                  <Txt variant="footnote">Piso seco</Txt>
-                </Glass>
-                <Tap onPress={() => { setFocusTrack(tracks[0].id); setTab("explore"); }} scaleTo={0.95}>
-                  <Glass style={styles.condition}>
-                    <View style={[styles.dot, { backgroundColor: color.warning }]} />
-                    <Txt variant="footnote">2 relatos recentes</Txt>
-                  </Glass>
-                </Tap>
-              </ScrollView>
+              </Tap>
             </Animated.View>
           </Animated.View>
         </View>
@@ -228,9 +216,6 @@ export function HomeScreen() {
         <Animated.View entering={enter(3)}>
           <DepthCarousel width={cardW} />
         </Animated.View>
-        <View style={{ paddingHorizontal: layout.gutter, marginTop: space.xl }}>
-          <DemoTag label="Dados de demonstração" />
-        </View>
       </Animated.ScrollView>
 
       <Animated.View pointerEvents="none" style={[styles.compact, { height: top + 52 }, compact]}>
@@ -255,11 +240,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: layout.gutter,
   },
-  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   heroBottom: { position: "absolute", left: 0, right: 0, bottom: space.lg, paddingHorizontal: layout.gutter, gap: 10 },
   headline: { fontSize: 38, lineHeight: 42, letterSpacing: -1.2, maxWidth: 340 },
-  actions: { flexDirection: "row", gap: 10, marginTop: 8 },
-  conditions: { gap: 8, paddingTop: 6 },
+  conditions: { flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 10 },
   condition: { flexDirection: "row", alignItems: "center", gap: 6, height: 30, paddingHorizontal: 12, borderRadius: radius.pill },
   dot: { width: 7, height: 7, borderRadius: 4 },
   sectionPad: { paddingHorizontal: layout.gutter },
@@ -269,5 +252,5 @@ const styles = StyleSheet.create({
   vline: { width: StyleSheet.hairlineWidth, backgroundColor: color.hairlineStrong },
   carousel: { paddingHorizontal: layout.gutter, gap: 14, paddingTop: space.md, paddingBottom: space.lg },
   compact: { position: "absolute", top: 0, left: 0, right: 0 },
-  compactRow: { flex: 1, alignItems: "center", justifyContent: "center" },
+  compactRow: { flex: 1, justifyContent: "center", paddingHorizontal: layout.gutter },
 });

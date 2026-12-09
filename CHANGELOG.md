@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento
 
+- Início sem repetições: saem o avatar (já há o separador Perfil) e os botões Gravar e Explorar (já estão na barra de baixo). O título passa a dizer o estado da serra.
+- Explorar: o mapa abre com as cinco pistas e os nomes inteiros num ecrã de 375 px.
 - Marca nova: sinal em L itálico e nome "loumer" em itálico pesado; ecrã de arranque animado no protótipo; ícone da app, ícone adaptativo de Android e favicon.
 - Profundidade: níveis de elevação, luz de rebordo e luz ambiente com parallax.
 - Menos cartões: última descida a toda a largura no Início, semana sem caixa, Atividade em linhas, métricas da descida sem caixas; carrossel de pistas com profundidade 3D.
