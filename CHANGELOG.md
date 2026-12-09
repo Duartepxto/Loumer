@@ -2,6 +2,11 @@
 
 ## Em desenvolvimento
 
+- Novo design do protótipo: tokens, sistema de movimento, componentes partilhados e sete ecrãs (Início, Explorar, Gravar, Atividade, Perfil, Pista, Setup).
+- Pílula de navegação com bolha deslizante e tempo de gravação; detalhes com entrada lateral e gesto de voltar.
+- Botão de estado e folha de passos para ações com espera, com sucesso e erro.
+- Mapa topográfico de demonstração sem rede, com arrastar, zoom e câmara animada.
+- Animações com Reanimated e Gesture Handler; vibração com expo-haptics.
 - Criar uma pista local a partir de uma descida guardada, com partida, meta e divisões de setor.
 - Consultar tempo entre os marcadores e avisos quando faltam amostras GPS num setor.
 - Aplicar a identidade em castanho profundo à gravação, ao histórico e ao editor da pista.

@@ -1,30 +1,69 @@
 # Design do Loumer
 
-O Início e a navegação usam grafite quase preto (#0C1114), superfícies grafite (#181F23) e coral (#FF9B80) nas ações e na seleção. O Início organiza a fotografia de downhill, os acessos a Gravar e Explorar, a última atividade e as pistas de demonstração. A pílula escura translúcida tem cinco destinos com rótulos e destaca o separador ativo. A posição e o espaço no fim do conteúdo respeitam as margens seguras do dispositivo.
+Protótipo navegável com cinco separadores e dados de demonstração. Serve para acertar ecrãs, botões, navegação e movimento antes de ligar as funcionalidades reais. Nada do que aparece nos ecrãs foi medido.
 
-| Ecrã | Tarefa principal | Conteúdo |
+## Direção
+
+- **Grafite quase preto**, texto claro e **um único coral** (`#FF7F5C`) para ações e seleção. Verde, âmbar e vermelho só para estado (sucesso, aviso, erro).
+- **Hierarquia ao estilo Apple:** títulos grandes que se recolhem para uma barra translúcida, muito espaço e números grandes onde importam.
+- **Materiais translúcidos** só no que flutua: pílula de navegação, pesquisa do mapa, botões sobre fotografias.
+- **Uma família de ícones** desenhada para a app (grelha 24, traço 1,8). Números tabulares em tempos e velocidades, para não saltarem.
+
+Os valores vivem em `loumer-mobile/src/theme/tokens.ts`. Nenhum ecrã define cores ou tamanhos soltos.
+
+## Ecrãs
+
+| Ecrã | Tarefa principal | O que tem |
 | --- | --- | --- |
-| Início | Começar uma descida | Ação principal e acesso à última atividade |
-| Explorar | Encontrar uma pista | Cartografia escura da Lousã, traçados de exemplo, ficha da seleção, pesquisa e lista |
-| Gravar | Iniciar ou terminar uma descida | Velocidade, distância e altitude, com pausa, retoma e confirmação de fim |
-| Atividade | Interpretar uma descida | Lista de descidas, seguida da ficha com métricas, elevação e setores |
-| Perfil | Rever atividade pessoal e bicicleta | Totais, bicicleta bronze com dois cenários de iluminação e ecrã de setup |
+| Início | Começar | Fotografia com parallax, Gravar e Explorar, condições, última descida, semana, pistas para descobrir |
+| Explorar | Encontrar uma pista | Mapa topográfico com arrastar e zoom, pesquisa, filtros, folha com três posições (resumo, ficha, lista) |
+| Gravar | Gravar uma descida | Contagem, velocidade em destaque, pista e setor detetados, Pausar e Terminar separados, confirmação e gravação por passos |
+| Atividade | Rever descidas | Lista com filtros; o detalhe tem traçado, os três tempos, gráfico com leitura por toque, setores e partilha |
+| Perfil | Rever-se e a bicicleta | Totais, garagem com a bicicleta num cenário criado pela app, recordes, amigos, partilhados |
+| Pista | Conhecer uma pista | Traçado, perfil de altitude, setores com o que se encontra, relatos recentes, clipes, classificação |
+| Setup | Afinar a bicicleta | Luz que segue o dedo, pneus e suspensão com ajuste fino, validação ao guardar, assistente (em breve) |
 
-## Referências analisadas
+## Navegação
 
-- [Revolut 10](https://www.revolut.com/blog/post/revolut-10/) reúne o essencial na entrada e dá acesso direto às ações frequentes. No Loumer, essa prioridade é gravar e voltar à última descida.
-- [Strava: consulta de atividades](https://support.strava.com/en-us/articles/15401943-viewing-activities) associa mapa, análise e segmentos. A atividade do Loumer aproxima o traçado do resumo e reserva um separador para os tempos por setor.
-- [Trailforks: ficha de pista](https://help.trailforks.com/hc/en-us/articles/45128663329815-Viewing-Trail-Details-in-the-Trailforks-App) aproxima dificuldade, estado e traçado. O Loumer coloca essa informação na lista e no mapa de Explorar.
-- [Apple: barras de separadores](https://developer.apple.com/design/human-interface-guidelines/tab-bars) recomenda destinos estáveis, com rótulos e estado selecionado. A forma flutuante escura segue a referência de navegação do Instagram indicada pelo utilizador. O separador Gravar abre o ecrã correspondente e o botão dentro desse ecrã inicia a demonstração.
+- Pílula flutuante com cinco destinos. Uma bolha desliza para o separador ativo. Fica visível em todos os ecrãs, incluindo durante a gravação, e aí mostra o tempo a correr (vermelho a gravar, âmbar em pausa).
+- Os separadores ficam montados: voltar a um separador mantém o scroll e o estado do mapa.
+- Os detalhes entram da direita com parallax no ecrã de baixo e fecham com o botão, com o gesto a partir da margem esquerda ou com o botão Voltar do Android. Tocar no separador ativo volta à raiz.
+
+## Movimento
+
+Todo o movimento sai de `src/theme/motion.ts`: quatro molas (`snappy`, `smooth`, `gentle`, `pop`) e poucas durações. Todas respeitam a opção “reduzir movimento” do sistema.
+
+| Onde | O quê | Porquê |
+| --- | --- | --- |
+| Qualquer toque | O elemento cede ao dedo e volta com mola, com vibração leve | Confirma o toque sem esperar pela ação |
+| Ações com espera | Botão de estado: texto que muda a cada passo, barra de progresso, depois sucesso (verde, visto desenhado) ou erro (abana, mostra a razão, permite repetir) | Diz o que está a acontecer, como numa compra |
+| Guardar descida | Folha com passos que vão ficando concluídos; termina em sucesso ou em erro com “Tentar de novo” | Processo mais longo, cada passo visível |
+| Gravar | Contagem 3-2-1, algarismos da velocidade a rolar, ponto a pulsar, anéis que respiram no botão de começar | Legível em andamento e sem ruído |
+| Explorar | A câmara viaja até à pista escolhida, o traçado desenha-se, as outras pistas esbatem | Liga a lista ao mapa |
+| Atividade | Cartões em cascata, traçados que se desenham, números que contam, gráfico que se lê a arrastar | Dá ritmo à leitura |
+| Garagem | Bicicleta entra com um ligeiro deslize, brilho que passa, luz e inclinação que seguem o dedo | Apresenta a bicicleta como objeto |
+
+Para ver o estado de erro ao guardar uma descida, liga “Simular falha ao guardar” na confirmação. No setup, uma pressão fora do intervalo seguro dá erro de validação.
+
+## Dados e honestidade
+
+Pistas, descidas, relatos, classificações e setup estão em `src/data/demo.ts`. Os ecrãs com estes dados têm a etiqueta “Demonstração”. O mapa é um relevo fictício gerado no código, sem tiles nem rede; os nomes das pistas são inventados. O texto sobre esconder os primeiros e últimos 200 m é uma intenção de design: o recorte ainda não está implementado.
 
 ## Imagens
 
-- [Mountain bike in downhill race](https://commons.wikimedia.org/wiki/File:Mountain_bike_in_downhill_race.jpg), Paul Jerry, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). O enquadramento adapta-se ao espaço disponível e a app sobrepõe um sombreado para ler o texto.
-- [DownhillMountainBike 2010 Commencal Supreme DH v2](https://commons.wikimedia.org/wiki/File:DownhillMountainBike_2010_Commencal_Supreme_DH_v2.jpg), Victorvandenberg, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Recorte 2D produzido com ImageGen a partir da fotografia. A adaptação usa a mesma licença da fonte.
+- `assets/home-hero.jpg`: fotografia editorial gerada com ImageGen para a interface, reduzida para 1200 px.
+- `assets/bike-bronze.png`: bicicleta bronze gerada com ImageGen, recortada e reduzida. Não representa um modelo comercial.
 
-O Explorar usa [OpenFreeMap](https://openfreemap.org/quick_start/) com dados do [OpenStreetMap](https://www.openstreetmap.org/copyright), num mapa MapLibre embebido no protótipo. Os marcadores e as descidas da demonstração não representam pistas ou condições verificadas. A garagem usa um recorte 2D com iluminação gerada pela interface. Nesta branch, a entrada é o protótipo navegável. A implementação de gravação existente pode ser aberta com `EXPO_PUBLIC_RECORDING_BUILD=1`.
+## Onde está o código
 
-
-## Revisão pelo moodboard
-
-A pré-visualização usa fotografia editorial e uma bicicleta bronze de demonstração geradas com ImageGen. São ativos de interface, sem associação a pistas reais nem especificações de um modelo comercial. O ecrã Gravar mostra dados simulados bem identificados, com controlo de pausa separado e confirmação de fim; a lógica de sensores e de gravação real fica na variante nativa existente.
+```text
+loumer-mobile/
+  DesignApp.tsx        entrada do protótipo
+  App.tsx              gravação GPS real (EXPO_PUBLIC_RECORDING_BUILD=1), sem alterações
+  src/theme/           tokens, movimento, vibração
+  src/ui/              componentes partilhados
+  src/nav/             pílula, separadores e pilha de detalhes
+  src/screens/         ecrãs
+  src/state/           gravação simulada
+  src/data/            dados de demonstração, relevo e geometria
+```

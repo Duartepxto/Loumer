@@ -18,4 +18,6 @@ Esta compilação local é uma versão de teste assinada com a chave de debug do
 
 ## Pré-visualização no navegador
 
-Executa `npm run web` na pasta `loumer-mobile`. A pré-visualização reutiliza os ecrãs móveis e abre com uma descida de exemplo. A gravação é simulada e as alterações ficam em memória até recarregar a página. O teste de GPS real, localização em segundo plano e armazenamento permanente continua a ser feito no APK Android.
+Executa `npm run web` na pasta `loumer-mobile`. Abre o protótipo de design com dados de demonstração: os cinco separadores, os detalhes e as animações. A gravação é simulada e nada fica guardado. Para ver como num telemóvel, usa a vista de dispositivo do navegador com cerca de 390 × 850.
+
+O teste de GPS real, localização em segundo plano e armazenamento permanente continua a ser feito no APK Android, com `EXPO_PUBLIC_RECORDING_BUILD=1`. Detalhes do design em `../DESIGN.md`.
