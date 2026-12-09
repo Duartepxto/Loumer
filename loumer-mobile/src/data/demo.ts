@@ -5,7 +5,7 @@
  */
 import type { Difficulty } from "../theme/tokens";
 import { densify, seeded, type Pt } from "./geo";
-import { altitudeAt } from "./terrain";
+import { METERS_PER_UNIT, altitudeAt } from "./terrain";
 
 export type Feature = "Pedras" | "Raízes" | "Saltos" | "Curvas apertadas" | "Rápido" | "Técnico" | "Drop" | "Lama";
 
@@ -273,6 +273,81 @@ export const user = {
   stats: { descents: 128, dropKm: 46.2, maxSpeed: 61.4 },
   friends: ["R", "J", "M", "T", "S"],
 };
+
+/* ---------- Página da pista: acesso, condições e classificação ---------- */
+
+export type Access = { kind: "pedal" | "estrada" | "empurrar"; text: string; climbKm: number; climbM: number; parking: string };
+
+/** Como se chega à partida de cada pista (demonstração). */
+export const trackAccess: Record<string, Access> = {
+  "linha-do-vale": { kind: "estrada", text: "Estrada do Sameiro até ao parque do santuário. A partida fica 150 m a sul.", climbKm: 3.1, climbM: 230, parking: "Parque do Santuário do Sameiro" },
+  "curvas-do-pinhal": { kind: "pedal", text: "Sobe pelo estradão florestal a partir da Cachada. Inclinação suave.", climbKm: 1.4, climbM: 110, parking: "Largo da Cachada" },
+  "pedra-solta": { kind: "pedal", text: "Estradão da Falperra até ao Monte Frio. Último troço com pedra solta.", climbKm: 2.2, climbM: 190, parking: "Santa Marta da Falperra" },
+  "trilho-dos-moinhos": { kind: "pedal", text: "Mesmo acesso do Monte Frio. Partida junto ao marco geodésico.", climbKm: 2.2, climbM: 150, parking: "Santa Marta da Falperra" },
+  "raizes-do-bom-jesus": { kind: "empurrar", text: "Elevador do Bom Jesus ou escadório a pé, com a bike pela mão. Partida no topo, a poente.", climbKm: 0.9, climbM: 160, parking: "Tenões, junto ao elevador" },
+};
+
+export type MudRisk = "baixo" | "médio" | "alto";
+
+/** Risco de lama: tempo seco, tipo de piso e relatos frescos de lama. */
+export function mudRisk(track: Track): MudRisk {
+  if (track.reports.some((r) => r.fresh && r.kind === "mud")) return "alto";
+  const wetFeatures = track.sectors.some((s) => s.features.includes("Raízes") || s.features.includes("Lama"));
+  if (today.ground === "lama") return "alto";
+  if (today.ground === "húmido" || (wetFeatures && today.dryDays < 3)) return "médio";
+  return wetFeatures && today.dryDays < 5 ? "médio" : "baixo";
+}
+
+/** Inclinação máxima entre dois pontos seguidos da pista, em %. */
+export function maxGrade(track: Track): number {
+  let max = 0;
+  for (let i = 1; i < track.points.length; i++) {
+    const [x0, y0] = track.points[i - 1];
+    const [x1, y1] = track.points[i];
+    const run = Math.hypot(x1 - x0, y1 - y0) * METERS_PER_UNIT;
+    max = Math.max(max, (altitudeAt(x0, y0) - altitudeAt(x1, y1)) / run);
+  }
+  return Math.round(max * 100);
+}
+
+export type LeaderRow = { pos: number; name: string; time: number; me?: boolean; friend?: boolean; when: string };
+export type LeaderScope = "geral" | "amigos" | "semana";
+
+const riders = [
+  { name: "Tiago S.", friend: true },
+  { name: "Inês R.", friend: false },
+  { name: "Rita M.", friend: true },
+  { name: "João P.", friend: true },
+  { name: "Marta L.", friend: true },
+  { name: "Rui C.", friend: false },
+  { name: "Ana F.", friend: false },
+  { name: "Sofia B.", friend: false },
+  { name: "Pedro A.", friend: false },
+  { name: "Miguel T.", friend: false },
+];
+
+/**
+ * Classificação de uma pista (demonstração). O 1.º lugar é o recorde da pista;
+ * o teu tempo é a tua melhor descida guardada nessa pista.
+ */
+export function leaderboard(track: Track, scope: LeaderScope): LeaderRow[] {
+  const r = seeded(track.id.length * 97 + track.riders);
+  const whens = ["hoje", "ontem", "sáb.", "há 4 dias", "há 1 semana", "há 2 semanas", "em outubro"];
+  const others = riders
+    .filter((p) => p.name !== track.record.name)
+    .map((p, i) => ({ ...p, time: track.record.time * (1.02 + r() * 0.22), when: whens[Math.floor(r() * whens.length)], i }));
+  const all: Omit<LeaderRow, "pos">[] = [
+    { name: track.record.name, time: track.record.time, friend: riders.find((p) => p.name === track.record.name)?.friend, when: "em outubro" },
+    ...others,
+  ];
+  const mine = rides.filter((x) => x.trackId === track.id && x.trackTime !== null).map((x) => x.trackTime as number);
+  if (mine.length) all.push({ name: user.name, time: Math.min(...mine), me: true, when: "hoje" });
+  const pick = all.filter((p) =>
+    scope === "geral" ? true : scope === "amigos" ? p.friend || p.me : ["hoje", "ontem", "sáb.", "há 4 dias"].includes(p.when),
+  );
+  return pick.sort((a, b) => a.time - b.time).map((p, i) => ({ ...p, pos: i + 1 }));
+}
+
 
 export type Setup = {
   frontPsi: number;

@@ -53,7 +53,7 @@ Novos:
 1. **Boas-vindas** (3 passos) + pedido de localização explicado.
 2. **Mapa** em Explorar com filtros de dificuldade e disciplina.
 3. **Classificação** de uma pista (geral, amigos, esta semana).
-4. **Comparar descidas** (fantasma + setores).
+4. **Comparar descidas** (fantasma + setores). ✅
 5. **Criar pista**: marcar partida, meta e setores numa gravação.
 6. **Reportar condição** (folha rápida: árvore, lama, pedra, tudo bem).
 7. **Conquistas** e **série**.

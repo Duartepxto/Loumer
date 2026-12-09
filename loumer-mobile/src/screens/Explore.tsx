@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Linking, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Extrapolation,
@@ -14,7 +14,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { clock, num, tracks, type Track } from "../data/demo";
-import { ME, distanceM, toLatLon } from "../data/terrain";
+import { ME, distanceM } from "../data/terrain";
+import { openDirections } from "../nav/directions";
 import { useNav } from "../nav/nav";
 import { spring } from "../theme/motion";
 import { haptic } from "../theme/haptics";
@@ -38,11 +39,6 @@ function away(track: Track) {
   return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${num(m / 1000)} km`;
 }
 
-/** Abre a app de mapas do telemóvel com o caminho até à partida da pista. */
-function directions(track: Track) {
-  const { lat, lon } = toLatLon(track.points[0][0], track.points[0][1]);
-  Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(5)},${lon.toFixed(5)}`);
-}
 
 /**
  * Ficha curta da pista escolhida. Só o essencial para decidir: dificuldade, números,
@@ -98,7 +94,7 @@ function TrailPreview({ track, onClose, onOpen }: { track: Track; onClose: () =>
 
       <View style={styles.inline}>
         <Button label="Ver pista" icon="chevronRight" onPress={onOpen} style={{ flex: 1 }} />
-        <Button label="Direções" icon="distance" variant="secondary" onPress={() => directions(track)} style={{ flex: 1 }} />
+        <Button label="Direções" icon="distance" variant="secondary" onPress={() => openDirections(track.points[0][0], track.points[0][1])} style={{ flex: 1 }} />
       </View>
     </Animated.View>
   );

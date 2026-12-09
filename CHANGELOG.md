@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 
+- Página da pista: condições de hoje com risco de lama, inclinação máxima, classificação (geral, amigos, esta semana) com a diferença para o 1.º, e secção de acesso (como subir, onde estacionar, coordenadas da partida e direções). Tudo de demonstração.
 - Explorar: ficha da pista mais curta (o mapa fica visível), com distância até ti, inclinação, recorde e condições; botão Direções abre a app de mapas na partida. Lista ordenável (perto de ti, dificuldade, populares).
 - Dificuldade em 5 níveis, pela ordem europeia: verde, azul, vermelha, preta e pro.
 - Mapa real dos montes de Braga (tiles do OpenTopoMap) no Explorar, nos cartões e nos cabeçalhos, com atribuição. As cinco pistas de demonstração passam para o Bom Jesus, o Sameiro e o Monte Frio; os traçados continuam inventados e marcados como demonstração.
