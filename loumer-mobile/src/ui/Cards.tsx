@@ -1,5 +1,4 @@
 import { StyleSheet, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
 import { clock, delta, num, trackById, type Ride, type Track } from "../data/demo";
 import { LinearGradient } from "expo-linear-gradient";
 import { useZoomOpen } from "../nav/useZoomOpen";
@@ -10,39 +9,7 @@ import { Tap } from "./Tap";
 import { TrackTile } from "./Trace";
 import { Txt } from "./Txt";
 
-/**
- * Sinal do Loumer (direção "Traçado"): um L desenhado como uma descida.
- * Anel na partida, curvas, ponto na meta. É a mesma gramática dos traçados das pistas.
- * Abaixo de 28 px o traço engrossa para continuar legível.
- */
-export function Logo({ size = 26, tint = color.accent }: { size?: number; tint?: string }) {
-  const small = size < 28;
-  return (
-    <Svg width={size} height={size} viewBox="0 0 64 64">
-      <Circle cx={21} cy={9} r={small ? 4.2 : 3.6} stroke={tint} strokeWidth={small ? 4.6 : 3.2} fill="none" />
-      <Path
-        d="M21 13 C 31 20, 11 27, 21 34 C 29 40, 15 46, 21 52 L 45 52"
-        fill="none"
-        stroke={tint}
-        strokeWidth={small ? 9 : 7}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <Circle cx={51} cy={52} r={small ? 6.2 : 4.8} fill={tint} />
-    </Svg>
-  );
-}
-
-export function Wordmark() {
-  return (
-    <View style={styles.word} accessibilityLabel="Loumer">
-      <Logo />
-      <Txt variant="title3" style={{ letterSpacing: -0.6, fontWeight: "800" }}>
-        Loumer
-      </Txt>
-    </View>
-  );
-}
+export { Logo, Wordmark } from "./Brand";
 
 /** Tempo da pista com a diferença para o melhor. */
 export function RideDelta({ ride }: { ride: Ride }) {
@@ -195,7 +162,6 @@ export const cardStyle = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  word: { flexDirection: "row", alignItems: "center", gap: 6 },
   card: { ...cardStyle.card, padding: space.sm },
   row: { flexDirection: "row", alignItems: "center", gap: 14 },
   rowBody: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
