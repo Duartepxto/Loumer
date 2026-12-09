@@ -82,6 +82,13 @@ export function altitudeAt(x: number, y: number): number {
   return Math.round(num / den);
 }
 
+/** Posição do rider na demonstração: o parque de estacionamento do Sameiro. */
+export const ME = { x: 612, y: 528 };
+
+/** Distância em linha reta, em metros, entre dois pontos da folha. */
+export const distanceM = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.hypot(a.x - b.x, a.y - b.y) * METERS_PER_UNIT;
+
 /** Sítios com nome, em unidades da folha. */
 export const places = [
   { ...fromLatLon(41.54184, -8.36983), name: "Sameiro", sub: "572 m" },

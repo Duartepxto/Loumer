@@ -13,7 +13,7 @@ import Animated, {
 import Svg, { Circle, G, Path } from "react-native-svg";
 import { bbox, smoothPath } from "../data/geo";
 import type { Track } from "../data/demo";
-import { MAP_H, MAP_W } from "../data/terrain";
+import { MAP_H, MAP_W, ME } from "../data/terrain";
 import { MapAttribution, MapTiles } from "./MapTiles";
 import { spring } from "../theme/motion";
 import { haptic } from "../theme/haptics";
@@ -23,8 +23,6 @@ import { DrawPath } from "./Trace";
 import { Txt } from "./Txt";
 
 const ACircle = Animated.createAnimatedComponent(Circle);
-/** Posição do rider no mapa de demonstração. */
-const ME = { x: 612, y: 528 };
 
 /** Zoom mínimo: o suficiente para ver as cinco pistas e os nomes num telemóvel de 375 px. */
 const MIN_SCALE = 0.55;

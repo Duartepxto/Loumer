@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import { Linking, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Extrapolation,
@@ -13,7 +13,8 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { num, tracks, type Track } from "../data/demo";
+import { clock, num, tracks, type Track } from "../data/demo";
+import { ME, distanceM, toLatLon } from "../data/terrain";
 import { useNav } from "../nav/nav";
 import { spring } from "../theme/motion";
 import { haptic } from "../theme/haptics";
@@ -31,9 +32,26 @@ import { Txt } from "../ui/Txt";
 
 type Snap = "peek" | "card" | "full";
 
-function TrailPreview({ track, onClose, onOpen, onRecord }: { track: Track; onClose: () => void; onOpen: () => void; onRecord: () => void }) {
+/** Distância até ti, curta: "350 m" ou "1,2 km". */
+function away(track: Track) {
+  const m = distanceM(ME, { x: track.points[0][0], y: track.points[0][1] });
+  return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${num(m / 1000)} km`;
+}
+
+/** Abre a app de mapas do telemóvel com o caminho até à partida da pista. */
+function directions(track: Track) {
+  const { lat, lon } = toLatLon(track.points[0][0], track.points[0][1]);
+  Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(5)},${lon.toFixed(5)}`);
+}
+
+/**
+ * Ficha curta da pista escolhida. Só o essencial para decidir: dificuldade, números,
+ * condições e o caminho até lá. O resto (setores, classificação) está na página da pista.
+ */
+function TrailPreview({ track, onClose, onOpen }: { track: Track; onClose: () => void; onOpen: () => void }) {
   const d = difficulty[track.difficulty];
   const report = track.reports.find((r) => r.fresh);
+  const grade = Math.round((track.dropM / (track.lengthKm * 1000)) * 100);
   return (
     <Animated.View key={track.id} entering={FadeInDown.duration(320)} exiting={FadeOut.duration(120)} style={{ gap: space.md }}>
       <View style={styles.previewHead}>
@@ -41,7 +59,7 @@ function TrailPreview({ track, onClose, onOpen, onRecord }: { track: Track; onCl
           <View style={styles.inline}>
             <DifficultyDot tint={d.color} />
             <Txt variant="footnote" tone="text2">
-              {d.label} · {track.discipline}
+              {d.label} · {track.discipline} · a {away(track)}
             </Txt>
           </View>
           <Txt variant="title1">{track.name}</Txt>
@@ -50,60 +68,37 @@ function TrailPreview({ track, onClose, onOpen, onRecord }: { track: Track; onCl
       </View>
 
       <View style={styles.statsRow}>
-        <View style={styles.stat}>
-          <Txt variant="caption" tone="text2">Distância</Txt>
-          <Txt variant="title3" tabular>{num(track.lengthKm)} km</Txt>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.stat}>
-          <Txt variant="caption" tone="text2">Desnível</Txt>
-          <Txt variant="title3" tabular>−{track.dropM} m</Txt>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.stat}>
-          <Txt variant="caption" tone="text2">Duração</Txt>
-          <Txt variant="title3" tabular>{track.expected}</Txt>
-        </View>
+        {[
+          { label: "Distância", value: `${num(track.lengthKm)} km` },
+          { label: "Desnível", value: `−${track.dropM} m` },
+          { label: "Inclinação", value: `${grade}%` },
+          { label: "Recorde", value: clock(track.record.time, true) },
+        ].map((m, i) => (
+          <View key={m.label} style={[styles.stat, i > 0 ? styles.statLine : { paddingLeft: 0 }]}>
+            <Txt variant="caption" tone="text2">{m.label}</Txt>
+            <Txt variant="headline" tabular>{m.value}</Txt>
+          </View>
+        ))}
       </View>
 
-      <View style={{ gap: 8 }}>
-        <View style={styles.sectorBar}>
-          {track.sectors.map((s, i) => (
-            <Animated.View
-              key={s.name}
-              entering={FadeIn.delay(200 + i * 90)}
-              style={[styles.sectorSeg, { flex: s.to - s.from, backgroundColor: i % 2 ? color.surface3 : "rgba(255,255,255,0.22)" }]}
-            />
-          ))}
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {track.sectors.map((s, i) => (
-            <View key={s.name} style={styles.sectorChip}>
-              <Txt variant="caption" tone="text2" tabular>{i + 1}</Txt>
-              <Txt variant="footnote" style={{ fontWeight: "600" }}>{s.name}</Txt>
-              <Txt variant="caption" tone="text3">{s.features[0]}</Txt>
-            </View>
-          ))}
-        </ScrollView>
-      </View>
-
-      {report && (
+      {report ? (
         <View style={styles.report}>
           <Icon name={report.kind === "tree" ? "tree" : report.kind === "rock" ? "rock" : "alert"} size={18} tint={color.warning} />
-          <View style={{ flex: 1 }}>
-            <Txt variant="footnote" style={{ fontWeight: "600" }}>
-              Setor {report.sector + 1} · {report.ago}
-            </Txt>
-            <Txt variant="footnote" tone="text2" numberOfLines={2}>
-              {report.text}
-            </Txt>
-          </View>
+          <Txt variant="footnote" style={{ flex: 1 }} numberOfLines={2}>
+            <Txt variant="footnote" style={{ fontWeight: "700" }}>Setor {report.sector + 1} · {report.ago}. </Txt>
+            {report.text}
+          </Txt>
+        </View>
+      ) : (
+        <View style={styles.calm}>
+          <Icon name="check" size={16} tint={color.text2} strokeWidth={2.2} />
+          <Txt variant="footnote" tone="text2">Sem relatos nos últimos 7 dias</Txt>
         </View>
       )}
 
       <View style={styles.inline}>
         <Button label="Ver pista" icon="chevronRight" onPress={onOpen} style={{ flex: 1 }} />
-        <Button label="Gravar aqui" icon="record" variant="secondary" onPress={onRecord} style={{ flex: 1 }} />
+        <Button label="Direções" icon="distance" variant="secondary" onPress={() => directions(track)} style={{ flex: 1 }} />
       </View>
     </Animated.View>
   );
@@ -114,27 +109,39 @@ function TrailRow({ track, onPress, selected }: { track: Track; onPress: () => v
   const fresh = track.reports.some((r) => r.fresh);
   return (
     <Tap onPress={onPress} style={[styles.row, selected && { backgroundColor: color.surface2 }]} scaleTo={0.98}>
-      <TrackTile points={track.points} width={60} height={60} radius={radius.sm} animate={false} pins={false} />
+      <TrackTile points={track.points} width={60} height={60} radius={radius.sm} animate={false} pins={false} tint={d.color} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Txt variant="headline">{track.name}</Txt>
+        <View style={styles.inline}>
+          <Txt variant="headline" style={{ flexShrink: 1 }} numberOfLines={1}>{track.name}</Txt>
+          {fresh && <View style={styles.freshDot} accessibilityLabel="Relato recente" />}
+        </View>
         <View style={styles.inline}>
           <DifficultyDot tint={d.color} size={8} />
-          <Txt variant="footnote" tone="text2" tabular>
-            {d.label} · {num(track.lengthKm)} km · −{track.dropM} m
+          <Txt variant="footnote" tone="text2" tabular numberOfLines={1}>
+            {d.short} · {num(track.lengthKm)} km · −{track.dropM} m
           </Txt>
         </View>
       </View>
-      {fresh && <View style={[styles.freshDot]} accessibilityLabel="Relato recente" />}
-      <Icon name="chevronRight" size={16} tint={color.text3} strokeWidth={2.2} />
+      <View style={{ alignItems: "flex-end", gap: 2 }}>
+        <Txt variant="footnote" tabular style={{ fontWeight: "600" }}>{away(track)}</Txt>
+        <Txt variant="caption" tone="text3" tabular>{track.riders} riders</Txt>
+      </View>
     </Tap>
   );
 }
+
+type Sort = "perto" | "dificuldade" | "populares";
+const sorters: Record<Sort, (a: Track, b: Track) => number> = {
+  perto: (a, b) => distanceM(ME, { x: a.points[0][0], y: a.points[0][1] }) - distanceM(ME, { x: b.points[0][0], y: b.points[0][1] }),
+  dificuldade: (a, b) => difficulty[a.difficulty].rank - difficulty[b.difficulty].rank,
+  populares: (a, b) => b.riders - a.riders,
+};
 
 export function ExploreScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const top = useTopInset();
-  const { push, focusTrack, setFocusTrack, setTab } = useNav();
+  const { push, focusTrack, setFocusTrack } = useNav();
   const map = useRef<MapHandle>(null);
 
   const [selected, setSelected] = useState<string | null>(null);
@@ -144,6 +151,7 @@ export function ExploreScreen() {
   const [onlyReports, setOnlyReports] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [snap, setSnap] = useState<Snap>("peek");
+  const [sort, setSort] = useState<Sort>("perto");
 
   const visible = useMemo(
     () =>
@@ -156,13 +164,14 @@ export function ExploreScreen() {
       ),
     [levels, discipline, onlyReports, query],
   );
+  const sorted = useMemo(() => [...visible].sort(sorters[sort]), [visible, sort]);
   const current = visible.find((t) => t.id === selected) ?? null;
 
   /* Folha com três posições: espreitar, ficha da pista e lista completa. */
   const bottomPad = Math.max(insets.bottom, 8) + layout.tabBarHeight + 18;
   const heights: Record<Snap, number> = {
     peek: bottomPad + 92,
-    card: bottomPad + 432,
+    card: bottomPad + 300,
     full: height - top - 70,
   };
   const h = useSharedValue(heights.peek);
@@ -269,7 +278,7 @@ export function ExploreScreen() {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {(Object.keys(difficulty) as Difficulty[]).map((l) => (
-            <Chip key={l} label={difficulty[l].label} dot={difficulty[l].color} selected={levels.includes(l)} onPress={() => levelToggle(l)} />
+            <Chip key={l} label={difficulty[l].short} dot={difficulty[l].color} selected={levels.includes(l)} onPress={() => levelToggle(l)} />
           ))}
           <Chip label="Relatos recentes" icon="alert" selected={onlyReports} onPress={() => setOnlyReports((v) => !v)} />
         </ScrollView>
@@ -277,7 +286,7 @@ export function ExploreScreen() {
 
       {/* Controlos do mapa: sobem com a folha. */}
       <Animated.View style={[styles.mapControls, { bottom: 12 }, controlsStyle]} pointerEvents="box-none">
-        <IconButton icon="layers" label="Ver todas as pistas" onPress={() => { select(null); }} />
+        <IconButton icon="map" label="Ver todas as pistas" onPress={() => { select(null); }} />
         <IconButton icon="locate" label="Centrar na minha posição" onPress={() => map.current?.locate()} tint={color.accent} />
       </Animated.View>
 
@@ -305,7 +314,20 @@ export function ExploreScreen() {
         <View style={{ flex: 1, paddingHorizontal: layout.gutter }}>
           {snap === "full" ? (
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingBottom: bottomPad }}>
-              {visible.map((t, i) => (
+              {visible.length > 1 && (
+                <View style={{ marginBottom: 6 }}>
+                  <Segmented
+                    value={sort}
+                    onChange={setSort}
+                    options={[
+                      { value: "perto", label: "Perto de ti" },
+                      { value: "dificuldade", label: "Dificuldade" },
+                      { value: "populares", label: "Populares" },
+                    ]}
+                  />
+                </View>
+              )}
+              {sorted.map((t, i) => (
                 <Animated.View key={t.id} entering={FadeInDown.delay(i * 40).duration(260)}>
                   <TrailRow track={t} selected={t.id === selected} onPress={() => select(t.id)} />
                 </Animated.View>
@@ -323,7 +345,6 @@ export function ExploreScreen() {
               track={current}
               onClose={() => select(null)}
               onOpen={() => push({ name: "track", id: current.id })}
-              onRecord={() => setTab("record")}
             />
           ) : null}
         </View>
@@ -432,13 +453,11 @@ const styles = StyleSheet.create({
   },
   previewHead: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
   inline: { flexDirection: "row", alignItems: "center", gap: 8 },
-  statsRow: { flexDirection: "row", alignItems: "center", backgroundColor: color.surface, borderRadius: radius.lg, paddingVertical: 12 },
-  stat: { flex: 1, alignItems: "center", gap: 2 },
-  divider: { width: StyleSheet.hairlineWidth, alignSelf: "stretch", backgroundColor: color.hairlineStrong },
-  sectorBar: { flexDirection: "row", gap: 3, height: 6 },
-  sectorSeg: { borderRadius: 3 },
-  sectorChip: { flexDirection: "row", alignItems: "center", gap: 6, height: 30, paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: color.surface },
-  report: { flexDirection: "row", gap: 10, padding: 12, borderRadius: radius.lg, backgroundColor: color.warningSoft },
+  statsRow: { flexDirection: "row" },
+  stat: { flex: 1, gap: 2, paddingLeft: 12 },
+  statLine: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: color.hairlineStrong },
+  report: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.lg, backgroundColor: color.warningSoft },
+  calm: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, padding: 8, borderRadius: radius.lg },
   freshDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.warning },
   empty: { alignItems: "center", gap: 10, paddingVertical: 40 },

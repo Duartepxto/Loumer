@@ -75,7 +75,7 @@ Novos:
 
 1. **Marca:** símbolo L itálico no código, ecrã de arranque, ícone. ✅
 2. **Mapa real (Braga):** componente `MapTiles` + coordenadas reais das pistas de demonstração + atribuição. ✅
-3. **Explorar:** mapa a ecrã inteiro, filtros, folha com a pista selecionada.
+3. **Explorar:** mapa a ecrã inteiro, filtros, folha com a pista selecionada. ✅
 4. **Pista:** dificuldade de 5 níveis, perfil de altitude, condições, acesso, classificação.
 5. **Gravar:** antes / durante / fim, com setores ao vivo e marcar "ups".
 6. **Análise da descida + comparar:** mapa de velocidade, travagem, fantasma.

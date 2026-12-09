@@ -114,7 +114,7 @@ export const tracks: Track[] = [
   {
     id: "raizes-do-bom-jesus",
     name: "Raízes do Bom Jesus",
-    difficulty: "preta",
+    difficulty: "pro",
     discipline: "Enduro",
     lengthKm: 0.8,
     dropM: 160,

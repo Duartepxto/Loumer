@@ -40,13 +40,19 @@ export const color = {
   mapRoad: "rgba(220,225,228,0.16)",
 } as const;
 
-export type Difficulty = "verde" | "azul" | "preta" | "vermelha";
+/**
+ * Dificuldade das pistas em 5 níveis, como nos bike parks europeus:
+ * verde < azul < vermelha < preta < pro. A ordem das chaves é a ordem dos filtros.
+ * A "preta" é quase branca porque o fundo da app é escuro.
+ */
+export type Difficulty = "verde" | "azul" | "vermelha" | "preta" | "pro";
 
-export const difficulty: Record<Difficulty, { label: string; color: string }> = {
-  verde: { label: "Fácil", color: "#45D483" },
-  azul: { label: "Média", color: "#5AA9FF" },
-  preta: { label: "Difícil", color: "#E6E9EB" },
-  vermelha: { label: "Extrema", color: "#FF5F57" },
+export const difficulty: Record<Difficulty, { label: string; short: string; color: string; rank: number }> = {
+  verde: { label: "Fácil", short: "Verde", color: "#45D483", rank: 1 },
+  azul: { label: "Intermédia", short: "Azul", color: "#5AA9FF", rank: 2 },
+  vermelha: { label: "Difícil", short: "Vermelha", color: "#FF5F57", rank: 3 },
+  preta: { label: "Muito difícil", short: "Preta", color: "#E6E9EB", rank: 4 },
+  pro: { label: "Só profissionais", short: "Pro", color: "#B98CFF", rank: 5 },
 };
 
 export const space = {
