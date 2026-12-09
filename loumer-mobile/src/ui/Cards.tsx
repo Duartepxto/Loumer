@@ -10,7 +10,7 @@ import { Txt } from "./Txt";
 
 export function Logo({ size = 26, tint = color.accent }: { size?: number; tint?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 34 34" accessible={false}>
+    <Svg width={size} height={size} viewBox="0 0 34 34">
       <Path
         d="M4 24 14 9l4 6 3-4 9 13H4Z M13 24l5-8"
         fill="none"

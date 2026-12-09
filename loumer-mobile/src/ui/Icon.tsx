@@ -63,7 +63,7 @@ type Props = {
 export function Icon({ name, size = 22, tint = color.text, strokeWidth = 1.8, filled }: Props) {
   if (name === "record") {
     return (
-      <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
+      <Svg width={size} height={size} viewBox="0 0 24 24">
         <Circle cx={12} cy={12} r={8.2} stroke={tint} strokeWidth={strokeWidth} fill="none" />
         <Circle cx={12} cy={12} r={4.4} fill={tint} />
       </Svg>
@@ -71,14 +71,14 @@ export function Icon({ name, size = 22, tint = color.text, strokeWidth = 1.8, fi
   }
   if (name === "stop") {
     return (
-      <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
+      <Svg width={size} height={size} viewBox="0 0 24 24">
         <Rect x={6.5} y={6.5} width={11} height={11} rx={2.5} fill={tint} />
       </Svg>
     );
   }
   const solid = filled || name === "play";
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
+    <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path
         d={paths[name]}
         stroke={tint}
