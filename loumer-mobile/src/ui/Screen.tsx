@@ -11,6 +11,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNav } from "../nav/nav";
 import { color, layout } from "../theme/tokens";
+import { Ambient } from "./Ambient";
 import { IconButton } from "./Button";
 import { Glass } from "./Glass";
 import { Txt } from "./Txt";
@@ -77,6 +78,7 @@ export function TabScreen({
   }));
   return (
     <View style={styles.fill}>
+      <Ambient scrollY={scrollY} />
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}

@@ -76,7 +76,7 @@ export function RideScreen({ id }: { id: string }) {
             </Animated.View>
 
             {/* Os três tempos, separados como pedido. */}
-            <Animated.View entering={enter(1)} style={[cardStyle.card, styles.times]}>
+            <Animated.View entering={enter(1)} style={styles.times}>
               <View style={styles.timeMain}>
                 <Txt variant="caption" tone="accent">{ride.trackTime !== null ? "TEMPO NA PISTA" : "TEMPO TOTAL"}</Txt>
                 <Txt variant="displaySm" tabular>{clock(ride.trackTime ?? ride.totalTime, ride.trackTime !== null)}</Txt>
@@ -111,7 +111,7 @@ export function RideScreen({ id }: { id: string }) {
                 { label: "Vel. máxima", to: ride.maxSpeed, d: 1, unit: "km/h" },
                 { label: "Vel. média", to: ride.avgSpeed, d: 1, unit: "km/h" },
               ].map((m, i) => (
-                <View key={m.label} style={[cardStyle.card, styles.metric]}>
+                <View key={m.label} style={[styles.metric, i % 2 === 1 && styles.metricRight, i > 1 && styles.metricBottom]}>
                   <Txt variant="caption" tone="text2">{m.label}</Txt>
                   <View style={styles.inlineBase}>
                     <CountUp to={m.to} decimals={m.d} delay={300 + i * 80} format={m.prefix ? (n) => `${m.prefix}${Math.round(n)}` : undefined} />
@@ -121,7 +121,7 @@ export function RideScreen({ id }: { id: string }) {
               ))}
             </Animated.View>
 
-            <Animated.View entering={enter(3)} style={[cardStyle.card, styles.chartCard]}>
+            <Animated.View entering={enter(3)} style={styles.chartCard}>
               <View style={styles.chartHead}>
                 <Txt variant="headline">{chart === "speed" ? "Velocidade" : "Altitude"}</Txt>
                 <Segmented
@@ -137,7 +137,7 @@ export function RideScreen({ id }: { id: string }) {
               <Animated.View key={chart} entering={FadeIn.duration(250)}>
                 <AreaChart
                   values={chart === "speed" ? ride.speed : ride.altitude}
-                  width={inner - space.md * 2}
+                  width={inner}
                   height={160}
                   tint={chart === "speed" ? color.accent : "#7FB6FF"}
                   format={(v) => (chart === "speed" ? `${num(v)} km/h` : `${Math.round(v)} m`)}
@@ -239,13 +239,15 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: layout.gutter, gap: space.xl, marginTop: -space.lg },
   inline: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   inlineBase: { flexDirection: "row", alignItems: "baseline", gap: 4 },
-  times: { padding: space.lg, gap: space.md },
+  times: { gap: space.md },
   timeMain: { gap: 0 },
-  timeRow: { flexDirection: "row", gap: space.md },
-  timeCell: { flex: 1, flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: color.surface2, borderRadius: radius.md, padding: 12 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  metric: { width: "48.5%", flexGrow: 1, padding: space.md, gap: 4 },
-  chartCard: { padding: space.md, gap: space.sm },
+  timeRow: { flexDirection: "row", gap: space.md, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.hairlineStrong },
+  timeCell: { flex: 1, flexDirection: "row", gap: 10, alignItems: "center" },
+  grid: { flexDirection: "row", flexWrap: "wrap" },
+  metric: { width: "50%", paddingVertical: space.md, paddingRight: space.md, gap: 4 },
+  metricRight: { paddingLeft: space.md, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: color.hairlineStrong },
+  metricBottom: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hairlineStrong },
+  chartCard: { gap: space.sm },
   chartHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 },
   sector: { flexDirection: "row", gap: 12, padding: space.md, alignItems: "flex-start" },
   sectorLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hairline },

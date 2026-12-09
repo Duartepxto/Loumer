@@ -3,8 +3,9 @@ import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { bike, clock, num, tracks, user } from "../data/demo";
 import { useNav } from "../nav/nav";
+import { useZoomOpen } from "../nav/useZoomOpen";
 import { stagger } from "../theme/motion";
-import { color, layout, radius, space } from "../theme/tokens";
+import { color, elevation, layout, radius, space } from "../theme/tokens";
 import { BikeStage } from "../ui/BikeStage";
 import { Button, IconButton } from "../ui/Button";
 import { cardStyle } from "../ui/Cards";
@@ -32,6 +33,7 @@ function Row({ icon, label, value, last }: { icon: IconName; label: string; valu
 
 export function ProfileScreen() {
   const { push } = useNav();
+  const garage = useZoomOpen();
   const { width } = useWindowDimensions();
   const inner = width - layout.gutter * 2;
   const records = tracks.slice(0, 3);
@@ -74,7 +76,7 @@ export function ProfileScreen() {
         {/* Garagem: a bicicleta em destaque, toca para abrir o setup. */}
         <Animated.View entering={enter(2)} style={{ gap: space.sm }}>
           <SectionHeader title="Garagem" />
-          <Tap onPress={() => push({ name: "setup" })} style={[cardStyle.card, { padding: 0 }]} scaleTo={0.98} accessibilityLabel={`${bike.name}, abrir setup`}>
+          <Tap ref={garage.ref} onPress={() => garage.open({ name: "setup" })} style={[cardStyle.card, elevation.mid, { padding: 0 }]} scaleTo={0.98} accessibilityLabel={`${bike.name}, abrir setup`}>
             <BikeStage width={inner} height={230} />
             <View style={styles.garageInfo}>
               <View style={{ flex: 1, gap: 2 }}>

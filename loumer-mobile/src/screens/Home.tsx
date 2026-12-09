@@ -7,13 +7,16 @@ import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
+  type SharedValue,
 } from "react-native-reanimated";
-import { num, rides, tracks, user, week } from "../data/demo";
+import { clock, num, rides, tracks, user, week } from "../data/demo";
+import { useZoomOpen } from "../nav/useZoomOpen";
 import { useNav } from "../nav/nav";
 import { stagger } from "../theme/motion";
-import { color, layout, radius, space } from "../theme/tokens";
+import { color, elevation, layout, radius, space } from "../theme/tokens";
 import { Button } from "../ui/Button";
-import { Wordmark, RideCard, Stat, TrackCard, cardStyle } from "../ui/Cards";
+import { RideDelta, Stat, TrackCard, Wordmark } from "../ui/Cards";
+import { TrackTile } from "../ui/Trace";
 import { Bars } from "../ui/Chart";
 import { DemoTag, SectionHeader } from "../ui/Controls";
 import { Glass } from "../ui/Glass";
@@ -27,10 +30,82 @@ function greeting() {
   return h < 6 ? "Boa noite" : h < 13 ? "Bom dia" : h < 20 ? "Boa tarde" : "Boa noite";
 }
 
+/** Última descida em grande: mapa a toda a largura, tempo e diferença por cima. Abre com zoom. */
+function LatestRide() {
+  const { width } = useWindowDimensions();
+  const { ref, open } = useZoomOpen();
+  const ride = rides[0];
+  const h = 250;
+  return (
+    <Tap ref={ref} onPress={() => open({ name: "ride", id: ride.id })} scaleTo={0.985} accessibilityLabel={`Última descida, ${ride.title}`}>
+      <TrackTile points={ride.points} width={Math.min(width, 440)} height={h} tint={color.accent} />
+      <LinearGradient
+        colors={[color.bg, "rgba(10,13,15,0)", "rgba(10,13,15,0)", color.bg]}
+        locations={[0, 0.18, 0.5, 1]}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+      <View style={styles.latestText} pointerEvents="none">
+        <Txt variant="caption" tone="text2">{ride.when.toUpperCase()}</Txt>
+        <Txt variant="title2">{ride.title}</Txt>
+        <View style={styles.latestTime}>
+          <Txt variant="displaySm" tabular>{clock(ride.trackTime ?? ride.totalTime, ride.trackTime !== null)}</Txt>
+          <RideDelta ride={ride} />
+        </View>
+      </View>
+    </Tap>
+  );
+}
+
+/**
+ * Carrossel com profundidade: o cartão do centro fica à frente e os dos lados
+ * recuam, encolhem e rodam um pouco, como numa roda. Tudo ligado ao dedo.
+ */
+function DepthCarousel({ width }: { width: number }) {
+  const x = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    x.value = e.contentOffset.x;
+  });
+  const step = width + 14;
+  return (
+    <Animated.ScrollView
+      horizontal
+      onScroll={onScroll}
+      scrollEventThrottle={16}
+      showsHorizontalScrollIndicator={false}
+      snapToInterval={step}
+      decelerationRate="fast"
+      contentContainerStyle={styles.carousel}
+    >
+      {tracks.slice(1).map((t, i) => (
+        <DepthItem key={t.id} index={i} step={step} x={x}>
+          <TrackCard track={t} width={width} />
+        </DepthItem>
+      ))}
+    </Animated.ScrollView>
+  );
+}
+
+function DepthItem({ index, step, x, children }: { index: number; step: number; x: SharedValue<number>; children: React.ReactNode }) {
+  const style = useAnimatedStyle(() => {
+    const d = (index * step - x.value) / step;
+    return {
+      opacity: interpolate(Math.abs(d), [0, 1.5], [1, 0.55], Extrapolation.CLAMP),
+      transform: [
+        { perspective: 900 },
+        { translateY: interpolate(Math.abs(d), [0, 1], [0, 14], Extrapolation.CLAMP) },
+        { rotateY: `${interpolate(d, [-1.5, 0, 1.5], [10, 0, -10], Extrapolation.CLAMP)}deg` },
+        { scale: interpolate(Math.abs(d), [0, 1], [1, 0.9], Extrapolation.CLAMP) },
+      ],
+    };
+  });
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
 const enter = (i: number) => FadeInDown.delay(180 + i * stagger * 2).duration(420);
 
 export function HomeScreen() {
-  const { setTab, push, setFocusTrack } = useNav();
+  const { setTab, setFocusTrack } = useNav();
   const { height, width } = useWindowDimensions();
   const top = useTopInset();
   const heroH = Math.min(600, Math.max(480, height * 0.68));
@@ -53,8 +128,7 @@ export function HomeScreen() {
     opacity: interpolate(scrollY.value, [heroH - 160, heroH - 100], [0, 1], Extrapolation.CLAMP),
   }));
 
-  const last = rides[0];
-  const cardW = Math.min(250, width * 0.64);
+  const cardW = Math.min(240, width * 0.62);
 
   return (
     <View style={styles.fill}>
@@ -103,7 +177,7 @@ export function HomeScreen() {
               </Txt>
             </Animated.View>
             <Animated.View entering={FadeInDown.delay(200).duration(500)} style={styles.actions}>
-              <Button label="Gravar descida" icon="record" size="lg" onPress={() => setTab("record")} style={{ flex: 1.25 }} />
+              <Button label="Gravar descida" icon="record" size="lg" onPress={() => setTab("record")} style={[{ flex: 1.25 }, elevation.glow]} />
               <Button label="Explorar" icon="explore" size="lg" variant="glass" onPress={() => setTab("explore")} style={{ flex: 1 }} />
             </Animated.View>
             <Animated.View entering={FadeInDown.delay(280).duration(500)}>
@@ -127,40 +201,32 @@ export function HomeScreen() {
           </Animated.View>
         </View>
 
-        <View style={styles.body}>
-          <Animated.View entering={enter(0)} style={styles.block}>
+        {/* Última descida: o traçado a toda a largura, sem caixa, com o tempo por cima. */}
+        <Animated.View entering={enter(0)} style={{ marginTop: space.md }}>
+          <View style={[styles.sectionPad, { marginBottom: space.sm }]}>
             <SectionHeader title="Última descida" action="Atividade" onAction={() => setTab("activity")} />
-            <RideCard ride={last} wide onPress={() => push({ name: "ride", id: last.id })} />
-          </Animated.View>
+          </View>
+          <LatestRide />
+        </Animated.View>
 
-          <Animated.View entering={enter(1)} style={styles.block}>
-            <SectionHeader title="Esta semana" />
-            <View style={[cardStyle.card, styles.week]}>
-              <View style={styles.weekStats}>
-                <Stat label="Descidas" value={`${week.descents}`} />
-                <Stat label="Desnível" value={num(week.dropM / 1000)} unit="km" />
-                <Stat label="Na pista" value={`${week.minutes}`} unit="min" />
-              </View>
-              <Bars values={week.rides} labels={week.days} highlight={5} height={56} />
-            </View>
-          </Animated.View>
+        {/* A semana: números grandes diretamente no fundo, divididos por linhas finas. */}
+        <Animated.View entering={enter(1)} style={[styles.sectionPad, { marginTop: space.xxl, gap: space.lg }]}>
+          <SectionHeader title="Esta semana" />
+          <View style={styles.weekStats}>
+            <Stat label="Descidas" value={`${week.descents}`} />
+            <View style={styles.vline} />
+            <Stat label="Desnível" value={num(week.dropM / 1000)} unit="km" />
+            <View style={styles.vline} />
+            <Stat label="Na pista" value={`${week.minutes}`} unit="min" />
+          </View>
+          <Bars values={week.rides} labels={week.days} highlight={5} height={64} />
+        </Animated.View>
 
-          <Animated.View entering={enter(2)} style={styles.block}>
-            <SectionHeader title="Pistas para descobrir" action="Mapa" onAction={() => setTab("explore")} />
-          </Animated.View>
-        </View>
+        <Animated.View entering={enter(2)} style={[styles.sectionPad, { marginTop: space.xxl }]}>
+          <SectionHeader title="Pistas para descobrir" action="Mapa" onAction={() => setTab("explore")} />
+        </Animated.View>
         <Animated.View entering={enter(3)}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={cardW + 12}
-            decelerationRate="fast"
-            contentContainerStyle={styles.carousel}
-          >
-            {tracks.slice(1).map((t) => (
-              <TrackCard key={t.id} track={t} width={cardW} onPress={() => push({ name: "track", id: t.id })} />
-            ))}
-          </ScrollView>
+          <DepthCarousel width={cardW} />
         </Animated.View>
         <View style={{ paddingHorizontal: layout.gutter, marginTop: space.xl }}>
           <DemoTag label="Dados de demonstração" />
@@ -196,11 +262,12 @@ const styles = StyleSheet.create({
   conditions: { gap: 8, paddingTop: 6 },
   condition: { flexDirection: "row", alignItems: "center", gap: 6, height: 30, paddingHorizontal: 12, borderRadius: radius.pill },
   dot: { width: 7, height: 7, borderRadius: 4 },
-  body: { paddingHorizontal: layout.gutter, gap: space.xxl, marginTop: space.md },
-  block: { gap: space.sm },
-  week: { padding: space.lg, gap: space.lg },
-  weekStats: { flexDirection: "row" },
-  carousel: { paddingHorizontal: layout.gutter, gap: 12, paddingTop: space.sm },
+  sectionPad: { paddingHorizontal: layout.gutter },
+  latestText: { position: "absolute", left: layout.gutter, right: layout.gutter, bottom: 6, gap: 2 },
+  latestTime: { flexDirection: "row", alignItems: "center", gap: 12, flexWrap: "wrap" },
+  weekStats: { flexDirection: "row", alignItems: "stretch", gap: space.md },
+  vline: { width: StyleSheet.hairlineWidth, backgroundColor: color.hairlineStrong },
+  carousel: { paddingHorizontal: layout.gutter, gap: 14, paddingTop: space.md, paddingBottom: space.lg },
   compact: { position: "absolute", top: 0, left: 0, right: 0 },
   compactRow: { flex: 1, alignItems: "center", justifyContent: "center" },
 });

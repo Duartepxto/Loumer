@@ -2,6 +2,9 @@
 
 ## Em desenvolvimento
 
+- Novo sinal do Loumer (direção "Traçado": um L desenhado como uma descida).
+- Profundidade: níveis de elevação, luz de rebordo e luz ambiente com parallax.
+- Menos cartões: última descida a toda a largura no Início, semana sem caixa, Atividade em linhas, métricas da descida sem caixas; carrossel de pistas com profundidade 3D.
 - Transições entre páginas: os separadores deslizam no sentido da pílula e os detalhes crescem a partir do cartão tocado (e voltam para lá), com o ecrã de trás a recuar.
 - Novo design do protótipo: tokens, sistema de movimento, componentes partilhados e sete ecrãs (Início, Explorar, Gravar, Atividade, Perfil, Pista, Setup).
 - Pílula de navegação com bolha deslizante e tempo de gravação; detalhes com entrada lateral e gesto de voltar.

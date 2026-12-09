@@ -2,10 +2,9 @@ import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, LinearTransition } from "react-native-reanimated";
 import { rides, type Ride } from "../data/demo";
-import { useNav } from "../nav/nav";
 import { stagger } from "../theme/motion";
 import { color, layout, space } from "../theme/tokens";
-import { RideCard } from "../ui/Cards";
+import { RideRow } from "../ui/Cards";
 import { Chip, DemoTag } from "../ui/Controls";
 import { TabScreen } from "../ui/Screen";
 import { Txt } from "../ui/Txt";
@@ -23,7 +22,6 @@ const match = (r: Ride, f: Filter) =>
   f === "todas" || (f === "descidas" && r.kind === "descida") || (f === "passeios" && r.kind === "passeio") || (f === "recordes" && r.pr);
 
 export function ActivityScreen() {
-  const { push } = useNav();
   const [filter, setFilter] = useState<Filter>("todas");
   const groups = useMemo(() => {
     const list = rides.filter((r) => match(r, filter));
@@ -46,15 +44,15 @@ export function ActivityScreen() {
       </ScrollView>
       <View style={styles.list}>
         {groups.map((g) => (
-          <Animated.View key={`${filter}-${g.title}`} layout={LinearTransition.springify().damping(20)} style={{ gap: 10 }}>
-            <Animated.View entering={FadeInDown.delay(n * stagger).duration(320)}>
+          <Animated.View key={`${filter}-${g.title}`} layout={LinearTransition.springify().damping(20)}>
+            <Animated.View entering={FadeInDown.delay(n * stagger).duration(320)} style={{ marginBottom: 2 }}>
               <Txt variant="overline" tone="text2">
                 {g.title.toUpperCase()}
               </Txt>
             </Animated.View>
-            {g.items.map((r) => (
+            {g.items.map((r, i) => (
               <Animated.View key={r.id} entering={FadeInDown.delay(++n * stagger).duration(340)}>
-                <RideCard ride={r} onPress={() => push({ name: "ride", id: r.id })} />
+                <RideRow ride={r} last={i === g.items.length - 1} />
               </Animated.View>
             ))}
           </Animated.View>
@@ -72,6 +70,6 @@ export function ActivityScreen() {
 
 const styles = StyleSheet.create({
   filters: { gap: 8, paddingHorizontal: layout.gutter, paddingVertical: space.md },
-  list: { paddingHorizontal: layout.gutter, gap: space.xl },
+  list: { paddingHorizontal: layout.gutter, gap: space.xxl },
   empty: { alignItems: "center", gap: 6, paddingVertical: 60, backgroundColor: color.surface, borderRadius: 24 },
 });

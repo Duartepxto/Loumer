@@ -1,24 +1,34 @@
 import { StyleSheet, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
 import { clock, delta, num, trackById, type Ride, type Track } from "../data/demo";
-import { color, difficulty, radius, space } from "../theme/tokens";
+import { LinearGradient } from "expo-linear-gradient";
+import { useZoomOpen } from "../nav/useZoomOpen";
+import { color, difficulty, elevation, radius, rim, space } from "../theme/tokens";
 import { Badge, DifficultyDot } from "./Controls";
 import { Icon } from "./Icon";
 import { Tap } from "./Tap";
 import { TrackTile } from "./Trace";
 import { Txt } from "./Txt";
 
+/**
+ * Sinal do Loumer (direção "Traçado"): um L desenhado como uma descida.
+ * Anel na partida, curvas, ponto na meta. É a mesma gramática dos traçados das pistas.
+ * Abaixo de 28 px o traço engrossa para continuar legível.
+ */
 export function Logo({ size = 26, tint = color.accent }: { size?: number; tint?: string }) {
+  const small = size < 28;
   return (
-    <Svg width={size} height={size} viewBox="0 0 34 34">
+    <Svg width={size} height={size} viewBox="0 0 64 64">
+      <Circle cx={21} cy={9} r={small ? 4.2 : 3.6} stroke={tint} strokeWidth={small ? 4.6 : 3.2} fill="none" />
       <Path
-        d="M4 24 14 9l4 6 3-4 9 13H4Z M13 24l5-8"
+        d="M21 13 C 31 20, 11 27, 21 34 C 29 40, 15 46, 21 52 L 45 52"
         fill="none"
         stroke={tint}
-        strokeWidth={2.4}
+        strokeWidth={small ? 9 : 7}
         strokeLinejoin="round"
         strokeLinecap="round"
       />
+      <Circle cx={51} cy={52} r={small ? 6.2 : 4.8} fill={tint} />
     </Svg>
   );
 }
@@ -42,11 +52,55 @@ export function RideDelta({ ride }: { ride: Ride }) {
   return <Badge label={`${delta(ride.deltaBest)} vs. melhor`} tone={ride.deltaBest <= 0 ? "success" : "danger"} />;
 }
 
-/** Cartão de descida para listas. O nome e os dados essenciais à vista. */
-export function RideCard({ ride, onPress, wide }: { ride: Ride; onPress: () => void; wide?: boolean }) {
+/**
+ * Linha de descida para listas: sem cartão, separada por uma linha fina.
+ * Menos caixas, mais conteúdo. Toca e o detalhe nasce da própria linha.
+ */
+export function RideRow({ ride, last }: { ride: Ride; last?: boolean }) {
+  const { ref, open } = useZoomOpen();
+  const time = clock(ride.trackTime ?? ride.totalTime, ride.trackTime !== null);
+  return (
+    <Tap
+      ref={ref}
+      onPress={() => open({ name: "ride", id: ride.id })}
+      scaleTo={0.98}
+      style={styles.row}
+      accessibilityLabel={`${ride.title}, ${ride.when}, ${time}`}
+    >
+      <TrackTile points={ride.points} width={58} height={58} radius={16} tint={color.accent} pins={false} />
+      <View style={[styles.rowBody, !last && styles.rowLine]}>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Txt variant="headline" numberOfLines={1}>
+            {ride.title}
+          </Txt>
+          <Txt variant="footnote" tone="text2" tabular numberOfLines={1}>
+            {ride.when} · {num(ride.distanceKm)} km · −{ride.dropM} m
+          </Txt>
+        </View>
+        <View style={{ alignItems: "flex-end", gap: 3 }}>
+          <Txt variant="title3" tabular>
+            {time}
+          </Txt>
+          <RowDelta ride={ride} />
+        </View>
+      </View>
+    </Tap>
+  );
+}
+
+function RowDelta({ ride }: { ride: Ride }) {
+  if (ride.kind === "passeio") return <Txt variant="caption" tone="text3">Passeio</Txt>;
+  if (ride.pr) return <Txt variant="caption" tone="success">Recorde</Txt>;
+  if (ride.deltaBest === null) return null;
+  return <Txt variant="caption" tabular tone={ride.deltaBest <= 0 ? "success" : "danger"}>{delta(ride.deltaBest)}</Txt>;
+}
+
+/** Cartão de descida (usado no perfil e onde ainda faz sentido uma caixa). */
+export function RideCard({ ride, onPress, wide }: { ride: Ride; onPress?: () => void; wide?: boolean }) {
+  const { ref, open } = useZoomOpen();
   const size = wide ? 104 : 76;
   return (
-    <Tap onPress={onPress} style={[styles.card, styles.rideCard]} accessibilityLabel={`${ride.title}, ${ride.when}`}>
+    <Tap ref={ref} onPress={onPress ?? (() => open({ name: "ride", id: ride.id }))} style={[styles.card, styles.rideCard]} accessibilityLabel={`${ride.title}, ${ride.when}`}>
       <TrackTile points={ride.points} width={size} height={size} radius={radius.md} tint={color.accent} />
       <View style={styles.rideBody}>
         <Txt variant="caption" tone="text2">
@@ -75,28 +129,37 @@ export function RideCard({ ride, onPress, wide }: { ride: Ride; onPress: () => v
   );
 }
 
-/** Cartão de pista para carrosséis. */
-export function TrackCard({ track, onPress, width = 236 }: { track: Track; onPress: () => void; width?: number }) {
+/** Cartão de pista para carrosséis. O mapa ocupa quase tudo; o texto fica por cima, em baixo. */
+export function TrackCard({ track, onPress, width = 236 }: { track: Track; onPress?: () => void; width?: number }) {
+  const { ref, open } = useZoomOpen();
   const d = difficulty[track.difficulty];
   const fresh = track.reports.find((r) => r.fresh);
+  const h = Math.round(width * 1.18);
   return (
-    <Tap onPress={onPress} style={[styles.card, { width, padding: 0 }]} accessibilityLabel={`${track.name}, ${d.label}`}>
-      <TrackTile points={track.points} width={width} height={128} tint={color.accent} />
-      <View style={{ padding: space.md, gap: 6 }}>
+    <Tap
+      ref={ref}
+      onPress={onPress ?? (() => open({ name: "track", id: track.id }))}
+      style={[styles.trackCard, { width, height: h }]}
+      accessibilityLabel={`${track.name}, ${d.label}`}
+    >
+      <TrackTile points={track.points} width={width} height={h} tint={color.accent} />
+      <LinearGradient
+        colors={["rgba(10,13,15,0)", "rgba(10,13,15,0.75)", "rgba(10,13,15,0.96)"]}
+        locations={[0.35, 0.7, 1]}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+      <View style={styles.trackText}>
+        {fresh ? <Badge label={`Relato ${fresh.ago}`} tone="warning" icon="alert" /> : <Badge label={`${track.riders} riders`} icon="people" />}
         <View style={styles.trackTitle}>
           <DifficultyDot tint={d.color} />
-          <Txt variant="headline" numberOfLines={1} style={{ flex: 1 }}>
+          <Txt variant="title3" numberOfLines={1} style={{ flex: 1 }}>
             {track.name}
           </Txt>
         </View>
         <Txt variant="footnote" tone="text2" tabular>
           {d.label} · {num(track.lengthKm)} km · −{track.dropM} m
         </Txt>
-        {fresh ? (
-          <Badge label={`Relato ${fresh.ago}`} tone="warning" icon="alert" />
-        ) : (
-          <Badge label={`${track.riders} riders`} icon="people" />
-        )}
       </View>
     </Tap>
   );
@@ -126,15 +189,19 @@ export const cardStyle = StyleSheet.create({
   card: {
     backgroundColor: color.surface,
     borderRadius: radius.xl,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.hairline,
     overflow: "hidden",
+    ...rim,
   },
 });
 
 const styles = StyleSheet.create({
   word: { flexDirection: "row", alignItems: "center", gap: 6 },
   card: { ...cardStyle.card, padding: space.sm },
+  row: { flexDirection: "row", alignItems: "center", gap: 14 },
+  rowBody: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
+  rowLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.hairlineStrong },
+  trackCard: { borderRadius: radius.xxl, overflow: "hidden", backgroundColor: color.mapBg, ...rim, ...elevation.mid },
+  trackText: { position: "absolute", left: 0, right: 0, bottom: 0, padding: space.md, gap: 6, alignItems: "flex-start" },
   rideCard: { flexDirection: "row", alignItems: "center", gap: space.md },
   rideBody: { flex: 1, gap: 2 },
   rideTime: { flexDirection: "row", alignItems: "center", gap: 10, flexWrap: "wrap" },

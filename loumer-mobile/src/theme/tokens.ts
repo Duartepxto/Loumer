@@ -69,6 +69,25 @@ export const radius = {
   pill: 999,
 } as const;
 
+/**
+ * Profundidade. Três alturas de elevação e uma "luz de rebordo":
+ * a luz vem de cima, por isso a aresta de cima de uma superfície é mais clara
+ * e a sombra cai para baixo. Usa pouco: só o que flutua sobe.
+ */
+export const elevation = {
+  low: { boxShadow: "0px 6px 16px -8px rgba(0,0,0,0.7)" },
+  mid: { boxShadow: "0px 18px 36px -18px rgba(0,0,0,0.85), 0px 2px 6px 0px rgba(0,0,0,0.3)" },
+  high: { boxShadow: "0px 30px 60px -24px rgba(0,0,0,0.9), 0px 4px 12px 0px rgba(0,0,0,0.35)" },
+  /** Brilho coral para a ação principal. */
+  glow: { boxShadow: "0px 14px 34px -12px rgba(255,127,92,0.55)" },
+} as const;
+
+export const rim = {
+  borderWidth: 1,
+  borderColor: "rgba(255,255,255,0.05)",
+  borderTopColor: "rgba(255,255,255,0.13)",
+} as const;
+
 /** Margem lateral dos ecrãs e espaço reservado para a pílula flutuante. */
 export const layout = {
   gutter: 20,
