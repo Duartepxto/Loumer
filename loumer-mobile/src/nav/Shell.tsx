@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { BackHandler, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BackHandler, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
+  Extrapolation,
   interpolate,
   runOnJS,
   useAnimatedReaction,
@@ -11,7 +12,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
-import { spring, timing } from "../theme/motion";
+import { ease, spring, timing } from "../theme/motion";
 import { color } from "../theme/tokens";
 import { ActivityScreen } from "../screens/Activity";
 import { ExploreScreen } from "../screens/Explore";
@@ -22,7 +23,9 @@ import { RideScreen } from "../screens/Ride";
 import { SetupScreen } from "../screens/Setup";
 import { TrackScreen } from "../screens/Track";
 import { TabBar } from "./TabBar";
-import { useNav, type Route, type StackEntry, type TabName } from "./nav";
+import { useNav, type Rect, type Route, type StackEntry, type TabName } from "./nav";
+
+const order: TabName[] = ["home", "explore", "record", "activity", "profile"];
 
 const screens: Record<TabName, () => ReactNode> = {
   home: () => <HomeScreen />,
@@ -43,15 +46,27 @@ function routeScreen(route: Route) {
   }
 }
 
-/** Separador mantido montado; aparece com um fade e um ligeiro deslocamento. */
-function TabLayer({ active, children }: { active: boolean; children: ReactNode }) {
+/** Mola das transições de página: firme, quase sem ressalto, para a geometria não passar do sítio. */
+const pageSpring = { ...spring.smooth, damping: 30, stiffness: 260 };
+
+/**
+ * Separador mantido montado. Ao mudar de separador, os dois deslizam no mesmo eixo:
+ * o novo entra pelo lado para onde foste na pílula e o antigo sai pelo outro.
+ * É o padrão "eixo partilhado": diz ao cérebro onde fica cada ecrã.
+ */
+function TabLayer({ active, dir, children }: { active: boolean; dir: number; children: ReactNode }) {
   const v = useSharedValue(active ? 1 : 0);
+  const side = useSharedValue(0);
   useEffect(() => {
-    v.value = withTiming(active ? 1 : 0, timing(active ? 260 : 140));
-  }, [active, v]);
+    side.value = active ? dir : -dir;
+    v.value = active ? withSpring(1, pageSpring) : withTiming(0, timing(200));
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
   const style = useAnimatedStyle(() => ({
-    opacity: v.value,
-    transform: [{ translateY: interpolate(v.value, [0, 1], [10, 0]) }, { scale: interpolate(v.value, [0, 1], [0.985, 1]) }],
+    opacity: interpolate(v.value, [0, 0.6, 1], [0, 0.9, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateX: (1 - v.value) * side.value * 44 },
+      { scale: interpolate(v.value, [0, 1], [0.965, 1], Extrapolation.CLAMP) },
+    ],
   }));
   return (
     <Animated.View
@@ -65,22 +80,119 @@ function TabLayer({ active, children }: { active: boolean; children: ReactNode }
   );
 }
 
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
 /**
- * Ecrã de detalhe empilhado: entra da direita, sai para a direita
- * e pode ser fechado arrastando a partir da margem esquerda.
+ * Detalhe que nasce de um cartão (transformação de contentor).
+ * O contentor cresce do retângulo do cartão até ao ecrã inteiro, com os cantos a endireitar,
+ * e o conteúdo aparece já a crescer lá dentro. Ao fechar faz o caminho inverso.
+ * Arrastar da margem encolhe a página com o dedo; ao largar, ou volta ou regressa ao cartão.
  */
-function StackLayer({ entry, cover, first }: { entry: StackEntry; cover: SharedValue<number>; first: boolean }) {
-  const { width } = useWindowDimensions();
+function ZoomLayer({
+  entry,
+  origin,
+  size,
+  cover,
+  first,
+}: {
+  entry: StackEntry;
+  origin: Rect;
+  size: { w: number; h: number };
+  cover: SharedValue<number>;
+  first: boolean;
+}) {
   const { remove, pop } = useNav();
-  const x = useSharedValue(width);
+  const p = useSharedValue(0);
+  const drag = useSharedValue(0);
+  const dragX = useSharedValue(0);
+  const dragY = useSharedValue(0);
+  const W = size.w;
+  const H = size.h;
 
   useEffect(() => {
-    x.value = withSpring(0, spring.smooth);
+    p.value = withSpring(1, pageSpring);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (entry.closing) {
-      x.value = withTiming(width, timing(280), (done) => {
+      drag.value = withTiming(0, { duration: 380, easing: ease.standard });
+      dragX.value = withTiming(0, { duration: 380, easing: ease.standard });
+      dragY.value = withTiming(0, { duration: 380, easing: ease.standard });
+      p.value = withTiming(0, { duration: 380, easing: ease.standard }, (done) => {
+        if (done) runOnJS(remove)(entry.key);
+      });
+    }
+  }, [entry.closing]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useAnimatedReaction(
+    () => p.value * (1 - drag.value * 0.6),
+    (v) => {
+      if (first) cover.value = v;
+    },
+  );
+
+  const frame = useAnimatedStyle(() => {
+    const t = Math.min(Math.max(p.value, 0), 1);
+    const s = 1 - drag.value * 0.14;
+    return {
+      left: lerp(origin.x, 0, t),
+      top: lerp(origin.y, 0, t),
+      width: lerp(origin.w, W, t),
+      height: lerp(origin.h, H, t),
+      borderRadius: interpolate(t, [0, 1], [24, 0]) + drag.value * 120,
+      backgroundColor: t < 0.5 ? color.surface : color.bg,
+      transform: [{ translateX: dragX.value }, { translateY: dragY.value }, { scale: s }],
+    };
+  });
+
+  const content = useAnimatedStyle(() => ({
+    opacity: interpolate(p.value, [0.05, 0.45], [0, 1], Extrapolation.CLAMP),
+    transform: [{ scale: interpolate(p.value, [0, 1], [origin.w / W, 1], Extrapolation.CLAMP) }],
+  }));
+
+  const edge = Gesture.Pan()
+    .activeOffsetX(12)
+    .failOffsetY([-14, 14])
+    .onChange((e) => {
+      drag.value = Math.min(Math.max(e.translationX / W, 0), 1);
+      dragX.value = Math.max(0, e.translationX) * 0.35;
+      dragY.value = e.translationY * 0.25;
+    })
+    .onEnd((e) => {
+      if (drag.value > 0.22 || e.velocityX > 700) runOnJS(pop)();
+      else {
+        drag.value = withSpring(0, spring.snappy);
+        dragX.value = withSpring(0, spring.snappy);
+        dragY.value = withSpring(0, spring.snappy);
+      }
+    });
+
+  return (
+    <Animated.View style={[styles.zoom, frame]}>
+      <Animated.View style={[styles.zoomContent, { width: W, height: H }, content]}>{routeScreen(entry.route)}</Animated.View>
+      <GestureDetector gesture={edge}>
+        <View style={styles.edge} />
+      </GestureDetector>
+    </Animated.View>
+  );
+}
+
+/**
+ * Detalhe sem origem conhecida: entra da direita, sai para a direita
+ * e pode ser fechado arrastando a partir da margem esquerda.
+ */
+function SlideLayer({ entry, size, cover, first }: { entry: StackEntry; size: { w: number; h: number }; cover: SharedValue<number>; first: boolean }) {
+  const width = size.w;
+  const { remove, pop } = useNav();
+  const x = useSharedValue(width);
+
+  useEffect(() => {
+    x.value = withSpring(0, pageSpring);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (entry.closing) {
+      x.value = withTiming(width, timing(300), (done) => {
         if (done) runOnJS(remove)(entry.key);
       });
     }
@@ -105,24 +217,32 @@ function StackLayer({ entry, cover, first }: { entry: StackEntry; cover: SharedV
     })
     .onEnd((e) => {
       if (x.value > width * 0.33 || e.velocityX > 800) runOnJS(pop)();
-      else x.value = withSpring(0, spring.smooth);
+      else x.value = withSpring(0, pageSpring);
     });
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.layer, style]}>
       {routeScreen(entry.route)}
       <GestureDetector gesture={edge}>
-        <View style={styles.edge} accessible={false} />
+        <View style={styles.edge} />
       </GestureDetector>
     </Animated.View>
   );
 }
 
 export function Shell() {
-  const { tab, stack, pop, setTab } = useNav();
-  const { width } = useWindowDimensions();
+  const { tab, stack, pop, setTab, rootRef } = useNav();
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [visited, setVisited] = useState<Set<TabName>>(() => new Set<TabName>(["home"]));
   const cover = useSharedValue(0);
+
+  // Direção da mudança de separador: +1 para a direita na pílula, −1 para a esquerda.
+  const prevTab = useRef(tab);
+  const dir = useRef(1);
+  if (prevTab.current !== tab) {
+    dir.current = order.indexOf(tab) > order.indexOf(prevTab.current) ? 1 : -1;
+    prevTab.current = tab;
+  }
 
   useEffect(() => {
     setVisited((v) => (v.has(tab) ? v : new Set(v).add(tab)));
@@ -147,39 +267,62 @@ export function Shell() {
     return () => sub.remove();
   }, [stack, tab, pop, setTab]);
 
+  // Profundidade: quando um detalhe abre, o separador por baixo recua, arredonda e escurece.
   const base = useAnimatedStyle(() => ({
-    transform: [{ translateX: -cover.value * width * 0.22 }],
+    borderRadius: cover.value * 28,
+    transform: [{ scale: 1 - cover.value * 0.07 }],
   }));
-  const dim = useAnimatedStyle(() => ({ opacity: cover.value * 0.5 }));
+  const dim = useAnimatedStyle(() => ({ opacity: cover.value * 0.55 }));
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    setSize((s) => (s && s.w === width && s.h === height ? s : { w: width, h: height }));
+  };
 
   return (
-    <View style={styles.root}>
-      <Animated.View style={[StyleSheet.absoluteFill, base]}>
-        {(Object.keys(screens) as TabName[]).map((name) =>
+    <View ref={rootRef} style={styles.root} onLayout={onLayout} collapsable={false}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.base, base]}>
+        {order.map((name) =>
           visited.has(name) || name === tab ? (
-            <TabLayer key={name} active={name === tab}>
+            <TabLayer key={name} active={name === tab} dir={dir.current}>
               {screens[name]()}
             </TabLayer>
           ) : null,
         )}
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dim, dim]} />
       </Animated.View>
-      {stack.map((entry, i) => (
-        <StackLayer key={entry.key} entry={entry} cover={cover} first={i === 0} />
-      ))}
+      {size &&
+        stack.map((entry, i) =>
+          entry.origin ? (
+            <ZoomLayer key={entry.key} entry={entry} origin={entry.origin} size={size} cover={cover} first={i === 0} />
+          ) : (
+            <SlideLayer key={entry.key} entry={entry} size={size} cover={cover} first={i === 0} />
+          ),
+        )}
       <TabBar />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.bg, overflow: "hidden" },
+  root: { flex: 1, backgroundColor: "#000", overflow: "hidden" },
+  base: { overflow: "hidden", backgroundColor: color.bg },
   layer: {
     backgroundColor: color.bg,
     shadowColor: "#000",
     shadowRadius: 30,
     shadowOffset: { width: -8, height: 0 },
   },
+  zoom: {
+    position: "absolute",
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOpacity: 0.6,
+    shadowRadius: 40,
+    shadowOffset: { width: 0, height: 20 },
+    elevation: 24,
+  },
+  zoomContent: { position: "absolute", left: 0, top: 0, transformOrigin: "left top" },
   edge: { position: "absolute", left: 0, top: 0, bottom: 0, width: 22 },
   dim: { backgroundColor: "#000" },
 });

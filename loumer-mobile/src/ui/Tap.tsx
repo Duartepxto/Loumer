@@ -1,4 +1,5 @@
-import { type ReactNode } from "react";
+import { type ReactNode, type Ref } from "react";
+import type { ViewNode } from "../nav/nav";
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { spring } from "../theme/motion";
@@ -12,13 +13,15 @@ type Props = Omit<PressableProps, "style" | "children"> & {
   /** Quanto o elemento encolhe ao toque. 0.97 para cartões, 0.92 para botões redondos. */
   scaleTo?: number;
   feedback?: "select" | "light" | "medium" | "heavy" | "none";
+  /** Para medir o elemento (por exemplo, para o detalhe nascer dele). */
+  ref?: Ref<ViewNode | null>;
 };
 
 /**
  * Superfície tocável. Cede ao dedo com uma mola e volta ao soltar,
  * para o toque parecer físico. Todos os elementos tocáveis da app passam por aqui.
  */
-export function Tap({ children, style, scaleTo = 0.97, feedback = "light", onPressIn, onPressOut, onPress, disabled, ...rest }: Props) {
+export function Tap({ children, style, scaleTo = 0.97, feedback = "light", onPressIn, onPressOut, onPress, disabled, ref, ...rest }: Props) {
   const pressed = useSharedValue(0);
   const animated = useAnimatedStyle(() => ({
     transform: [{ scale: 1 - (1 - scaleTo) * pressed.value }],
@@ -26,6 +29,7 @@ export function Tap({ children, style, scaleTo = 0.97, feedback = "light", onPre
   }));
   return (
     <APressable
+      ref={ref as never}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}

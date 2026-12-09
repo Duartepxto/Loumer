@@ -1,4 +1,9 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import type { ComponentRef } from "react";
+import type { View } from "react-native";
+
+/** Instância de uma View (o objeto a que um ref aponta). */
+export type ViewNode = ComponentRef<typeof View>;
 
 export type TabName = "home" | "explore" | "record" | "activity" | "profile";
 
@@ -7,13 +12,20 @@ export type Route =
   | { name: "track"; id: string }
   | { name: "setup" };
 
-export type StackEntry = { key: number; route: Route; closing: boolean };
+/** Retângulo no ecrã, relativo à raiz da app. */
+export type Rect = { x: number; y: number; w: number; h: number };
+
+/**
+ * Entrada da pilha. `origin` é o sítio de onde o detalhe nasceu (um cartão ou uma linha):
+ * quando existe, o ecrã abre-se a partir dali e volta para lá ao fechar.
+ */
+export type StackEntry = { key: number; route: Route; closing: boolean; origin?: Rect };
 
 type Nav = {
   tab: TabName;
   setTab: (tab: TabName) => void;
   stack: StackEntry[];
-  push: (route: Route) => void;
+  push: (route: Route, origin?: Rect) => void;
   /** Pede ao ecrã do topo para sair com animação. */
   pop: () => void;
   /** Remove de vez, chamado no fim da animação de saída. */
@@ -22,6 +34,8 @@ type Nav = {
   /** Pistas pedidas a partir de outros ecrãs (ex.: Início → Explorar com uma pista). */
   focusTrack: string | null;
   setFocusTrack: (id: string | null) => void;
+  /** Raiz da app, para medir de onde parte cada transição. */
+  rootRef: RefObject<ViewNode | null>;
 };
 
 const NavContext = createContext<Nav | null>(null);
@@ -31,9 +45,10 @@ export function NavProvider({ children }: { children: ReactNode }) {
   const [stack, setStack] = useState<StackEntry[]>([]);
   const [focusTrack, setFocusTrack] = useState<string | null>(null);
   const seq = useRef(1);
+  const rootRef = useRef<ViewNode | null>(null);
 
-  const push = useCallback((route: Route) => {
-    setStack((s) => [...s, { key: seq.current++, route, closing: false }]);
+  const push = useCallback((route: Route, origin?: Rect) => {
+    setStack((s) => [...s, { key: seq.current++, route, closing: false, origin }]);
   }, []);
   const pop = useCallback(() => {
     setStack((s) => {
@@ -52,7 +67,7 @@ export function NavProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ tab, setTab, stack, push, pop, remove, popToRoot, focusTrack, setFocusTrack }),
+    () => ({ tab, setTab, stack, push, pop, remove, popToRoot, focusTrack, setFocusTrack, rootRef }),
     [tab, setTab, stack, push, pop, remove, popToRoot, focusTrack],
   );
   return <NavContext.Provider value={value}>{children}</NavContext.Provider>;
