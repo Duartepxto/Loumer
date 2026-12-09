@@ -77,7 +77,7 @@ Novos:
 2. **Mapa real (Braga):** componente `MapTiles` + coordenadas reais das pistas de demonstração + atribuição. ✅
 3. **Explorar:** mapa a ecrã inteiro, filtros, folha com a pista selecionada. ✅
 4. **Pista:** dificuldade de 5 níveis, perfil de altitude, condições, acesso, classificação.
-5. **Gravar:** antes / durante / fim, com setores ao vivo e marcar "ups".
+5. **Gravar:** antes / durante / fim. O telemóvel vai no bolso: nada de dados ao vivo; as pistas e os setores encontram-se depois de guardar. ✅
 6. **Análise da descida + comparar:** mapa de velocidade, travagem, fantasma.
 7. **Perfil, garagem, manutenção, conquistas, série.**
 8. **Pro:** subscrição e gerir subscrição.

@@ -16,24 +16,27 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import { clock, num, rides, tracks } from "../data/demo";
+import { MapTiles } from "../ui/MapTiles";
 import { useNav } from "../nav/nav";
 import { useRecording } from "../state/recording";
 import { timing } from "../theme/motion";
 import { haptic } from "../theme/haptics";
-import { color, layout, radius, space } from "../theme/tokens";
+import { color, difficulty, layout, radius, space } from "../theme/tokens";
 import { Button } from "../ui/Button";
 import { DemoTag, Segmented } from "../ui/Controls";
 import { Icon } from "../ui/Icon";
 import { FailureBadge, ProcessSteps, SuccessBadge } from "../ui/ProcessSteps";
-import { RollingNumber } from "../ui/RollingNumber";
 import { useTopInset } from "../ui/Screen";
 import { Sheet } from "../ui/Sheet";
 import { Tap } from "../ui/Tap";
-import { DrawPath, regionFor } from "../ui/Trace";
+import { DrawPath, TrackTile, regionFor } from "../ui/Trace";
 import { Txt } from "../ui/Txt";
 import { Switch } from "./Explore";
 
-const SAVE_STEPS = ["A parar o GPS", "A guardar 1 284 pontos", "A detetar pista e setores", "A calcular tempos e métricas"];
+/** Só depois de guardar a app procura as pistas por onde passaste: durante a descida o telemóvel vai no bolso. */
+const SAVE_STEPS = ["A parar o GPS", "A guardar 1 284 pontos", "A procurar pistas por onde passaste", "A calcular tempos e setores"];
+
+const found = tracks.find((t) => t.id === rides[0].trackId) ?? tracks[0];
 
 /* ---------- Pequenas peças ---------- */
 
@@ -144,7 +147,8 @@ function Metric({ label, value, unit, dim }: { label: string; value: string; uni
 /** Traçado da gravação em curso, com a posição atual a pulsar. */
 function LiveTrace({ width, height }: { width: number; height: number }) {
   const rec = useRecording();
-  const region = regionFor(tracks[0].points, width / height, 0.12);
+  // Enquadra o que já foi gravado (com folga), não uma pista: a app ainda não sabe por onde vais.
+  const region = regionFor(rec.trail.length > 3 ? rec.trail : tracks[0].points.slice(0, 2), width / height, 0.5);
   const k = region.w / width;
   const p = rec.trail[rec.trail.length - 1];
   const pulse = useSharedValue(0);
@@ -155,11 +159,11 @@ function LiveTrace({ width, height }: { width: number; height: number }) {
   const sx = ((p[0] - region.x) / region.w) * width;
   const sy = ((p[1] - region.y) / region.h) * height;
   return (
-    <View style={{ width, height }}>
-      <Svg width={width} height={height} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`}>
-        <DrawPath points={tracks[0].points} tint={color.surface3} width={3 * k} animate={false} />
-        {rec.trail.length > 1 && <DrawPath points={rec.trail} tint={color.accent} width={4 * k} animate={false} />}
-        <Circle cx={tracks[0].points[0][0]} cy={tracks[0].points[0][1]} r={4 * k} fill={color.success} />
+    <View style={{ width, height, backgroundColor: color.mapBg }}>
+      <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} veil={0.62} />
+      <Svg width={width} height={height} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={{ position: "absolute", left: 0, top: 0 }}>
+        {rec.trail.length > 1 && <DrawPath points={rec.trail} tint={color.accent} width={4.5 * k} animate={false} />}
+        <Circle cx={rec.trail[0][0]} cy={rec.trail[0][1]} r={4 * k} fill={color.success} />
       </Svg>
       <Animated.View style={[styles.here, { left: sx - 6, top: sy - 6, backgroundColor: color.accent }, halo]} />
       <View style={[styles.here, { left: sx - 6, top: sy - 6, backgroundColor: color.accent, borderWidth: 2, borderColor: color.text }]} />
@@ -240,14 +244,9 @@ export function RecordScreen() {
 
       {rec.phase === "idle" && (
         <Animated.View entering={FadeIn.duration(300)} exiting={FadeOutUp.duration(200)} style={styles.idle}>
-          <View style={[styles.card, styles.gpsCard]}>
-            <View style={styles.gpsIcon}>
-              <Icon name="gps" size={20} tint={color.success} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Txt variant="headline">Sinal GPS forte</Txt>
-              <Txt variant="footnote" tone="text2">Precisão ±4 m · 14 satélites</Txt>
-            </View>
+          <View style={styles.gpsLine}>
+            <Icon name="gps" size={18} tint={color.success} />
+            <Txt variant="footnote" tone="text2" style={{ flex: 1 }}>GPS pronto · ±4 m</Txt>
             <GpsBars strength={4} />
           </View>
           <Segmented
@@ -261,19 +260,19 @@ export function RecordScreen() {
           <View style={styles.startArea}>
             <StartButton size={Math.min(176, height * 0.2)} onPress={() => rec.dispatch({ type: "countdown" })} />
           </View>
-          <View style={styles.hints}>
-            <View style={styles.hint}>
-              <Icon name="info" size={16} tint={color.text2} />
-              <Txt variant="footnote" tone="text2" style={{ flex: 1 }}>
-                Podes bloquear o ecrã e guardar o telemóvel no bolso. O tempo antes da partida e depois da meta não conta para a pista.
-              </Txt>
-            </View>
-            <View style={styles.hint}>
-              <Icon name="flag" size={16} tint={color.text2} />
-              <Txt variant="footnote" tone="text2" style={{ flex: 1 }}>
-                Pista: deteção automática
-              </Txt>
-            </View>
+          <View style={styles.pocket}>
+            {[
+              { icon: "play" as const, text: "Carrega em Gravar no topo da pista" },
+              { icon: "bike" as const, text: "Mete o telemóvel no bolso e desce" },
+              { icon: "flag" as const, text: "No fim, a app encontra as pistas e os tempos" },
+            ].map((step, i) => (
+              <View key={step.text} style={styles.pocketRow}>
+                <View style={styles.pocketNum}>
+                  <Txt variant="caption" tabular style={{ fontWeight: "800" }}>{i + 1}</Txt>
+                </View>
+                <Txt variant="footnote" tone="text2" style={{ flex: 1 }}>{step.text}</Txt>
+              </View>
+            ))}
           </View>
         </Animated.View>
       )}
@@ -282,30 +281,7 @@ export function RecordScreen() {
 
       {live && (
         <Animated.View entering={FadeInDown.duration(380)} style={styles.live}>
-          <View style={styles.elapsedRow}>
-            <View>
-              <Txt variant="caption" tone="text2">Tempo total</Txt>
-              <Txt variant="title1" tabular>{clock(rec.elapsed)}</Txt>
-            </View>
-            {rec.detected ? (
-              <Animated.View entering={FadeIn.duration(400)} style={styles.detected}>
-                <Txt variant="caption" tone="text2" align="right">PISTA DETETADA</Txt>
-                <Txt variant="headline" align="right">{tracks[0].name}</Txt>
-                <View style={styles.sectorTrack}>
-                  {tracks[0].sectors.map((s, i) => (
-                    <View key={s.name} style={[styles.sectorSeg, { backgroundColor: i < rec.sector ? color.accent : i === rec.sector ? color.text : color.surface3 }]} />
-                  ))}
-                </View>
-                <Txt variant="caption" tone="text2" align="right" tabular>
-                  Setor {rec.sector + 1} de {tracks[0].sectors.length}
-                </Txt>
-              </Animated.View>
-            ) : (
-              <Txt variant="footnote" tone="text3" align="right">À procura de pista…</Txt>
-            )}
-          </View>
-
-          <View style={styles.speed}>
+          <View style={styles.clock}>
             {paused ? (
               <Animated.View entering={FadeIn.duration(200)} style={{ alignItems: "center" }}>
                 <Txt variant="displaySm" style={{ color: color.warning }}>Em pausa</Txt>
@@ -313,21 +289,20 @@ export function RecordScreen() {
               </Animated.View>
             ) : (
               <>
-                <RollingNumber value={Math.round(rec.speed)} variant="display" accessibilityLabel={`${Math.round(rec.speed)} quilómetros por hora`} />
-                <Txt variant="headline" tone="text2">km/h · máx {num(rec.maxSpeed)}</Txt>
+                <Txt style={styles.clockNum} tabular accessibilityLabel={`Tempo ${clock(rec.elapsed)}`}>{clock(rec.elapsed)}</Txt>
+                <Txt variant="callout" tone="text2">Podes bloquear o ecrã. Continua a gravar.</Txt>
               </>
             )}
           </View>
 
           <View style={styles.grid}>
             <Metric label="Distância" value={num(rec.distanceM / 1000, 2)} unit="km" dim={paused} />
-            <Metric label="Altitude" value={`${rec.altitude}`} unit="m" dim={paused} />
             <Metric label="Desnível" value={rec.drop > 0 ? `−${rec.drop}` : "0"} unit="m" dim={paused} />
-            <Metric label="Em movimento" value={clock(rec.moving)} dim={paused} />
+            <Metric label="Altitude" value={`${rec.altitude}`} unit="m" dim={paused} />
           </View>
 
-          <View style={[styles.card, { padding: 0, overflow: "hidden", flex: 1, minHeight: 80, maxHeight: 150 }]}>
-            <LiveTrace width={traceW} height={Math.min(150, Math.max(80, height - 690))} />
+          <View style={[styles.trace, { flex: 1 }]}>
+            <LiveTrace width={traceW} height={Math.max(120, height - 600)} />
           </View>
         </Animated.View>
       )}
@@ -372,9 +347,9 @@ export function RecordScreen() {
       <Sheet visible={confirm} onClose={() => setConfirm(false)}>
         <View style={{ gap: space.lg }}>
           <View style={{ gap: 6 }}>
-            <Txt variant="title2">Terminar descida?</Txt>
+            <Txt variant="title2">Terminar gravação?</Txt>
             <Txt variant="callout" tone="text2">
-              A gravação fica guardada no telemóvel. Depois podes marcar a partida, a meta e os setores no mapa.
+              Ao guardar, a app procura as pistas por onde passaste e calcula o tempo de cada uma.
             </Txt>
           </View>
           <View style={styles.summary}>
@@ -387,8 +362,8 @@ export function RecordScreen() {
               <Txt variant="title3" tabular>{num(rec.distanceM / 1000, 2)} km</Txt>
             </View>
             <View style={styles.sumItem}>
-              <Txt variant="caption" tone="text2">Vel. máx.</Txt>
-              <Txt variant="title3" tabular>{num(rec.maxSpeed)}</Txt>
+              <Txt variant="caption" tone="text2">Desnível</Txt>
+              <Txt variant="title3" tabular>−{rec.drop} m</Txt>
             </View>
           </View>
           <View style={{ gap: 10 }}>
@@ -411,11 +386,25 @@ export function RecordScreen() {
           <Animated.View entering={FadeIn.duration(250)} style={styles.result}>
             <SuccessBadge />
             <Animated.View entering={FadeInDown.delay(220).duration(320)} style={{ alignItems: "center", gap: 4 }}>
-              <Txt variant="title2">Descida guardada</Txt>
-              <Txt variant="callout" tone="text2" align="center">
-                {tracks[0].name} · {clock(rides[0].trackTime ?? 0, true)} na pista
-              </Txt>
+              <Txt variant="title2">Gravação guardada</Txt>
+              <Txt variant="callout" tone="text2" align="center">Encontrámos 1 pista no teu percurso</Txt>
             </Animated.View>
+            <Animated.View entering={FadeInDown.delay(300).duration(320)} style={styles.found}>
+              <TrackTile points={found.points} width={52} height={52} radius={radius.sm} animate={false} pins={false} tint={difficulty[found.difficulty].color} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt variant="headline">{found.name}</Txt>
+                <Txt variant="footnote" tone="text2">{found.sectors.length} setores · {difficulty[found.difficulty].label}</Txt>
+              </View>
+              <View style={{ alignItems: "flex-end" }}>
+                <Txt variant="title3" tabular>{clock(rides[0].trackTime ?? 0, true)}</Txt>
+                {rides[0].deltaBest !== null && (
+                  <Txt variant="caption" tabular style={{ color: rides[0].deltaBest <= 0 ? color.success : color.text3, fontWeight: "700" }}>
+                    {rides[0].deltaBest > 0 ? "+" : "−"}{num(Math.abs(rides[0].deltaBest))} s do teu melhor
+                  </Txt>
+                )}
+              </View>
+            </Animated.View>
+            <Txt variant="caption" tone="text3" align="center">Demonstração: o resultado é sempre o da descida de exemplo.</Txt>
             <Animated.View entering={FadeInDown.delay(320).duration(320)} style={styles.resultBtns}>
               <Button label="Ver descida" size="lg" onPress={() => finish(rides[0].id)} style={{ flex: 1 }} />
               <Button label="Concluir" variant="secondary" size="lg" onPress={() => finish()} style={{ flex: 1 }} />
@@ -485,15 +474,14 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   idle: { flex: 1, paddingHorizontal: layout.gutter, gap: space.md, paddingTop: space.sm, paddingBottom: layout.bottomInset },
-  card: {
-    backgroundColor: color.surface,
-    borderRadius: radius.xl,
-    padding: space.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.hairline,
-  },
-  gpsCard: { flexDirection: "row", alignItems: "center", gap: 12 },
-  gpsIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: color.successSoft, alignItems: "center", justifyContent: "center" },
+  gpsLine: { flexDirection: "row", alignItems: "center", gap: 10 },
+  pocket: { gap: 10 },
+  pocketRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  pocketNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: color.surface2, alignItems: "center", justifyContent: "center" },
+  clock: { alignItems: "center", gap: 6, paddingVertical: space.lg },
+  clockNum: { fontSize: 76, lineHeight: 84, fontWeight: "800", color: color.text, letterSpacing: -2 },
+  trace: { borderRadius: radius.xl, overflow: "hidden" },
+  found: { flexDirection: "row", alignItems: "center", gap: 12, alignSelf: "stretch", padding: 12, borderRadius: radius.lg, backgroundColor: color.surface },
   bars: { flexDirection: "row", alignItems: "flex-end", gap: 2.5, height: 16 },
   bar: { width: 4, borderRadius: 1.5 },
   startArea: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 200 },
@@ -502,27 +490,15 @@ const styles = StyleSheet.create({
     backgroundColor: color.accent,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: color.accent,
-    shadowOpacity: 0.45,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 10,
   },
-  hints: { gap: 10 },
-  hint: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
   countdown: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, paddingBottom: layout.bottomInset },
   countNum: { fontSize: 160, lineHeight: 170, fontWeight: "800", color: color.accent, letterSpacing: -6 },
   status: { flexDirection: "row", alignItems: "center", gap: 8, height: 30, paddingHorizontal: 12, borderRadius: radius.pill },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
   gps: { flexDirection: "row", alignItems: "center", gap: 8 },
   live: { flex: 1, paddingHorizontal: layout.gutter, paddingTop: space.md, gap: space.lg, paddingBottom: layout.bottomInset + 96 },
-  elapsedRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  detected: { alignItems: "flex-end", gap: 3 },
-  sectorTrack: { flexDirection: "row", gap: 3, width: 120, marginVertical: 3 },
-  sectorSeg: { flex: 1, height: 4, borderRadius: 2 },
-  speed: { alignItems: "center", gap: 0, minHeight: 130, justifyContent: "center" },
-  grid: { flexDirection: "row", flexWrap: "wrap", rowGap: space.md },
-  metric: { width: "50%", gap: 2 },
+  grid: { flexDirection: "row" },
+  metric: { flex: 1, gap: 2 },
   metricValue: { flexDirection: "row", alignItems: "baseline", gap: 4 },
   here: { position: "absolute", width: 12, height: 12, borderRadius: 6 },
   controls: { position: "absolute", left: layout.gutter, right: layout.gutter, flexDirection: "row", alignItems: "flex-start", gap: 28 },

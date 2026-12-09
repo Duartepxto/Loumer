@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 
+- Gravar pensado para o telemóvel no bolso: sem velocidade nem setores ao vivo; tempo grande, distância, desnível e o percurso no mapa real. As pistas e os tempos só aparecem depois de guardar. Posição de demonstração no parque do Sameiro.
 - Página da pista: condições de hoje com risco de lama, inclinação máxima, classificação (geral, amigos, esta semana) com a diferença para o 1.º, e secção de acesso (como subir, onde estacionar, coordenadas da partida e direções). Tudo de demonstração.
 - Explorar: ficha da pista mais curta (o mapa fica visível), com distância até ti, inclinação, recorde e condições; botão Direções abre a app de mapas na partida. Lista ordenável (perto de ti, dificuldade, populares).
 - Dificuldade em 5 níveis, pela ordem europeia: verde, azul, vermelha, preta e pro.

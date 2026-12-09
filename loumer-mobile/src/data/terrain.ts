@@ -83,7 +83,7 @@ export function altitudeAt(x: number, y: number): number {
 }
 
 /** Posição do rider na demonstração: o parque de estacionamento do Sameiro. */
-export const ME = { x: 612, y: 528 };
+export const ME = { x: 650, y: 610 };
 
 /** Distância em linha reta, em metros, entre dois pontos da folha. */
 export const distanceM = (a: { x: number; y: number }, b: { x: number; y: number }) =>
