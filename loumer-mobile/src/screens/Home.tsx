@@ -33,8 +33,7 @@ const HERO_H = 392;
 /** 1480 → "1 480" (espaço como separador de milhares, como em Portugal). */
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
-/** Título do Início: o estado dos trilhos é o que se quer saber antes de sair de casa. */
-const groundLine = { seco: "Trilhos secos hoje", húmido: "Trilhos húmidos hoje", lama: "Dia de lama nos trilhos" } as const;
+/** Título do Início: o tempo de agora, simples (céu e graus). */
 const groundDot = { Seco: color.success, Húmido: color.accent, Lama: color.mud } as const;
 
 const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -135,11 +134,11 @@ export function HomeScreen() {
               <Txt style={styles.place}>Braga · {todayLabel()}</Txt>
             </Animated.View>
             <Animated.View entering={rise(2)}>
-              <Txt style={styles.headline} accessibilityRole="header">{groundLine[today.ground]}</Txt>
+              <Txt style={styles.headline} accessibilityRole="header">Sol, {today.tempC}°</Txt>
             </Animated.View>
             <Animated.View entering={rise(3)}>
               <Txt tabular style={styles.weather}>
-                {today.dryDays} dias sem chuva · {today.tempC}° · vento {today.windKmh} km/h
+                {today.dryDays} dias sem chuva · vento {today.windKmh} km/h
               </Txt>
             </Animated.View>
             <Animated.View entering={rise(4)}>
