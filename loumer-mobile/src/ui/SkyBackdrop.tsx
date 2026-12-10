@@ -19,7 +19,7 @@ import type { Sky } from "./WeatherIcon";
 
 /*
  * Céu de fundo da meteorologia, que mostra o tempo que está:
- * sol (brilho quente a pulsar), sol e nuvens, nublado (nuvens a passar devagar) e chuva (gotas a cair).
+ * sol (luz e halo como numa fotografia), sol e nuvens, nublado (nuvens a passar devagar) e chuva (gotas a cair).
  * Desce até à cor de fundo da app, para o resto do ecrã ficar igual.
  */
 
@@ -28,33 +28,63 @@ const rm = ReduceMotion.System;
 
 /** Cor do céu no topo, por tempo. */
 const top: Record<Sky, [string, string]> = {
-  sun: ["#2E3A2A", "#1A2219"],
-  part: ["#29373A", "#19231F"],
+  sun: ["#2A4560", "#18283A"],
+  part: ["#2A3C4A", "#19252C"],
   cloud: ["#2A3032", "#1A201E"],
   rain: ["#1E282E", "#141C1C"],
 };
 
+/**
+ * Sol "a sério": um ponto de luz quase branco, um halo largo e quente à volta
+ * e reflexos de lente muito ténues em diagonal, como numa fotografia contra o sol.
+ * Não pulsa; só respira muito devagar, para parecer luz e não desenho.
+ */
 function Sun({ w, dim }: { w: number; dim?: boolean }) {
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withRepeat(withTiming(1, { duration: 4200, easing: Easing.inOut(Easing.sin), reduceMotion: rm }), -1, true);
+    p.value = withRepeat(withTiming(1, { duration: 9000, easing: Easing.inOut(Easing.sin), reduceMotion: rm }), -1, true);
   }, [p]);
-  const st = useAnimatedStyle(() => ({ opacity: (dim ? 0.55 : 0.85) + p.value * 0.15, transform: [{ scale: 1 + p.value * 0.06 }] }));
-  const S = w * 1.3;
+  const halo = useAnimatedStyle(() => ({ opacity: (dim ? 0.6 : 0.95) - p.value * 0.06 }));
+  const S = w * 1.6;
+  const cx = w * 0.78;
+  const cy = 38;
+  const flares = [
+    { t: 0.42, r: 26, o: 0.07 },
+    { t: 0.6, r: 12, o: 0.1 },
+    { t: 0.85, r: 44, o: 0.04 },
+  ];
   return (
-    <Animated.View style={[{ position: "absolute", left: w * 0.62 - S / 2, top: -S * 0.42, width: S, height: S }, st]}>
-      <Svg width={S} height={S}>
-        <Defs>
-          <RadialGradient id="sun" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor="#FFE58A" stopOpacity="0.55" />
-            <Stop offset="0.18" stopColor="#F2D13A" stopOpacity="0.28" />
-            <Stop offset="0.5" stopColor="#E0A93A" stopOpacity="0.08" />
-            <Stop offset="1" stopColor="#E0A93A" stopOpacity="0" />
-          </RadialGradient>
-        </Defs>
-        <Ellipse cx={S / 2} cy={S / 2} rx={S / 2} ry={S / 2} fill="url(#sun)" />
-      </Svg>
-    </Animated.View>
+    <>
+      <Animated.View style={[{ position: "absolute", left: cx - S / 2, top: cy - S / 2, width: S, height: S }, halo]}>
+        <Svg width={S} height={S}>
+          <Defs>
+            <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
+              <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.95" />
+              <Stop offset="0.025" stopColor="#FFF8E6" stopOpacity="0.85" />
+              <Stop offset="0.07" stopColor="#FFE9B8" stopOpacity="0.35" />
+              <Stop offset="0.22" stopColor="#E9C98A" stopOpacity="0.12" />
+              <Stop offset="0.5" stopColor="#C9B58A" stopOpacity="0.04" />
+              <Stop offset="1" stopColor="#C9B58A" stopOpacity="0" />
+            </RadialGradient>
+          </Defs>
+          <Ellipse cx={S / 2} cy={S / 2} rx={S / 2} ry={S / 2} fill="url(#halo)" />
+        </Svg>
+      </Animated.View>
+      {!dim && (
+        <Svg width={w} height={H} style={StyleSheet.absoluteFill}>
+          <Defs>
+            <RadialGradient id="flare" cx="50%" cy="50%" r="50%">
+              <Stop offset="0" stopColor="#D8E6FF" stopOpacity="1" />
+              <Stop offset="0.7" stopColor="#D8E6FF" stopOpacity="0.5" />
+              <Stop offset="1" stopColor="#D8E6FF" stopOpacity="0" />
+            </RadialGradient>
+          </Defs>
+          {flares.map((f, i) => (
+            <Ellipse key={i} cx={cx + (w * 0.2 - cx) * f.t} cy={cy + (H * 0.55 - cy) * f.t} rx={f.r} ry={f.r} fill="url(#flare)" opacity={f.o} />
+          ))}
+        </Svg>
+      )}
+    </>
   );
 }
 

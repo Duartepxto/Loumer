@@ -12,8 +12,8 @@ import { WeatherIcon, type Sky } from "../ui/WeatherIcon";
 
 /*
  * Meteorologia ao estilo do Tempo da Apple:
- * em cima, só o essencial (sítio, graus, estado do trilho);
- * por baixo, cartões de vidro, cada um com um tema. Tudo dados de demonstração.
+ * em cima, só o essencial (sítio, graus, céu); por baixo, as horas num cartão de vidro,
+ * os 7 dias e os números do dia. Tudo dados de demonstração.
  */
 
 const hours: [string, Sky, number][] = [
@@ -26,18 +26,7 @@ const days: [string, Sky, number, number, number][] = [
   ["Seg.", "rain", 80, 9, 12], ["Ter.", "rain", 70, 8, 11], ["Qua.", "part", 20, 5, 12],
 ];
 const skies: Sky[] = ["sun", "part", "cloud", "rain"];
-const skyText: Record<Sky, string> = { sun: "Sol · trilhos secos", part: "Sol e nuvens · trilhos secos", cloud: "Nublado · trilhos húmidos", rain: "Chuva · trilhos molhados" };
-/** Estado previsto dos trilhos a partir da chuva do dia (estimativa da demo). */
-function ground(rain: number) {
-  if (rain >= 60) return { label: "Molhado", tint: color.gps };
-  if (rain >= 30) return { label: "Húmido", tint: color.accent };
-  return { label: "Seco", tint: color.success };
-}
-const zones = [
-  { name: "Sameiro", ground: "Seco", tint: color.success, note: "Granito, drena depressa" },
-  { name: "Bom Jesus", ground: "Seco", tint: color.success, note: "Raízes secas a partir das 11h" },
-  { name: "Monte Frio", ground: "Húmido", tint: color.accent, note: "Pinhal à sombra, seca devagar" },
-];
+const skyText: Record<Sky, string> = { sun: "Sol", part: "Sol e nuvens", cloud: "Nublado", rain: "Chuva" };
 
 /** Cartão de vidro com um título pequeno em maiúsculas, como no Tempo da Apple. */
 function Card({ label, children, i, style }: { label: string; children: ReactNode; i: number; style?: object }) {
@@ -110,53 +99,34 @@ export function WeatherScreen() {
 
           <Section title="7 dias" i={1}>
             <View style={styles.dayHead}>
-              <T s={11} c={color.text2} style={{ width: 52 + 34 + 20 }}> </T>
-              <T s={11} c={color.text2} style={{ flex: 1 }}>Trilhos</T>
-              <T s={11} c={color.text2} right style={{ width: 48 }}>Chuva</T>
-              <T s={11} c={color.text2} right style={{ width: 72 }}>Mín. · Máx.</T>
+              <T s={11} c={color.text2} style={{ flex: 1 }}> </T>
+              <T s={11} c={color.text2} right style={{ width: 56 }}>Chuva</T>
+              <T s={11} c={color.text2} right style={{ width: 80 }}>Mín. · Máx.</T>
             </View>
-            {days.map(([d, sky, rain, lo, hi], i) => {
-              const g = ground(rain);
-              return (
-                <View key={d} style={[styles.day, styles.dayLine]}>
-                  <T s={16} w="600" style={{ width: 52 }}>{d}</T>
-                  <View style={{ width: 34, alignItems: "center" }}>
-                    <WeatherIcon sky={sky} />
-                  </View>
-                  <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 7 }}>
-                    <View style={[styles.dot, { backgroundColor: g.tint }]} />
-                    <T s={15} w="600" c={g.tint}>{g.label}</T>
-                  </View>
-                  <T s={15} w="600" num right c={rain >= 30 ? color.gps : "#58655B"} style={{ width: 48 }}>{rain} %</T>
-                  <T s={15} num right style={{ width: 72 }}>
-                    <T s={15} num c={color.text2}>{lo}°</T>  {hi}°
-                  </T>
-                </View>
-              );
-            })}
-          </Section>
-
-          <Section title="Solo por zona" i={2}>
-            {zones.map((z, i) => (
-              <View key={z.name} style={[styles.zone, i > 0 && styles.dayLine]}>
-                <View style={[styles.dot, { backgroundColor: z.tint }]} />
+            {days.map(([d, sky, rain, lo, hi]) => (
+              <View key={d} style={[styles.day, styles.dayLine]}>
+                <T s={16} w="600" style={{ width: 56 }}>{d}</T>
                 <View style={{ flex: 1 }}>
-                  <T s={16} w="600">{z.name}</T>
-                  <T s={13} c={color.text2}>{z.note}</T>
+                  <WeatherIcon sky={sky} />
                 </View>
-                <T s={16} w="600" c={z.tint}>{z.ground}</T>
+                <T s={15} w="600" num right c={rain >= 30 ? color.gps : "#58655B"} style={{ width: 56 }}>{rain} %</T>
+                <T s={16} num right style={{ width: 80 }}>
+                  <T s={16} num c={color.text2}>{lo}°</T>   {hi}°
+                </T>
               </View>
             ))}
           </Section>
 
           <Animated.View entering={rise(0, 560)} style={styles.facts}>
+            <Fact label="Nascer do sol" value="08:03" note="Primeira luz às 07:35" />
+            <Fact label="Pôr do sol" value="17:07" note="Luz até às 17:35" />
             <Fact label="Chuva · 72 h" value="0" unit=" mm" note="Próxima na segunda" />
             <Fact label="Vento" value="8" unit=" km/h" note="De nordeste, fraco" />
-            <Fact label="Humidade do ar" value="64" unit=" %" note="O solo está mais seco" />
-            <Fact label="Pôr do sol" value="17:07" note="Luz até às 16:45" />
+            <Fact label="Humidade" value="64" unit=" %" note="Ponto de orvalho 4°" />
+            <Fact label="Sensação" value="9" unit="°" note="O vento arrefece um pouco" />
           </Animated.View>
 
-          <T s={12} c="#58655B" center style={{ marginTop: 24 }}>Previsão Open-Meteo e IPMA · solo estimado pelo Loumer · Demo</T>
+          <T s={12} c="#58655B" center style={{ marginTop: 24 }}>Previsão Open-Meteo e IPMA · Demo</T>
         </View>
     </Page>
   );
@@ -173,7 +143,6 @@ const styles = StyleSheet.create({
   day: { flexDirection: "row", alignItems: "center", gap: 10, height: 48 },
   dayLine: { borderTopWidth: 1, borderTopColor: color.hairline },
   dayHead: { flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 6, paddingBottom: 6 },
-  zone: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   facts: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 18, marginTop: 26, paddingTop: 18, borderTopWidth: 1, borderTopColor: color.hairline },
 });
