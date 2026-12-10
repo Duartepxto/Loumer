@@ -23,7 +23,7 @@ import type { Route, ScreenName } from "./nav";
 export const routes: Partial<Record<ScreenName, (r: Route) => ReactNode>> = {
   ride: (r) => <RideScreen id={r.id ?? "r1"} />,
   track: (r) => <TrackScreen id={r.id ?? "linha-do-vale"} />,
-  setup: () => <SetupScreen />,
+  setup: (r) => <SetupScreen id={r.id} />,
   garage: (r) => <GarageScreen id={r.id} />,
   addBike: () => <AddBikeScreen />,
   achievement: () => <AchievementScreen />,

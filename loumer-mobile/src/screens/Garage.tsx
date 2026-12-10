@@ -10,6 +10,7 @@ import { GrowBar } from "../ui/Fx";
 import { Demo, Ico, Page, Round, T } from "../ui/Kit";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
+import { rateUnit, useSetup } from "../state/setup";
 
 
 type Part = { id: string; name: string; meta: string; used: number; max: number; unit: "h" | "%" | "km" };
@@ -64,7 +65,10 @@ const bikes: Record<string, Bike> = {
 export function GarageScreen({ id }: { id?: string }) {
   const { push, pop } = useNav();
   const top = useTopInset();
-  const bike = bikes[id ?? ""] ?? bikes.bisonte;
+  const bikeId = id && bikes[id] ? id : "bisonte";
+  const bike = bikes[bikeId];
+  const setup = useSetup(bikeId);
+  const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(".", ","));
   const { parts, specs } = bike;
   const [shade, setShade] = useState<BikeShade>(bike.shade);
   const [done, setDone] = useState<Record<string, boolean>>({});
@@ -94,6 +98,28 @@ export function GarageScreen({ id }: { id?: string }) {
                 <T s={12} c={color.text2}>{l}</T>
               </View>
             ))}
+          </Animated.View>
+
+          {/* Setup: pressões e suspensão. Toca para mudar. */}
+          <Animated.View entering={rise(4, 1200)}>
+            <View style={styles.setupHead}>
+              <T s={20} w="700" ls={-0.02}>Setup</T>
+              <Tap onPress={() => push({ name: "setup", id: bikeId })} hitSlop={12} scaleTo={0.94} accessibilityLabel="Editar setup">
+                <T s={14} w="600" c={color.accent}>Editar</T>
+              </Tap>
+            </View>
+            <Tap onPress={() => push({ name: "setup", id: bikeId })} scaleTo={0.99}>
+              {[
+                ["Pneus", `${setup.frontPsi} psi frente · ${setup.rearPsi} psi trás`],
+                ["Forqueta", `${fmt(setup.forkRate)} ${rateUnit("fork", setup.forkSpring)} · SAG ${setup.forkSag} %`],
+                ["Amortecedor", `${fmt(setup.shockRate)} ${rateUnit("shock", setup.shockSpring)} · SAG ${setup.shockSag} %`],
+              ].map(([k, v], i) => (
+                <View key={k} style={[styles.spec, i > 0 && { borderTopWidth: 1, borderTopColor: color.hairline }]}>
+                  <T s={15} w="500" c={color.text2} style={{ width: "34%" }}>{k}</T>
+                  <T s={15} w="600" right num style={{ flex: 1 }}>{v}</T>
+                </View>
+              ))}
+            </Tap>
           </Animated.View>
 
           <Animated.View entering={rise(4, 1200)}>
@@ -171,4 +197,5 @@ const styles = StyleSheet.create({
   swRing: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
   sw: { width: 24, height: 24, borderRadius: 12, borderWidth: 1, borderColor: "rgba(238,240,232,0.2)" },
   spec: { flexDirection: "row", paddingVertical: 12 },
+  setupHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 34, marginBottom: 4 },
 });
