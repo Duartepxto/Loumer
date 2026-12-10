@@ -209,7 +209,7 @@ export function RideScreen({ id }: { id: string }) {
             </View>
             {track && !showFull && (
               <View style={{ alignItems: "flex-end", paddingBottom: 8 }}>
-                <T s={20} w="800" num c={total < 0 ? timeColor.pb : color.support}>{`${sign(total)} s`}</T>
+                <T s={20} w="800" num c={total < 0 ? timeColor.pb : total > 0 ? timeColor.slow : color.support}>{`${sign(total)} s`}</T>
                 <T s={12} c={color.text2}>vs. {otherName.toLowerCase().startsWith("o teu") ? "o teu melhor" : otherName}</T>
               </View>
             )}
@@ -275,11 +275,13 @@ export function RideScreen({ id }: { id: string }) {
                 const ot = other[i] ?? 0;
                 const pb = ride.sectorBest[i] ?? 0;
                 const d = Math.round((me - ot) * 10) / 10;
-                // Roxo: o mais rápido dos dois (contra ti próprio, o melhor das tuas voltas).
-                // Verde: bateste o teu melhor neste setor, mas não foste o mais rápido.
+                // Roxo: o mais rápido dos dois.
+                // O teu tempo, se não for o mais rápido: verde se for o teu melhor, vermelho se não melhoraste.
+                // O outro tempo, se não for o mais rápido: vermelho se for uma volta tua antiga,
+                // verde se for o melhor pessoal de outra pessoa.
                 const meBest = me <= ot;
-                const meTint = meBest ? timeColor.best : me < pb ? timeColor.pb : color.text;
-                const otTint = !meBest ? timeColor.best : color.text2;
+                const meTint = meBest ? timeColor.best : me <= pb ? timeColor.pb : timeColor.slow;
+                const otTint = !meBest ? timeColor.best : cmp === "best" ? timeColor.slow : timeColor.pb;
                 return (
                   <Animated.View key={`${cmp}${sct.name}`} entering={FadeIn.delay(120 + i * 60)} style={[styles.secRow, kit.lineTop, i === track.sectors.length - 1 && kit.lineBottom]}>
                     <View style={{ width: 4, height: 30, borderRadius: 2, backgroundColor: sectorColor(i), marginRight: 10 }} />
@@ -288,8 +290,8 @@ export function RideScreen({ id }: { id: string }) {
                       <T s={12} c={color.text2} numberOfLines={1}>{sct.name}</T>
                     </View>
                     <T s={16} w="700" num right c={meTint} style={{ width: 74 }}>{clock(me, true)}</T>
-                    <T s={15} w="600" num right c={otTint} style={{ width: 78 }}>{clock(ot, true)}</T>
-                    <T s={14} w="700" num right c={d < 0 ? timeColor.pb : "#A8B2AA"} style={{ width: 56 }}>{sign(d)}</T>
+                    <T s={15} w="700" num right c={otTint} style={{ width: 78 }}>{clock(ot, true)}</T>
+                    <T s={14} w="700" num right c={d < 0 ? timeColor.pb : d > 0 ? timeColor.slow : color.text2} style={{ width: 56 }}>{sign(d)}</T>
                   </Animated.View>
                 );
               })}
@@ -300,7 +302,11 @@ export function RideScreen({ id }: { id: string }) {
                 </View>
                 <View style={styles.keyItem}>
                   <View style={[styles.dot, { backgroundColor: timeColor.pb }]} />
-                  <T s={12} c={color.text2}>O teu melhor pessoal</T>
+                  <T s={12} c={color.text2}>Melhor pessoal</T>
+                </View>
+                <View style={styles.keyItem}>
+                  <View style={[styles.dot, { backgroundColor: timeColor.slow }]} />
+                  <T s={12} c={color.text2}>Não melhorou</T>
                 </View>
               </View>
             </View>

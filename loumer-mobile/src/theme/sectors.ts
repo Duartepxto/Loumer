@@ -9,6 +9,7 @@ export const sectorColor = (i: number) => sectorColors[i % sectorColors.length];
 /**
  * Cores de tempo, como na Fórmula 1:
  * - roxo: o mais rápido de todos (ou, contra uma volta tua, o melhor das tuas voltas);
- * - verde: o teu melhor pessoal.
+ * - verde: um melhor pessoal (o teu, ou o de quem comparas);
+ * - vermelho: um tempo teu que não é o teu melhor (não melhoraste).
  */
-export const timeColor = { best: "#B26BFF", pb: "#3DDC84" } as const;
+export const timeColor = { best: "#B26BFF", pb: "#3DDC84", slow: "#FF5A5A" } as const;

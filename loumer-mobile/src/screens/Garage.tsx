@@ -2,12 +2,10 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
-import { Bike3D } from "../bike/Bike3D";
 import { useNav } from "../nav/nav";
-import { frameKind, useBike } from "../state/bike";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
-import { BigButton } from "../ui/Design";
+import { BikePhoto, type BikeShade } from "../ui/BikePhoto";
 import { GrowBar } from "../ui/Fx";
 import { Demo, Ico, Page, Round, T } from "../ui/Kit";
 import { useTopInset } from "../ui/Screen";
@@ -22,42 +20,37 @@ const parts = [
   { id: "tyre", name: "Pneu da frente", meta: "desgaste estimado pelas descidas", used: 60, max: 100, unit: "%" },
 ];
 const specs = [
-  ["Quadro", "Alumínio · tamanho L"],
-  ["Forqueta", "Fox 34 · 140 mm"],
-  ["Amortecedor", "RockShox · ar · 130 mm"],
-  ["Transmissão", "SRAM NX Eagle · 12 velocidades"],
-  ["Pneus", "Magic Mary 29 · Big Betty"],
-  ["Rodas", 'Sun Ringlé · 29"'],
-  ["Peso", "15,4 kg"],
+  ["Quadro", "Carbono · VPP"],
+  ["Forqueta", "RockShox BoXXer · 200 mm"],
+  ["Amortecedor", "RockShox Vivid · mola"],
+  ["Transmissão", "SRAM GX DH · 7 velocidades"],
+  ["Pneus", "Assegai à frente · Minion DHR II atrás"],
+  ["Rodas", '29" à frente · 27,5" atrás'],
 ];
 
 export function GarageScreen() {
   const { push, pop } = useNav();
   const top = useTopInset();
-  const bike = useBike();
-  const dh = frameKind(bike.frame) === "dh";
-  const wheels = bike.front === bike.rear ? `${String(bike.front).replace(".", ",")}"` : `${String(bike.front).replace(".", ",")}" / ${String(bike.rear).replace(".", ",")}"`;
-  const sub = `${dh ? "Downhill" : "Enduro"} · ${wheels} · ${bike.fork === "dual" ? "200" : "160"} mm · ${bike.shock === "coil" ? "mola" : "ar"}`;
+  const [shade, setShade] = useState<BikeShade>("verde");
   const [done, setDone] = useState<Record<string, boolean>>({});
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
       <Page back={false} padTop={false}>
-        {/* A bike em 3D, montada por ti, num estúdio escuro. */}
-        <View style={{ height: top + 300 }}>
-          <LinearGradient colors={["#1E2621", "#121713", color.bg]} locations={[0, 0.6, 1]} style={StyleSheet.absoluteFill} />
-          <Animated.View entering={FadeIn.duration(800)} style={{ position: "absolute", left: 0, right: 0, top: top + 44, bottom: 0 }}>
-            <Bike3D cfg={bike} style={{ flex: 1 }} />
-          </Animated.View>
-        </View>
+        <BikePhoto shade={shade} top={top} />
         <View style={{ paddingHorizontal: 16, marginTop: -6 }}>
-          <Animated.View entering={rise(0, 1200)}>
-            <T s={40} w="800" italic ls={-0.04} lh={44}>{bike.name}</T>
+          <Animated.View entering={rise(0, 900)} style={{ flexDirection: "row", alignItems: "center" }}>
+            <T s={40} w="800" italic ls={-0.04} lh={44} style={{ flex: 1 }}>Bisonte</T>
+            {/* Cor da foto: troca com um desvanecer. */}
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {(["verde", "preta"] as const).map((k) => (
+                <Tap key={k} onPress={() => setShade(k)} scaleTo={0.86} accessibilityLabel={`Cor ${k}`} accessibilityState={{ selected: shade === k }} style={[styles.swRing, shade === k && { borderColor: color.text }]}>
+                  <View style={[styles.sw, { backgroundColor: k === "verde" ? "#4D5B26" : "#151617" }]} />
+                </Tap>
+              ))}
+            </View>
           </Animated.View>
           <Animated.View entering={rise(1, 1200)}>
-            <T s={15} num c={color.support} style={{ marginTop: 4 }}>{sub}</T>
-          </Animated.View>
-          <Animated.View entering={rise(2, 1200)}>
-            <BigButton label="Personalizar a bike" kind="secondary" height={50} onPress={() => push({ name: "bikeBuilder", modal: true })} style={{ marginTop: 18 }} />
+            <T s={15} num c={color.support} style={{ marginTop: 4 }}>Santa Cruz V10 · Downhill · 29" / 27,5" · mola</T>
           </Animated.View>
           <Animated.View entering={rise(3, 1200)} style={{ flexDirection: "row", gap: 12, marginTop: 22 }}>
             {[["1 214", "km"], ["312", "descidas"], ["3:38,5", "melhor · Linha do Vale"]].map(([v, l]) => (
@@ -121,7 +114,7 @@ export function GarageScreen() {
             ))}
           </Animated.View>
           <Animated.View entering={rise(0, 1700)}>
-            <BigButton label="Montar outra bike" kind="secondary" height={54} onPress={() => push({ name: "bikeBuilder", modal: true })} style={{ marginTop: 26 }} />
+            <T s={12} lh={17} c={color.text2} style={{ marginTop: 22 }}>Foto de demonstração da marca, só para o protótipo. Antes de lançar, trocar por fotos nossas ou com licença.</T>
           </Animated.View>
         </View>
       </Page>
@@ -140,5 +133,7 @@ const styles = StyleSheet.create({
   part: { gap: 8, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: color.hairline },
   partHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   doneBtn: { height: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: color.accent, justifyContent: "center" },
+  swRing: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
+  sw: { width: 24, height: 24, borderRadius: 12, borderWidth: 1, borderColor: "rgba(238,240,232,0.2)" },
   spec: { flexDirection: "row", paddingVertical: 12 },
 });
