@@ -9,6 +9,7 @@ import { LiquidGlass } from "../ui/LiquidGlass";
 import { SkyBackdrop } from "../ui/SkyBackdrop";
 import { Tap } from "../ui/Tap";
 import { WeatherIcon, type Sky } from "../ui/WeatherIcon";
+import { useForecast } from "../data/weather";
 
 /*
  * Meteorologia ao estilo do Tempo da Apple:
@@ -65,29 +66,34 @@ function Fact({ label, value, unit, note }: { label: string; value: string; unit
 }
 
 export function WeatherScreen() {
-  const temp = useCountUp(11, { duration: 900, delay: 200 });
+  // Previsão real do Open-Meteo; enquanto não chega (ou sem rede), mostra a demonstração.
+  const f = useForecast();
+  const temp = useCountUp(f?.temp ?? 11, { duration: 900, delay: 200 });
   // O céu do fundo segue o tempo de agora. Na demo, tocar no topo mostra os outros tempos.
-  const [sky, setSky] = useState<Sky>("sun");
+  const [demoSky, setSky] = useState<Sky>("sun");
+  const sky = f?.sky ?? demoSky;
   const next = () => setSky((k) => skies[(skies.indexOf(k) + 1) % skies.length]);
+  const hourRows: [string, Sky, number][] = f ? f.hours.map((h) => [h.label, h.sky, h.temp]) : hours;
+  const dayRows: [string, Sky, number, number, number][] = f ? f.days.map((d) => [d.label, d.sky, d.rain, d.min, d.max]) : days;
   return (
-    <Page backBg="transparent" right={<Demo />}>
+    <Page backBg="transparent" right={f ? undefined : <Demo />}>
         <SkyBackdrop sky={sky} />
-        <Tap onPress={next} scaleTo={0.98} accessibilityLabel="Ver outro tempo (demonstração)">
+        <Tap onPress={f ? undefined : next} disabled={!!f} scaleTo={0.98} accessibilityLabel={f ? undefined : "Ver outro tempo (demonstração)"}>
           <Animated.View entering={rise(0)} style={styles.hero}>
-            <T s={30} w="600" ls={-0.02}>Braga</T>
+            <T s={30} w="600" ls={-0.02}>{f?.place ?? "Braga"}</T>
             <T s={96} lh={100} w="300" ls={-0.04} num style={{ marginLeft: 22 }}>{Math.round(temp)}°</T>
             <T s={18} w="600">{skyText[sky]}</T>
-            <T s={16} num c={color.text2}>Máx. 13°  Mín. 5°</T>
-            <T s={11} c="#7C887F" style={{ marginTop: 8 }}>Demo · toca para ver outro tempo</T>
+            <T s={16} num c={color.text2}>Máx. {f?.max ?? 13}°  Mín. {f?.min ?? 5}°</T>
+            {!f && <T s={11} c="#7C887F" style={{ marginTop: 8 }}>Demo · toca para ver outro tempo</T>}
           </Animated.View>
         </Tap>
 
         <View style={styles.body}>
           <Card label="Hoje" i={0}>
-            <T s={15} style={styles.summary}>Sol até às 15h e nuvens ao fim da tarde. A melhor janela para rolar é das 10h às 15h.</T>
+            <T s={15} style={styles.summary}>{f?.summary ?? "Sol até às 15h e nuvens ao fim da tarde. A melhor janela para rolar é das 10h às 15h."}</T>
             <View style={styles.hr} />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
-              {hours.map(([h, sky, t], i) => (
+              {hourRows.map(([h, sky, t], i) => (
                 <View key={h} style={styles.hour}>
                   <T s={13} w={i === 0 ? "700" : "500"} c={i === 0 ? color.text : color.text2}>{h}</T>
                   <WeatherIcon sky={sky} size={24} />
@@ -103,7 +109,7 @@ export function WeatherScreen() {
               <T s={11} c={color.text2} right style={{ width: 56 }}>Chuva</T>
               <T s={11} c={color.text2} right style={{ width: 80 }}>Mín. · Máx.</T>
             </View>
-            {days.map(([d, sky, rain, lo, hi]) => (
+            {dayRows.map(([d, sky, rain, lo, hi]) => (
               <View key={d} style={[styles.day, styles.dayLine]}>
                 <T s={16} w="600" style={{ width: 56 }}>{d}</T>
                 <View style={{ flex: 1 }}>
@@ -118,15 +124,28 @@ export function WeatherScreen() {
           </Section>
 
           <Animated.View entering={rise(0, 560)} style={styles.facts}>
-            <Fact label="Nascer do sol" value="08:03" note="Primeira luz às 07:35" />
-            <Fact label="Pôr do sol" value="17:07" note="Luz até às 17:35" />
-            <Fact label="Chuva · 72 h" value="0" unit=" mm" note="Próxima na segunda" />
-            <Fact label="Vento" value="8" unit=" km/h" note="De nordeste, fraco" />
-            <Fact label="Humidade" value="64" unit=" %" note="Ponto de orvalho 4°" />
-            <Fact label="Sensação" value="9" unit="°" note="O vento arrefece um pouco" />
+            {f ? (
+              <>
+                <Fact label="Nascer do sol" value={f.sunrise} note="Hoje" />
+                <Fact label="Pôr do sol" value={f.sunset} note="Hoje" />
+                <Fact label="Chuva · 72 h" value={String(f.rain72h).replace(".", ",")} unit=" mm" note={f.nextRainDay ? `Próxima ${f.nextRainDay === "sábado" || f.nextRainDay === "domingo" ? "no" : "na"} ${f.nextRainDay}` : "Sem chuva prevista"} />
+                <Fact label="Vento" value={String(f.windKmh)} unit=" km/h" note={`De ${f.windFrom}${f.windKmh < 12 ? ", fraco" : f.windKmh < 30 ? ", moderado" : ", forte"}`} />
+                <Fact label="Humidade" value={String(f.humidity)} unit=" %" note={`Ponto de orvalho ${f.dewPoint}°`} />
+                <Fact label="Sensação" value={String(f.feels)} unit="°" note={f.feels < f.temp ? "O vento arrefece um pouco" : "Igual à temperatura"} />
+              </>
+            ) : (
+              <>
+                <Fact label="Nascer do sol" value="08:03" note="Primeira luz às 07:35" />
+                <Fact label="Pôr do sol" value="17:07" note="Luz até às 17:35" />
+                <Fact label="Chuva · 72 h" value="0" unit=" mm" note="Próxima na segunda" />
+                <Fact label="Vento" value="8" unit=" km/h" note="De nordeste, fraco" />
+                <Fact label="Humidade" value="64" unit=" %" note="Ponto de orvalho 4°" />
+                <Fact label="Sensação" value="9" unit="°" note="O vento arrefece um pouco" />
+              </>
+            )}
           </Animated.View>
 
-          <T s={12} c="#58655B" center style={{ marginTop: 24 }}>Previsão Open-Meteo e IPMA · Demo</T>
+          <T s={12} c="#58655B" center style={{ marginTop: 24 }}>{f ? "Previsão Open-Meteo" : "Previsão Open-Meteo · Demo"}</T>
         </View>
     </Page>
   );

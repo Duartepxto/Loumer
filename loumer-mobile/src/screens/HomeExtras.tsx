@@ -11,6 +11,7 @@ import { Avatar, Ico, T } from "../ui/Kit";
 import { Tap } from "../ui/Tap";
 import { WeatherIcon, type Sky } from "../ui/WeatherIcon";
 import { GhostChart } from "./Ride";
+import { bestWindow, useForecast } from "../data/weather";
 import { timeColor } from "../theme/sectors";
 import { Image } from "react-native";
 
@@ -35,19 +36,23 @@ const hours: [string, Sky, number, number][] = [
 /** Meteorologia em pequeno: melhor janela e as próximas horas. Abre a previsão completa. */
 export function HomeWeather() {
   const { push } = useNav();
+  const f = useForecast();
+  const win = f ? bestWindow(f.hours) : "hoje, 10h–15h";
+  const rows: [string, Sky, number, number][] = f ? f.hours.slice(0, 8).map((h) => [h.label, h.sky, h.temp, h.rain]) : hours;
+  const rainLine = f ? (f.nextRainDay ? `A chuva volta ${f.nextRainDay === "sábado" || f.nextRainDay === "domingo" ? "no" : "na"} ${f.nextRainDay}.` : "Sem chuva prevista nos próximos dias.") : "A chuva volta na segunda.";
   return (
     <Animated.View entering={rise(6)} style={styles.section}>
       <Head title="Meteorologia" link="Previsão" onPress={() => push({ name: "weather" })} />
       <Tap onPress={() => push({ name: "weather" })} scaleTo={0.98} style={styles.window}>
         <View style={{ width: 4, alignSelf: "stretch", borderRadius: 2, backgroundColor: color.accent }} />
         <View style={{ flex: 1, gap: 2 }}>
-          <T s={15} w="700">Melhor janela: hoje, 10h–15h</T>
-          <T s={13} c={color.support}>A chuva volta na segunda.</T>
+          <T s={15} w="700">{win ? `Melhor janela: ${win}` : f && f.hours.every((h) => h.rain < 20) ? "Sem chuva nas próximas 12 horas" : "Chuva nas próximas horas"}</T>
+          <T s={13} c={color.support}>{rainLine}{f ? "" : " · Demo"}</T>
         </View>
         <Ico n="chevron" size={14} c={color.text2} />
       </Tap>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -layout.gutter, marginTop: 14 }} contentContainerStyle={{ paddingHorizontal: layout.gutter - 6, gap: 2 }}>
-        {hours.map(([h, sky, t, rain], i) => (
+        {rows.map(([h, sky, t, rain], i) => (
           <Animated.View key={h} entering={FadeIn.delay(300 + i * 40).duration(400)} style={{ width: 48, alignItems: "center", gap: 6 }}>
             <T s={12} w={i === 0 ? "700" : "500"} c={i === 0 ? color.text : color.text2}>{h}</T>
             <WeatherIcon sky={sky} size={20} />

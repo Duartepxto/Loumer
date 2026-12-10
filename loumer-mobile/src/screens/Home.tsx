@@ -13,6 +13,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { clock, num, rides, today, trackById, week } from "../data/demo";
+import { skyName, useForecast } from "../data/weather";
 import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
@@ -66,6 +67,7 @@ function DayBar({ value, max, active, index }: { value: number; max: number; act
 export function HomeScreen() {
   const { setTab, push } = useNav();
   const top = useTopInset();
+  const forecast = useForecast();
   const ride = rides[0];
   const track = trackById(ride.trackId ?? "");
   const time = useCountUp(ride.trackTime ?? 0);
@@ -131,15 +133,15 @@ export function HomeScreen() {
 
           <View style={styles.heroBottom}>
             <Animated.View entering={rise(1)}>
-              <Txt style={styles.place}>Braga · {todayLabel()}</Txt>
+              <Txt style={styles.place}>{forecast?.place ?? "Braga"} · {todayLabel()}</Txt>
             </Animated.View>
             <Animated.View entering={rise(2)}>
-              <Txt style={styles.headline} accessibilityRole="header">Sol, {today.tempC}°</Txt>
+              <Txt style={styles.headline} accessibilityRole="header">{forecast ? `${skyName[forecast.sky]}, ${forecast.temp}°` : `Sol, ${today.tempC}°`}</Txt>
             </Animated.View>
             <Animated.View entering={rise(3)}>
               <Tap onPress={() => push({ name: "weather" })} scaleTo={0.98} hitSlop={8} accessibilityLabel="Abrir a previsão">
                 <Txt tabular style={styles.weather}>
-                  Vento {today.windKmh} km/h  <Txt style={[styles.weather, { color: color.accent, fontWeight: "600" }]}>Previsão ›</Txt>
+                  Vento {forecast?.windKmh ?? today.windKmh} km/h  <Txt style={[styles.weather, { color: color.accent, fontWeight: "600" }]}>Previsão ›</Txt>
                 </Txt>
               </Tap>
             </Animated.View>
