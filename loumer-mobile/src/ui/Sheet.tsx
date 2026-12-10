@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { glassStyle } from "./LiquidGlass";
 import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, {
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     maxWidth: 520,
     alignSelf: "center",
-    backgroundColor: color.tabBar,
+    ...glassStyle(0.8),
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 16,

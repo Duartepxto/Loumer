@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { glassStyle } from "../ui/LiquidGlass";
 import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -298,17 +299,17 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.mapBg },
   inline: { flexDirection: "row", alignItems: "center", gap: 8 },
   searchRow: { position: "absolute", left: layout.gutter, right: layout.gutter, flexDirection: "row", gap: 8 },
-  search: { flex: 1, height: 48, borderRadius: 24, backgroundColor: color.surface, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
+  search: { flex: 1, height: 48, borderRadius: 24, ...glassStyle(), flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
   input: { flex: 1, minWidth: 0, height: 48, color: color.text, fontSize: 16, fontFamily: "Inter_500Medium", outlineStyle: "none" } as object,
-  round48: { width: 48, height: 48, borderRadius: 24, backgroundColor: color.surface, alignItems: "center", justifyContent: "center" },
+  round48: { width: 48, height: 48, borderRadius: 24, ...glassStyle(), alignItems: "center", justifyContent: "center" },
   chipsWrap: { position: "absolute", left: 0, right: 0 },
   chips: { flexDirection: "row", gap: 8, paddingHorizontal: layout.gutter },
   countRow: { position: "absolute", left: layout.gutter, right: layout.gutter, flexDirection: "row", justifyContent: "space-between" },
   count: { fontSize: 12, lineHeight: 15, fontWeight: "600", color: color.support, textShadowColor: color.bg, textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } },
   demo: { fontSize: 10, lineHeight: 15, letterSpacing: 0.6, color: color.text2 },
-  round44: { position: "absolute", right: layout.gutter, width: 44, height: 44, borderRadius: 22, backgroundColor: color.surface, alignItems: "center", justifyContent: "center" },
+  round44: { position: "absolute", right: layout.gutter, width: 44, height: 44, borderRadius: 22, ...glassStyle(), alignItems: "center", justifyContent: "center" },
   cardWrap: { position: "absolute", left: 8, right: 8 },
-  card: { borderRadius: 28, backgroundColor: color.surface, paddingTop: 8, paddingHorizontal: 18, paddingBottom: 18 },
+  card: { borderRadius: 28, ...glassStyle(0.72), paddingTop: 8, paddingHorizontal: 18, paddingBottom: 18 },
   grabber: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: "#333E36", marginBottom: 12 },
   cardHead: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
   cardTitle: { fontSize: 22, lineHeight: 27, fontWeight: "700", letterSpacing: -0.44, flexShrink: 1 },
@@ -321,7 +322,7 @@ const styles = StyleSheet.create({
   report: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: color.surface3 },
   reportText: { fontSize: 14, lineHeight: 18, color: color.support, flex: 1 },
   actions: { flexDirection: "row", gap: 10, marginTop: 16 },
-  reopen: { height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: color.surface, flexDirection: "row", alignItems: "center", gap: 8 },
+  reopen: { height: 44, paddingHorizontal: 18, borderRadius: 22, ...glassStyle(), flexDirection: "row", alignItems: "center", gap: 8 },
   reopenText: { fontSize: 15, lineHeight: 19, fontWeight: "600" },
   sheetHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sheetTitle: { fontSize: 22, lineHeight: 27, fontWeight: "800", letterSpacing: -0.44 },

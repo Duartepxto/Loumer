@@ -7,7 +7,7 @@ import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
 import { BigButton, Seg } from "../ui/Design";
 import { Flick, GrowBar, KenBurns, Sweep } from "../ui/Fx";
-import { Demo, Ico, Page, T } from "../ui/Kit";
+import { Demo, Ico, Page, Round, T } from "../ui/Kit";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 import { fillImg } from "../ui/Kit";
@@ -38,21 +38,24 @@ export function GarageScreen() {
   const { width } = useWindowDimensions();
   const [light, setLight] = useState<Light>("estudio");
   const [done, setDone] = useState<Record<string, boolean>>({});
-  const photoH = (width * 262) / 390;
+  // A foto tem 1170×786: mostra-se inteira, com a largura do ecrã.
+  const W = Math.min(width, 440);
+  const photoH = (W * 786) / 1170;
+  const heroH = top + 64 + photoH;
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
       <Page back={false} padTop={false}>
-        <View style={{ height: 480, overflow: "hidden", backgroundColor: "#050605" }}>
-          <Flick style={{ position: "absolute", left: 0, top: 140, width, height: photoH }}>
+        <View style={{ height: heroH, overflow: "hidden", backgroundColor: "#050605" }}>
+          <Flick style={{ position: "absolute", left: 0, top: top + 64, width: W, height: photoH }}>
             <KenBurns style={StyleSheet.absoluteFill}>
               <Image source={require("../../assets/design/bike-garagem.jpg")} style={fillImg} resizeMode="cover" accessibilityLabel="A tua bike na garagem: enduro preta, Fox 34, Magic Mary à frente" />
               <Animated.View key={light} entering={FadeIn.duration(600)} style={[StyleSheet.absoluteFill, { backgroundColor: lightVeil[light] }]} />
             </KenBurns>
           </Flick>
-          <Sweep width={width} />
-          <LinearGradient colors={["rgba(11,15,12,0)", color.bg]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 110 }} />
+          <Sweep width={W} />
+          <LinearGradient colors={["rgba(11,15,12,0)", color.bg]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 70 }} />
         </View>
-        <View style={{ paddingHorizontal: 16, marginTop: -30 }}>
+        <View style={{ paddingHorizontal: 16, marginTop: -6 }}>
           <Animated.View entering={rise(0, 1200)}>
             <T s={40} w="800" italic ls={-0.04} lh={44}>Bisonte</T>
           </Animated.View>
@@ -129,20 +132,16 @@ export function GarageScreen() {
         </View>
       </Page>
       <View pointerEvents="box-none" style={[styles.top, { top: top + 10 }]}>
-        <Tap onPress={pop} scaleTo={0.9} accessibilityLabel="Voltar" style={styles.icon}>
-          <Ico n="back" size={20} sw={2.2} />
-        </Tap>
+        <Round n="back" label="Voltar" iconSize={20} onPress={pop} />
         <Demo />
-        <Tap onPress={() => push({ name: "share", id: "bike", modal: true })} scaleTo={0.9} accessibilityLabel="Partilhar" style={styles.icon}>
-          <Ico n="share" />
-        </Tap>
+        <Round n="share" label="Partilhar" onPress={() => push({ name: "share", id: "bike", modal: true })} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { position: "absolute", left: 8, right: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  top: { position: "absolute", left: 12, right: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   part: { gap: 8, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: color.hairline },
   partHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },

@@ -8,7 +8,7 @@ import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
 import { Logo } from "../ui/Brand";
 import { BigButton, Seg } from "../ui/Design";
-import { Demo, Page, ProTag, T, fillImg } from "../ui/Kit";
+import { Demo, Page, ProTag, Round, T, fillImg } from "../ui/Kit";
 import { Spinner } from "../ui/Morph";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
@@ -136,9 +136,7 @@ export function ProScreen() {
 function CloseBtn() {
   const { pop } = useNav();
   return (
-    <Tap onPress={pop} scaleTo={0.9} accessibilityLabel="Fechar" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-      <Ico n="close" size={16} sw={2.4} />
-    </Tap>
+    <Round n="close" label="Fechar" iconSize={16} onPress={pop} />
   );
 }
 

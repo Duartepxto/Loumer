@@ -141,7 +141,7 @@ export function Ico({ n, d, size = 18, c = color.text, sw = 2, fill = "none", vb
 /** Botão redondo de 44 px (ou outro tamanho), escuro. */
 export function Round({ n, onPress, label, size = 44, bg = color.surface, c = color.text, icon, iconSize = 18, style }: { n?: IcName; onPress?: () => void; label: string; size?: number; bg?: string; c?: string; icon?: ReactNode; iconSize?: number; style?: StyleProp<ViewStyle> }) {
   // Por cima de fotos e mapas, os botões redondos são de vidro.
-  const glass = bg === color.surface;
+  const glass = bg === color.surface || bg === "transparent" || bg.startsWith("rgba(11,15,12");
   const inner = icon ?? <Ico n={n} size={iconSize} c={c} sw={2.2} />;
   return (
     <Tap onPress={onPress} scaleTo={0.92} accessibilityLabel={label} hitSlop={6} style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: glass ? undefined : bg, alignItems: "center", justifyContent: "center" }, style]}>
@@ -168,9 +168,7 @@ export function ModalTop({ middle, onClose }: { middle?: ReactNode; onClose?: ()
   const top = useTopInset();
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 8, right: 16, top: top + 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", zIndex: 5 }}>
-      <Tap onPress={onClose ?? pop} scaleTo={0.9} accessibilityLabel="Fechar" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-        <Ico n="close" size={16} sw={2.4} />
-      </Tap>
+      <Round n="close" label="Fechar" iconSize={16} onPress={onClose ?? pop} />
       {middle}
       <Demo />
     </View>

@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Platform, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
 /**
@@ -17,6 +17,8 @@ export function LiquidGlass({
   style,
   tint = "rgba(22,29,24,0.52)",
   strength = 1,
+  onLayout,
+  blur = true,
 }: {
   children?: ReactNode;
   radius: number;
@@ -25,17 +27,19 @@ export function LiquidGlass({
   tint?: string;
   /** 0–1: quanto brilho na aresta e no topo. */
   strength?: number;
+  onLayout?: (e: LayoutChangeEvent) => void;
+  /** Desfocar o que está por trás. Desliga-se em vidro dentro de vidro. */
+  blur?: boolean;
 }) {
-  const web = Platform.OS === "web";
+  const web = Platform.OS === "web" && blur;
   return (
     <View
+      onLayout={onLayout}
       style={[
         {
           borderRadius: radius,
           overflow: "hidden",
-          backgroundColor: web ? tint : "rgba(22,29,24,0.94)",
-          borderWidth: StyleSheet.hairlineWidth * 2,
-          borderColor: `rgba(238,240,232,${0.16 * strength})`,
+          backgroundColor: web || !blur ? tint : "rgba(22,29,24,0.94)",
           shadowColor: "#000",
           shadowOpacity: 0.35,
           shadowRadius: 18,
@@ -62,6 +66,22 @@ export function LiquidGlass({
         style={{ position: "absolute", left: radius * 0.6, right: radius * 0.6, top: 0, height: 1 }}
       />
       {children}
+      {/* Aresta clara por cima de tudo, sem ocupar espaço (assim o conteúdo fica centrado). */}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 1, borderColor: `rgba(238,240,232,${0.16 * strength})` }]} />
     </View>
   );
+}
+
+/**
+ * O mesmo vidro em forma de estilo, para peças que já existem (pesquisa, cartões, folhas).
+ * Na web desfoca o que está por trás; no telemóvel, sem pacote de desfoque, fica quase opaco.
+ */
+export function glassStyle(alpha = 0.55): ViewStyle {
+  const web = Platform.OS === "web";
+  return {
+    backgroundColor: web ? `rgba(22,29,24,${alpha})` : "rgba(22,29,24,0.96)",
+    borderWidth: 1,
+    borderColor: "rgba(238,240,232,0.12)",
+    ...(web ? ({ backdropFilter: "blur(22px) saturate(170%)", WebkitBackdropFilter: "blur(22px) saturate(170%)" } as object) : {}),
+  };
 }

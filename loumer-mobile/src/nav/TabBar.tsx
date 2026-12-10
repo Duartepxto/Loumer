@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, {
@@ -94,7 +95,9 @@ export function TabBar() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const barWidth = Math.min(width - 32, 400);
-  const step = (barWidth - 16 - ITEM_W) / (items.length - 1);
+  // Mede-se a barra a sério: na web a app tem largura máxima e a janela pode ser maior.
+  const [inner, setInner] = useState(barWidth);
+  const step = (inner - 16 - ITEM_W) / (items.length - 1);
   const index = items.findIndex((i) => i.tab === tab);
   const x = useSharedValue(index * step);
   const [ready, setReady] = useState(false);
@@ -109,9 +112,16 @@ export function TabBar() {
 
   return (
     <Animated.View pointerEvents={barHidden > 0 ? "none" : "box-none"} style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) + layout.tabBarBottom - 18 }, slideAway]}>
-      <Glass radius={32} style={[styles.bar, { width: barWidth }]}>
+      {/* Esbatido por trás da barra: o conteúdo desaparece suave em vez de ficar cortado. */}
+      <LinearGradient
+        pointerEvents="none"
+        colors={["rgba(11,15,12,0)", "rgba(11,15,12,0.82)", color.bg]}
+        locations={[0, 0.45, 1]}
+        style={{ position: "absolute", left: 0, right: 0, top: -48, bottom: -(Math.max(insets.bottom, 12) + layout.tabBarBottom) }}
+      />
+      <Glass radius={32} style={[styles.bar, { width: barWidth }]} onLayout={(e) => setInner(e.nativeEvent.layout.width)}>
         <Animated.View style={[styles.pill, pill]}>
-          <Glass radius={26} tint="rgba(238,240,232,0.10)" strength={0.8} style={StyleSheet.absoluteFill} />
+          <Glass radius={26} tint="rgba(238,240,232,0.11)" strength={0.8} blur={false} style={StyleSheet.absoluteFill} />
         </Animated.View>
         {items.map((item) => {
           const active = item.tab === tab;

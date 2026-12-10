@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { glassStyle } from "../ui/LiquidGlass";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
@@ -21,7 +22,7 @@ import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
 import { Seg } from "../ui/Design";
 import { DifficultyMark } from "../ui/DifficultyMark";
-import { Demo, Ico, Rise, T } from "../ui/Kit";
+import { Demo, Ico, Rise, Round, T } from "../ui/Kit";
 import { Lou } from "../ui/Lou";
 import { MapTiles } from "../ui/MapTiles";
 import { useCountUp } from "../ui/CountUp";
@@ -254,9 +255,7 @@ function Saved({ onClose }: { onClose: () => void }) {
   return (
     <Animated.View style={[styles.fill, modal]}>
       <View style={[styles.closeRow, { top: top + 10 }]}>
-        <Tap onPress={onClose} scaleTo={0.92} accessibilityLabel="Fechar" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Ico n="close" size={16} sw={2.4} />
-        </Tap>
+        <Round n="close" label="Fechar" iconSize={16} onPress={onClose} />
         <Demo />
       </View>
 
@@ -351,7 +350,7 @@ const styles = StyleSheet.create({
   liveTop: { position: "absolute", left: 16, right: 16, flexDirection: "row", alignItems: "center", gap: 10 },
   liveNumbers: { position: "absolute", left: 16, right: 16 },
   mapCard: { position: "absolute", left: 16, borderRadius: 22, overflow: "hidden", backgroundColor: color.surface },
-  mapLabel: { position: "absolute", left: 14, bottom: 12, backgroundColor: color.bg, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
+  mapLabel: { position: "absolute", left: 14, bottom: 12, ...glassStyle(0.6), paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
   liveButtons: { position: "absolute", left: 16, right: 16, bottom: 44, flexDirection: "row", gap: 12 },
   bigBtn: { flex: 1, height: 68, borderRadius: 34, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
   closeRow: { position: "absolute", left: 8, right: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
