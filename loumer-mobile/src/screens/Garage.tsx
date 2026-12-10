@@ -12,26 +12,61 @@ import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 
 
-const parts = [
-  { id: "fork", name: "Forqueta", meta: "revisão a cada 50 h", used: 44, max: 50, unit: "h" },
-  { id: "shock", name: "Amortecedor", meta: "revisão a cada 50 h", used: 31, max: 50, unit: "h" },
-  { id: "pads", name: "Pastilhas", meta: "à frente · trocadas há 3 semanas", used: 30, max: 100, unit: "%" },
-  { id: "chain", name: "Corrente", meta: "trocar aos 1 500 km", used: 1214, max: 1500, unit: "km" },
-  { id: "tyre", name: "Pneu da frente", meta: "desgaste estimado pelas descidas", used: 60, max: 100, unit: "%" },
-];
-const specs = [
-  ["Quadro", "Carbono · VPP"],
-  ["Forqueta", "RockShox BoXXer · 200 mm"],
-  ["Amortecedor", "RockShox Vivid · mola"],
-  ["Transmissão", "SRAM GX DH · 7 velocidades"],
-  ["Pneus", "Assegai à frente · Minion DHR II atrás"],
-  ["Rodas", '29" à frente · 27,5" atrás'],
-];
+type Part = { id: string; name: string; meta: string; used: number; max: number; unit: "h" | "%" | "km" };
+type Bike = { name: string; shade: BikeShade; sub: string; stats: [string, string][]; parts: Part[]; specs: [string, string][] };
 
-export function GarageScreen() {
+/** As bikes da garagem (dados de demonstração). O Perfil abre cada uma pelo id. */
+const bikes: Record<string, Bike> = {
+  bisonte: {
+    name: "Bisonte",
+    shade: "verde",
+    sub: 'Santa Cruz V10 · Downhill · 29" / 27,5" · mola',
+    stats: [["1 214", "km"], ["312", "descidas"], ["3:38,5", "melhor · Linha do Vale"]],
+    parts: [
+      { id: "fork", name: "Forqueta", meta: "revisão a cada 50 h", used: 44, max: 50, unit: "h" },
+      { id: "shock", name: "Amortecedor", meta: "revisão a cada 50 h", used: 31, max: 50, unit: "h" },
+      { id: "pads", name: "Pastilhas", meta: "à frente · trocadas há 3 semanas", used: 30, max: 100, unit: "%" },
+      { id: "chain", name: "Corrente", meta: "trocar aos 1 500 km", used: 1214, max: 1500, unit: "km" },
+      { id: "tyre", name: "Pneu da frente", meta: "desgaste estimado pelas descidas", used: 60, max: 100, unit: "%" },
+    ],
+    specs: [
+      ["Quadro", "Carbono · VPP"],
+      ["Forqueta", "RockShox BoXXer · 200 mm"],
+      ["Amortecedor", "RockShox Vivid · mola"],
+      ["Transmissão", "SRAM GX DH · 7 velocidades"],
+      ["Pneus", "Assegai à frente · Minion DHR II atrás"],
+      ["Rodas", '29" à frente · 27,5" atrás'],
+    ],
+  },
+  lince: {
+    name: "Lince",
+    shade: "preta",
+    sub: 'Santa Cruz V10 · Downhill · 27,5" · ar',
+    stats: [["486", "km"], ["141", "descidas"], ["2:44,9", "melhor · Pedra Solta"]],
+    parts: [
+      { id: "fork", name: "Forqueta", meta: "revisão a cada 50 h", used: 18, max: 50, unit: "h" },
+      { id: "shock", name: "Amortecedor", meta: "revisão a cada 50 h", used: 18, max: 50, unit: "h" },
+      { id: "pads", name: "Pastilhas", meta: "à frente · trocadas há 2 meses", used: 88, max: 100, unit: "%" },
+      { id: "chain", name: "Corrente", meta: "trocar aos 1 500 km", used: 486, max: 1500, unit: "km" },
+      { id: "tyre", name: "Pneu de trás", meta: "desgaste estimado pelas descidas", used: 35, max: 100, unit: "%" },
+    ],
+    specs: [
+      ["Quadro", "Carbono · VPP"],
+      ["Forqueta", "Fox 40 · 200 mm"],
+      ["Amortecedor", "Fox Float X2 · ar"],
+      ["Transmissão", "Shimano Saint · 7 velocidades"],
+      ["Pneus", "Assegai à frente e atrás"],
+      ["Rodas", '27,5" à frente e atrás'],
+    ],
+  },
+};
+
+export function GarageScreen({ id }: { id?: string }) {
   const { push, pop } = useNav();
   const top = useTopInset();
-  const [shade, setShade] = useState<BikeShade>("verde");
+  const bike = bikes[id ?? ""] ?? bikes.bisonte;
+  const { parts, specs } = bike;
+  const [shade, setShade] = useState<BikeShade>(bike.shade);
   const [done, setDone] = useState<Record<string, boolean>>({});
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
@@ -39,7 +74,7 @@ export function GarageScreen() {
         <BikePhoto shade={shade} top={top} />
         <View style={{ paddingHorizontal: 16, marginTop: -6 }}>
           <Animated.View entering={rise(0, 900)} style={{ flexDirection: "row", alignItems: "center" }}>
-            <T s={40} w="800" italic ls={-0.04} lh={44} style={{ flex: 1 }}>Bisonte</T>
+            <T s={40} w="800" italic ls={-0.04} lh={44} style={{ flex: 1 }}>{bike.name}</T>
             {/* Cor da foto: troca com um desvanecer. */}
             <View style={{ flexDirection: "row", gap: 8 }}>
               {(["verde", "preta"] as const).map((k) => (
@@ -50,10 +85,10 @@ export function GarageScreen() {
             </View>
           </Animated.View>
           <Animated.View entering={rise(1, 1200)}>
-            <T s={15} num c={color.support} style={{ marginTop: 4 }}>Santa Cruz V10 · Downhill · 29" / 27,5" · mola</T>
+            <T s={15} num c={color.support} style={{ marginTop: 4 }}>{bike.sub}</T>
           </Animated.View>
           <Animated.View entering={rise(3, 1200)} style={{ flexDirection: "row", gap: 12, marginTop: 22 }}>
-            {[["1 214", "km"], ["312", "descidas"], ["3:38,5", "melhor · Linha do Vale"]].map(([v, l]) => (
+            {bike.stats.map(([v, l]) => (
               <View key={l} style={{ flex: 1, gap: 2 }}>
                 <T s={24} w="800" ls={-0.03} num>{v}</T>
                 <T s={12} c={color.text2}>{l}</T>

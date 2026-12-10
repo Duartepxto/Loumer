@@ -131,7 +131,7 @@ export function ProfileScreen() {
               </View>
               <View style={styles.bikeHead}>
                 <T s={17} w="700">Bisonte</T>
-                <T s={13} num c={color.text2}>Enduro · 29" · 1 214 km</T>
+                <T s={13} num c={color.text2}>Downhill · 29" · 1 214 km</T>
               </View>
               <View style={{ gap: 10, marginTop: 12 }}>
                 <Wear label="Suspensão" value="revisão em 6 h" pct={88} warn />
@@ -144,7 +144,7 @@ export function ProfileScreen() {
               </View>
               <View style={styles.bikeHead}>
                 <T s={17} w="700">Lince</T>
-                <T s={13} num c={color.text2}>Enduro · 170 mm</T>
+                <T s={13} num c={color.text2}>Downhill · 27,5" · 486 km</T>
               </View>
             </Tap>
           </ScrollView>
