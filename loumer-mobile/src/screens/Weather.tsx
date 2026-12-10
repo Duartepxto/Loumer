@@ -62,16 +62,27 @@ function Range({ lo, hi, delay }: { lo: number; hi: number; delay: number }) {
   );
 }
 
-/** Quadrado pequeno com um número só. */
-function Tile({ label, value, unit, note, i }: { label: string; value: string; unit?: string; note: string; i: number }) {
+/** Secção sem caixa, no estilo do resto da app: título e conteúdo separado por linhas finas. */
+function Section({ title, children, i }: { title: string; children: ReactNode; i: number }) {
   return (
-    <Card label={label} i={i} style={{ width: "48.5%" }}>
-      <T s={30} w="700" num ls={-0.03} style={{ marginTop: 2 }}>
+    <Animated.View entering={rise(0, 300 + i * 70)} style={{ marginTop: 26 }}>
+      <T s={20} w="700" ls={-0.02} style={{ marginBottom: 4 }}>{title}</T>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** Um número com legenda, sem caixa. */
+function Fact({ label, value, unit, note }: { label: string; value: string; unit?: string; note: string }) {
+  return (
+    <View style={{ width: "47%", gap: 2 }}>
+      <T s={12} c={color.text2}>{label}</T>
+      <T s={24} w="700" num ls={-0.03}>
         {value}
-        {unit ? <T s={16} w="600" c={color.text2}>{unit}</T> : null}
+        {unit ? <T s={14} w="600" c={color.text2}>{unit}</T> : null}
       </T>
-      <T s={13} c={color.text2} style={{ marginTop: 10 }}>{note}</T>
-    </Card>
+      <T s={12} c={color.text2}>{note}</T>
+    </View>
   );
 }
 
@@ -103,7 +114,7 @@ export function WeatherScreen() {
             </ScrollView>
           </Card>
 
-          <Card label="Próximos 7 dias" i={1}>
+          <Section title="7 dias" i={1}>
             {days.map(([d, sky, rain, lo, hi], i) => (
               <View key={d} style={[styles.day, i > 0 && styles.dayLine]}>
                 <T s={16} w="600" style={{ width: 52 }}>{d}</T>
@@ -116,9 +127,9 @@ export function WeatherScreen() {
                 <T s={16} w="600" num right style={{ width: 34 }}>{hi}°</T>
               </View>
             ))}
-          </Card>
+          </Section>
 
-          <Card label="Solo por zona" i={2}>
+          <Section title="Solo por zona" i={2}>
             {zones.map((z, i) => (
               <View key={z.name} style={[styles.zone, i > 0 && styles.dayLine]}>
                 <View style={[styles.dot, { backgroundColor: z.tint }]} />
@@ -129,16 +140,16 @@ export function WeatherScreen() {
                 <T s={16} w="600" c={z.tint}>{z.ground}</T>
               </View>
             ))}
-          </Card>
+          </Section>
 
-          <View style={styles.tiles}>
-            <Tile label="Chuva" value="0" unit=" mm" note="Nas últimas 72 h. Próxima na segunda." i={3} />
-            <Tile label="Vento" value="8" unit=" km/h" note="De nordeste, fraco." i={3} />
-            <Tile label="Humidade" value="64" unit=" %" note="Do ar. O solo está mais seco." i={4} />
-            <Tile label="Pôr do sol" value="17:07" note="Luz para rolar até às 16:45." i={4} />
-          </View>
+          <Animated.View entering={rise(0, 560)} style={styles.facts}>
+            <Fact label="Chuva · 72 h" value="0" unit=" mm" note="Próxima na segunda" />
+            <Fact label="Vento" value="8" unit=" km/h" note="De nordeste, fraco" />
+            <Fact label="Humidade do ar" value="64" unit=" %" note="O solo está mais seco" />
+            <Fact label="Pôr do sol" value="17:07" note="Luz até às 16:45" />
+          </Animated.View>
 
-          <T s={12} c="#58655B" center style={{ marginTop: 18 }}>Previsão Open-Meteo e IPMA · solo estimado pelo Loumer · Demo</T>
+          <T s={12} c="#58655B" center style={{ marginTop: 24 }}>Previsão Open-Meteo e IPMA · solo estimado pelo Loumer · Demo</T>
         </View>
     </Page>
   );
@@ -147,16 +158,16 @@ export function WeatherScreen() {
 const styles = StyleSheet.create({
   sky: { position: "absolute", left: 0, right: 0, top: 0, height: 620 },
   hero: { alignItems: "center", marginTop: 4, marginBottom: 26 },
-  body: { paddingHorizontal: 16, gap: 10 },
+  body: { paddingHorizontal: 16 },
   card: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
   cardLabel: { marginBottom: 8 },
   summary: { lineHeight: 21 },
   hr: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(238,240,232,0.18)", marginVertical: 12 },
   hour: { width: 50, alignItems: "center", gap: 10 },
   day: { flexDirection: "row", alignItems: "center", gap: 10, height: 48 },
-  dayLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(238,240,232,0.14)" },
+  dayLine: { borderTopWidth: 1, borderTopColor: color.hairline },
   track: { flex: 1, height: 5, borderRadius: 3, backgroundColor: "rgba(238,240,232,0.12)" },
   zone: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  tiles: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
+  facts: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 18, marginTop: 26, paddingTop: 18, borderTopWidth: 1, borderTopColor: color.hairline },
 });
