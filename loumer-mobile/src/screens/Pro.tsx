@@ -163,10 +163,61 @@ function Cell({ v, pro, free }: { v: string; pro?: boolean; free?: boolean }) {
   );
 }
 
-/** Comparar Grátis, Pro e Família. */
+type PlanCard = { id: "free" | "pro" | "family"; name: string; tint: string; tag?: string; m: string; a: string; perks: string[]; cta: string };
+const planCards: PlanCard[] = [
+  { id: "pro", name: "Pro", tint: color.accent, tag: "14 dias grátis", m: "5,99 €", a: "39,99 €", perks: ["Fantasma contra ti ou um amigo", "Análise por setor", "Mapas offline", "Classificações completas", "Lou sem limite"], cta: "Experimentar 14 dias grátis" },
+  { id: "family", name: "Família", tint: color.gps, tag: "Até 5 riders", m: "8,99 €", a: "59,99 €", perks: ["Tudo o que o Pro tem", "Até 5 contas Pro", "Classificação da família", "Garagem partilhada"], cta: "Experimentar Família" },
+  { id: "free", name: "Grátis", tint: "#A8B2AA", m: "0 €", a: "0 €", perks: ["Gravar e tempos", "Condições e meteo", "Top 10 das classificações", "Lou: 5 perguntas por dia"], cta: "Ficar no Grátis" },
+];
+
+/** Um plano em cartão: faixa de cor, nome, preço, vantagens e o seu próprio botão. */
+function PlanCardView({ p, year, i, onPick }: { p: PlanCard; year: boolean; i: number; onPick: () => void }) {
+  const free = p.id === "free";
+  return (
+    <Animated.View entering={rise(i, 120)} style={styles.card}>
+      <LinearGradient colors={[p.tint, "rgba(20,26,22,0)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cardGlow} />
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Logo size={18} tint={p.tint} />
+          <T s={22} w="800" italic ls={-0.03} c={p.tint}>{p.name}</T>
+        </View>
+        {p.tag && (
+          <View style={[styles.tag, { backgroundColor: p.tint }]}>
+            <T s={11} w="800" c={color.onAccent}>{p.tag}</T>
+          </View>
+        )}
+      </View>
+      <Animated.View key={String(year)} entering={rise(0)} style={{ marginTop: 14 }}>
+        <T s={34} lh={36} w="800" ls={-0.04} num>
+          {year ? p.a : p.m}
+          {!free && <T s={15} w="600" c={color.text2}>{year ? " / ano" : " / mês"}</T>}
+        </T>
+        {!free && year && (
+          <T s={13} num c={color.text2} style={{ marginTop: 2 }}>{p.id === "pro" ? "3,33 € por mês · poupas 44 %" : "5,00 € por mês · poupas 44 %"}</T>
+        )}
+      </Animated.View>
+      <View style={{ height: 1, backgroundColor: color.hairline, marginVertical: 16 }} />
+      <View style={{ gap: 10 }}>
+        {p.perks.map((x) => (
+          <View key={x} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Ico n="check" size={14} c={p.tint} sw={2.6} />
+            <T s={15} c={color.support}>{x}</T>
+          </View>
+        ))}
+      </View>
+      <Tap onPress={onPick} scaleTo={0.97} feedback="medium" style={[styles.cardBtn, free ? { backgroundColor: color.surface3 } : { backgroundColor: p.tint }]}>
+        <T s={16} w="800" c={free ? color.text : color.onAccent}>{p.cta}</T>
+      </Tap>
+      {!free && <T s={12} c={color.text2} center style={{ marginTop: 10 }}>Depois {year ? p.a + " por ano" : p.m + " por mês"}. Cancela quando quiseres.</T>}
+    </Animated.View>
+  );
+}
+
+/** Escolher plano, como no Spotify: cartões por plano e a tabela completa escondida. */
 export function PlansScreen() {
-  const { push } = useNav();
+  const { push, pop } = useNav();
   const [per, setPer] = useState<"M" | "A">("A");
+  const [all, setAll] = useState(false);
   const a = per === "A";
   const save = useAnimatedStyle(() => ({ opacity: withTiming(a ? 1 : 0.25, { duration: 300 }) }));
   return (
@@ -174,6 +225,7 @@ export function PlansScreen() {
       <View style={{ paddingHorizontal: 16 }}>
         <Animated.View entering={rise(0)}>
           <T s={34} w="800" ls={-0.035}>Planos</T>
+          <T s={15} lh={21} c={color.support} style={{ marginTop: 6 }}>Desce mais rápido com o fantasma e a análise. Cancela quando quiseres.</T>
         </Animated.View>
         <Animated.View entering={rise(1)} style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 18 }}>
           <Seg value={per} onChange={setPer} bg={color.surface} style={{ flex: 1 }} options={[{ value: "M", label: "Mensal" }, { value: "A", label: "Anual" }]} />
@@ -181,53 +233,44 @@ export function PlansScreen() {
             <T s={12} w="800" c={color.onAccent}>−44 %</T>
           </Animated.View>
         </Animated.View>
-        <Animated.View entering={rise(2)} style={{ marginTop: 18 }}>
-          <View style={styles.tr}>
-            <T s={12} w="600" c={color.text2} style={styles.th}>Inclui</T>
-            <T s={14} w="700" center style={styles.td}>Grátis</T>
-            <View style={[styles.td, styles.proHead]}>
-              <T s={14} w="800" c={color.onAccent} center>Pro</T>
-            </View>
-            <T s={14} w="700" center style={styles.td}>Família</T>
-          </View>
-          <View style={[styles.tr, styles.line]}>
-            <T s={14} w="500" c={color.text2} style={styles.th}>Preço</T>
-            <View style={styles.td}>
-              <T s={14} w="700" num center>0 €</T>
-            </View>
-            <View style={[styles.td, styles.proCol]}>
-              <Animated.View key={per} entering={rise(0)}>
-                <T s={14} w="800" num center>{a ? "39,99 €" : "5,99 €"}</T>
-                <T s={11} c={color.text2} center>{a ? "por ano" : "por mês"}</T>
-              </Animated.View>
-            </View>
-            <View style={styles.td}>
-              <Animated.View key={per} entering={rise(0)}>
-                <T s={14} w="700" num center>{a ? "59,99 €" : "8,99 €"}</T>
-                <T s={11} c={color.text2} center>{a ? "por ano" : "por mês"}</T>
-              </Animated.View>
-            </View>
-          </View>
-          {rows.map(([k, f, p, fam], i) => (
-            <View key={k} style={[styles.tr, i < rows.length - 1 && styles.line]}>
-              <T s={14} w="500" c={color.text2} style={styles.th}>{k}</T>
-              <View style={styles.td}>
-                <Cell v={f} free />
-              </View>
-              <View style={[styles.td, styles.proCol, i === rows.length - 1 && { borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }]}>
-                <Cell v={p} pro />
-              </View>
-              <View style={styles.td}>
-                <Cell v={fam} />
-              </View>
-            </View>
+        <View style={{ gap: 14, marginTop: 18 }}>
+          {planCards.map((p, i) => (
+            <PlanCardView key={p.id} p={p} year={a} i={i + 2} onPick={() => (p.id === "free" ? pop() : push({ name: "payment", id: (p.id === "family" ? "F" : "") + per }))} />
           ))}
-        </Animated.View>
-        <Animated.View entering={rise(3)} style={{ gap: 10, marginTop: 26 }}>
-          <BigButton label="Escolher Pro" height={58} onPress={() => push({ name: "payment", id: per })} />
-          <BigButton label="Escolher Família" kind="secondary" height={58} onPress={() => push({ name: "payment", id: `F${per}` })} />
-          <T s={13} num c={color.text2} center style={{ marginTop: 4 }}>14 dias grátis em qualquer plano pago.</T>
-        </Animated.View>
+        </View>
+        <Tap onPress={() => setAll(!all)} scaleTo={0.98} style={styles.compare}>
+          <T s={16} w="600">Comparar tudo</T>
+          <Animated.View style={{ transform: [{ rotate: all ? "90deg" : "0deg" }] }}>
+            <Ico n="chevron" size={14} c={color.text2} />
+          </Animated.View>
+        </Tap>
+        {all && (
+          <Animated.View entering={rise(0)}>
+            <View style={styles.tr}>
+              <T s={12} w="600" c={color.text2} style={styles.th}>Inclui</T>
+              <T s={14} w="700" center style={styles.td}>Grátis</T>
+              <View style={[styles.td, styles.proHead]}>
+                <T s={14} w="800" c={color.onAccent} center>Pro</T>
+              </View>
+              <T s={14} w="700" center style={styles.td}>Família</T>
+            </View>
+            {rows.map(([k, f, p, fam], i) => (
+              <View key={k} style={[styles.tr, i < rows.length - 1 && styles.line]}>
+                <T s={14} w="500" c={color.text2} style={styles.th}>{k}</T>
+                <View style={styles.td}>
+                  <Cell v={f} free />
+                </View>
+                <View style={[styles.td, styles.proCol, i === rows.length - 1 && { borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }]}>
+                  <Cell v={p} pro />
+                </View>
+                <View style={styles.td}>
+                  <Cell v={fam} />
+                </View>
+              </View>
+            ))}
+          </Animated.View>
+        )}
+        <T s={12} c={color.text2} center style={{ marginTop: 18 }}>Pagamento pela App Store ou Google Play. Preços de demonstração.</T>
       </View>
     </Page>
   );
@@ -246,4 +289,9 @@ const styles = StyleSheet.create({
   td: { width: "21%", paddingVertical: 12, justifyContent: "center" },
   proHead: { backgroundColor: color.accent, borderTopLeftRadius: 12, borderTopRightRadius: 12 },
   proCol: { backgroundColor: color.surface },
+  card: { padding: 18, borderRadius: 22, backgroundColor: color.surface, overflow: "hidden" },
+  cardGlow: { position: "absolute", left: 0, top: 0, width: 220, height: 140, opacity: 0.18 },
+  tag: { paddingVertical: 4, paddingHorizontal: 8, borderRadius: 6 },
+  cardBtn: { height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", marginTop: 20 },
+  compare: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 56, marginTop: 14, borderBottomWidth: 1, borderBottomColor: color.hairline },
 });
