@@ -17,6 +17,7 @@ import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
 import { Wordmark } from "../ui/Brand";
+import { ProPromo } from "../ui/ProPromo";
 import { timeColor } from "../theme/sectors";
 import { useCountUp } from "../ui/CountUp";
 import { DifficultyMark } from "../ui/DifficultyMark";
@@ -145,9 +146,7 @@ export function HomeScreen() {
           </View>
         </View>
 
-        {/* Ordem: classificação dos amigos, a tua semana, o tempo, a comunidade e, no fim, a tua última descida. */}
-        <HomeBoards />
-
+        {/* Ordem: a tua semana, o tempo, a classificação dos amigos, a comunidade e, no fim, a tua última descida. */}
         {/* A semana: número grande, barras por dia e totais numa linha. */}
         <Animated.View entering={rise(7)} style={styles.week}>
           <View style={styles.rowBetween}>
@@ -178,6 +177,8 @@ export function HomeScreen() {
           </Txt>
         </Animated.View>
         <HomeWeather />
+        <HomeBoards />
+        <ProPromo />
         <HomeFriends />
         <HomeFeed />
 
