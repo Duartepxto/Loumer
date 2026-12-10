@@ -24,6 +24,7 @@ import { Lou } from "../ui/Lou";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 import { Txt } from "../ui/Txt";
+import { HomeBoards, HomeFriends, HomeGhost, HomeWeather } from "./HomeExtras";
 import Svg, { Path } from "react-native-svg";
 
 const HERO_H = 468;
@@ -198,6 +199,11 @@ export function HomeScreen() {
           </Tap>
         </Animated.View>
 
+        <HomeWeather />
+        <HomeGhost />
+        <HomeFriends />
+        <HomeBoards />
+
         {/* A semana: número grande, barras por dia e totais numa linha. */}
         <Animated.View entering={rise(7)} style={styles.week}>
           <View style={styles.rowBetween}>
@@ -270,7 +276,7 @@ const styles = StyleSheet.create({
   more: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 52, marginTop: 14, borderTopWidth: 1, borderTopColor: color.hairline },
   moreText: { fontSize: 15, lineHeight: 20, fontWeight: "600" },
 
-  week: { paddingTop: 18, paddingHorizontal: layout.gutter, borderTopWidth: 8, borderTopColor: "#101511" },
+  week: { paddingTop: 22, paddingHorizontal: layout.gutter, borderTopWidth: 8, borderTopColor: "#101511" },
   weekHead: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 10 },
   weekNum: { fontSize: 40, lineHeight: 42, fontWeight: "800", letterSpacing: -1.6 },
   bars: { flexDirection: "row", gap: 10, height: 92, marginTop: 18, alignItems: "flex-end" },

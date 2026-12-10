@@ -72,7 +72,7 @@ function Draw({ d, stroke }: { d: string; stroke: string }) {
 }
 
 /** Gráfico do fantasma: acima da linha vais atrás, abaixo vais à frente. */
-function GhostChart({ width, mine }: { width: number; mine: boolean }) {
+export function GhostChart({ width, mine, top = 18 }: { width: number; mine: boolean; top?: number }) {
   const d = mine
     ? "M0 62 C20 64 50 70 80 76 C100 72 130 52 168 54 C200 60 230 100 276 118 C300 120 330 114 358 122"
     : "M0 62 C40 58 70 52 80 48 C110 42 140 32 168 28 C200 24 240 16 276 12 C300 10 330 8 358 6";
@@ -83,7 +83,7 @@ function GhostChart({ width, mine }: { width: number; mine: boolean }) {
       width={width}
       height={(width * 170) / 358}
       viewBox="0 0 358 170"
-      style={{ marginTop: 18 }}
+      style={{ marginTop: top }}
       accessibilityLabel={mine ? "Contra o teu melhor: perdes um pouco no S2, ganhas 1,9 s no S3 e acabas 2,0 s à frente" : "Contra o Tiago: vais perdendo tempo em todos os setores e acabas 13,6 s atrás"}
     >
       <SvgText x={0} y={12} fontSize={11} fontFamily="Inter_400Regular" fill={color.text2}>atrás</SvgText>
