@@ -39,6 +39,8 @@ export default function DesignApp() {
     Inter_800ExtraBold_Italic,
     Inter_900Black,
     Inter_900Black_Italic,
+    // Letra do nome "loumer" (logo e abertura).
+    ChakraPetch_700Bold_Italic: require("./assets/fonts/ChakraPetch-BoldItalic.ttf"),
   });
   if (!fontsReady && !fontError) return <View style={styles.root} />;
   return (

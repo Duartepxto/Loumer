@@ -20,10 +20,14 @@ export function Logo({ size = 28, tint = color.accent }: { size?: number; tint?:
   );
 }
 
+/** Letra do nome: Chakra Petch negrito itálico (cortes em ângulo, como o corte do L). */
+export const WORD_FONT = "ChakraPetch_700Bold_Italic";
+
 /** Estilo das letras "oumer" a seguir ao L (o tamanho vem do sinal). */
 export function wordStyle(size: number) {
-  const fontSize = size * 0.8;
-  return { fontSize, lineHeight: fontSize * 1.05, letterSpacing: -fontSize * 0.05, fontWeight: "900" as const, fontStyle: "italic" as const, paddingRight: 2 };
+  const fontSize = size * 0.86;
+  // O ficheiro já é negrito e itálico: não pedimos mais nada para o sistema não o "engrossar" à força.
+  return { fontFamily: WORD_FONT, fontSize, lineHeight: fontSize * 1.05, letterSpacing: -fontSize * 0.02, fontWeight: "normal" as const, fontStyle: "normal" as const, paddingRight: 2 };
 }
 
 /** O nome completo: o L do sinal faz de primeira letra e segue-se "oumer". */
