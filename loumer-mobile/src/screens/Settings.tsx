@@ -126,13 +126,44 @@ export function SettingsScreen() {
             </Row>
           </Animated.View>
 
-          <Sec i={6}>Dados</Sec>
+          <Sec i={6}>Loumer Pro</Sec>
+          <Animated.View entering={rise(6)}>
+            <Row onPress={() => push({ name: "pro", modal: true })} right={<Chev />}>O que traz o Pro</Row>
+            <Row onPress={() => push({ name: "plans" })} right={<Chev />}>Planos e preços</Row>
+            <Row onPress={() => push({ name: "payments" })} right={<Chev />}>Pagamentos e recibos</Row>
+          </Animated.View>
+
+          <Sec i={7}>Ajuda</Sec>
+          <Animated.View entering={rise(7)}>
+            <Row onPress={() => push({ name: "assistant" })} right={<Chev />}>Perguntar ao Lou</Row>
+            <Row onPress={() => push({ name: "notifications" })} right={<Chev />}>Notificações</Row>
+          </Animated.View>
+
+          <Sec i={8}>Dados</Sec>
           <Animated.View entering={rise(6)}>
             <Row>Exportar descidas (GPX)</Row>
             <Row onPress={() => setAsk("out")}>Terminar sessão</Row>
             <Tap onPress={() => setAsk("del")} scaleTo={0.98} style={{ minHeight: 52, justifyContent: "center" }}>
               <T s={16} c={danger}>Apagar conta</T>
             </Tap>
+          </Animated.View>
+
+          {/* Só para a demonstração: abre os estados que normalmente só aparecem em casos raros. */}
+          <Sec i={9}>Demo: outros estados</Sec>
+          <Animated.View entering={rise(9)}>
+            {(
+              [
+                ["Boas-vindas e entrar", { name: "entry", modal: true }],
+                ["Pedir localização", { name: "gpsPermission", modal: true }],
+                ["Sem GPS", { name: "noGps" }],
+                ["Sem rede", { name: "noNetwork" }],
+                ["Atividade vazia", { name: "activityEmpty" }],
+                ["Pista sem tempos", { name: "track", id: "trilho-dos-moinhos" }],
+                ["Pagamento pendente", { name: "paymentPending" }],
+              ] as const
+            ).map(([l, r]) => (
+              <Row key={l} onPress={() => push(r)} right={<Chev />}>{l}</Row>
+            ))}
             <T s={12} num c="#58655B" style={{ marginTop: 18 }}>Loumer 1.0 · projeto de portfólio</T>
           </Animated.View>
         </View>

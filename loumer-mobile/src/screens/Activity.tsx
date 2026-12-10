@@ -7,7 +7,7 @@ import { designEase, rise } from "../theme/motion";
 import { color, difficulty, layout, type Difficulty } from "../theme/tokens";
 import { Pill } from "../ui/Design";
 import { DifficultyMark } from "../ui/DifficultyMark";
-import { Demo, Ico, T, styles as kit } from "../ui/Kit";
+import { Back, Demo, Ico, T, styles as kit } from "../ui/Kit";
 import { Lou } from "../ui/Lou";
 import { useTopInset } from "../ui/Screen";
 import { Spinner } from "../ui/Controls";
@@ -262,3 +262,16 @@ const styles = StyleSheet.create({
   louBig: { width: 96, height: 96, borderRadius: 48, backgroundColor: color.surface, alignItems: "center", justifyContent: "center" },
   import: { marginTop: 22, height: 48, paddingHorizontal: 20, borderRadius: 24, backgroundColor: color.surface3, flexDirection: "row", alignItems: "center", gap: 10 },
 });
+
+/** O estado vazio aberto como ecrã (a partir das Definições, na demo), com voltar. */
+export function ActivityEmptyScreen() {
+  const top = useTopInset();
+  return (
+    <View style={{ flex: 1, backgroundColor: color.bg }}>
+      <ActivityEmpty />
+      <View style={{ position: "absolute", left: 8, top: top + 10 }}>
+        <Back bg="transparent" />
+      </View>
+    </View>
+  );
+}

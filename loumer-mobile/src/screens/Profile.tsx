@@ -49,7 +49,9 @@ export function ProfileScreen() {
           </Animated.View>
           <View style={[styles.inline, { gap: 10, marginTop: 12 }]}>
             <T s={28} w="800" ls={-0.03} accessibilityRole="header">Diogo Pires</T>
-            <ProTag />
+            <Tap onPress={() => push({ name: "subscription" })} scaleTo={0.9} hitSlop={10} accessibilityLabel="A tua subscrição Pro">
+              <ProTag />
+            </Tap>
             <View style={{ marginLeft: "auto" }}>
               <Demo />
             </View>

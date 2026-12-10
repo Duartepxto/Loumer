@@ -9,6 +9,7 @@ export type TabName = "home" | "explore" | "record" | "activity" | "profile";
 
 /** Ecrãs que abrem por cima dos separadores. */
 export type ScreenName =
+  | "activityEmpty"
   | "ride"
   | "track"
   | "setup"

@@ -11,6 +11,8 @@ import { PaymentsScreen, SubscriptionScreen } from "../screens/Subscription";
 import { OfflineMapsScreen, SettingsScreen } from "../screens/Settings";
 import { EditProfileScreen, FriendsScreen, RiderScreen } from "../screens/People";
 import { ReportScreen, ShareScreen } from "../screens/Social";
+import { ActivityEmptyScreen } from "../screens/Activity";
+import { EmailLoginScreen, EntryScreen, GpsPermissionScreen, NoGpsScreen, NoNetworkScreen } from "../screens/Onboarding";
 import { RideScreen } from "../screens/Ride";
 import { SetupScreen } from "../screens/Setup";
 import { TrackScreen } from "../screens/Track";
@@ -40,4 +42,10 @@ export const routes: Partial<Record<ScreenName, (r: Route) => ReactNode>> = {
   rider: () => <RiderScreen />,
   report: () => <ReportScreen />,
   share: () => <ShareScreen />,
+  activityEmpty: () => <ActivityEmptyScreen />,
+  entry: () => <EntryScreen />,
+  emailLogin: () => <EmailLoginScreen />,
+  gpsPermission: () => <GpsPermissionScreen />,
+  noGps: () => <NoGpsScreen />,
+  noNetwork: () => <NoNetworkScreen />,
 };
