@@ -102,6 +102,8 @@ export function NavProvider({ children }: { children: ReactNode }) {
     () => ({ tab, setTab, stack, push, pop, remove, popToRoot, focusTrack, setFocusTrack, rootRef, barHidden, setBarHidden }),
     [tab, setTab, stack, push, pop, remove, popToRoot, focusTrack, barHidden],
   );
+  // Só em desenvolvimento: deixa abrir qualquer ecrã a partir da consola do browser, para testar.
+  if (__DEV__) (globalThis as { __loumerNav?: unknown }).__loumerNav = value;
   return <NavContext.Provider value={value}>{children}</NavContext.Provider>;
 }
 

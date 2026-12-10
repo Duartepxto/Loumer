@@ -5,6 +5,9 @@ import { GarageScreen } from "../screens/Garage";
 import { AssistantScreen } from "../screens/Assistant";
 import { NotificationsScreen } from "../screens/Notifications";
 import { WeatherScreen } from "../screens/Weather";
+import { PaymentPendingScreen, PaymentScreen } from "../screens/Payment";
+import { PlansScreen, ProScreen } from "../screens/Pro";
+import { PaymentsScreen, SubscriptionScreen } from "../screens/Subscription";
 import { RideScreen } from "../screens/Ride";
 import { SetupScreen } from "../screens/Setup";
 import { TrackScreen } from "../screens/Track";
@@ -21,4 +24,10 @@ export const routes: Partial<Record<ScreenName, (r: Route) => ReactNode>> = {
   weather: () => <WeatherScreen />,
   notifications: () => <NotificationsScreen />,
   assistant: () => <AssistantScreen />,
+  pro: () => <ProScreen />,
+  plans: () => <PlansScreen />,
+  payment: (r) => <PaymentScreen plan={r.id} />,
+  paymentPending: () => <PaymentPendingScreen />,
+  subscription: () => <SubscriptionScreen />,
+  payments: () => <PaymentsScreen />,
 };
