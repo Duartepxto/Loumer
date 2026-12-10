@@ -113,12 +113,12 @@ export function HomeScreen() {
               <Txt style={styles.demo}>DEMO</Txt>
             </View>
             <View style={styles.heroActions}>
-              <Tap style={styles.iconHit} scaleTo={0.92} accessibilityLabel="Falar com o Lou">
+              <Tap onPress={() => push({ name: "assistant" })} style={styles.iconHit} scaleTo={0.92} accessibilityLabel="Falar com o Lou">
                 <View style={styles.louWrap}>
                   <Lou size={34} />
                 </View>
               </Tap>
-              <Tap style={styles.iconHit} scaleTo={0.92} accessibilityLabel="Notificações, 1 nova">
+              <Tap onPress={() => push({ name: "notifications" })} style={styles.iconHit} scaleTo={0.92} accessibilityLabel="Notificações, 1 nova">
                 <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color.text} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                   <Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
                   <Path d="M10 20.5a2 2 0 0 0 4 0" />
@@ -141,7 +141,7 @@ export function HomeScreen() {
               </Txt>
             </Animated.View>
             <Animated.View entering={rise(4)}>
-              <Tap scaleTo={0.98} style={styles.zones} accessibilityLabel="Condições por zona">
+              <Tap onPress={() => push({ name: "weather" })} scaleTo={0.98} style={styles.zones} accessibilityLabel="Condições por zona">
                 {today.zones.map((z) => (
                   <View key={z.name} style={styles.zone}>
                     <Txt style={styles.zoneName}>{z.name}</Txt>
