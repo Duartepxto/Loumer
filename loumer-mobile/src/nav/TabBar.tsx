@@ -16,6 +16,7 @@ import { haptic } from "../theme/haptics";
 import { designEase } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { LiquidGlass as Glass } from "../ui/LiquidGlass";
 import { Txt } from "../ui/Txt";
 import { useNav, type TabName } from "./nav";
 
@@ -108,8 +109,10 @@ export function TabBar() {
 
   return (
     <Animated.View pointerEvents={barHidden > 0 ? "none" : "box-none"} style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) + layout.tabBarBottom - 18 }, slideAway]}>
-      <View style={[styles.bar, { width: barWidth }]} accessibilityRole="tablist">
-        <Animated.View style={[styles.pill, pill]} />
+      <Glass radius={32} style={[styles.bar, { width: barWidth }]}>
+        <Animated.View style={[styles.pill, pill]}>
+          <Glass radius={26} tint="rgba(238,240,232,0.10)" strength={0.8} style={StyleSheet.absoluteFill} />
+        </Animated.View>
         {items.map((item) => {
           const active = item.tab === tab;
           const isLive = live && item.tab === "record";
@@ -140,7 +143,7 @@ export function TabBar() {
             </Tap>
           );
         })}
-      </View>
+      </Glass>
     </Animated.View>
   );
 }
@@ -151,12 +154,11 @@ const styles = StyleSheet.create({
     height: layout.tabBarHeight,
     borderRadius: 32,
     paddingHorizontal: 8,
-    backgroundColor: color.tabBar,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  pill: { position: "absolute", left: 8, top: 6, width: ITEM_W, height: ITEM_H, borderRadius: 26, backgroundColor: color.tabPill },
+  pill: { position: "absolute", left: 8, top: 6, width: ITEM_W, height: ITEM_H, borderRadius: 26 },
   item: { width: ITEM_W, height: ITEM_H, alignItems: "center", justifyContent: "center", gap: 4 },
   live: { position: "absolute", top: -1, right: -3, width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: color.tabBar },
 });

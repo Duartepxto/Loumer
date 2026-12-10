@@ -7,6 +7,7 @@ import { rise } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
 import { useTopInset } from "./Screen";
 import { Tap } from "./Tap";
+import { LiquidGlass as Glass } from "./LiquidGlass";
 import { Txt } from "./Txt";
 
 /**
@@ -139,9 +140,18 @@ export function Ico({ n, d, size = 18, c = color.text, sw = 2, fill = "none", vb
 
 /** Botão redondo de 44 px (ou outro tamanho), escuro. */
 export function Round({ n, onPress, label, size = 44, bg = color.surface, c = color.text, icon, iconSize = 18, style }: { n?: IcName; onPress?: () => void; label: string; size?: number; bg?: string; c?: string; icon?: ReactNode; iconSize?: number; style?: StyleProp<ViewStyle> }) {
+  // Por cima de fotos e mapas, os botões redondos são de vidro.
+  const glass = bg === color.surface;
+  const inner = icon ?? <Ico n={n} size={iconSize} c={c} sw={2.2} />;
   return (
-    <Tap onPress={onPress} scaleTo={0.92} accessibilityLabel={label} hitSlop={6} style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: "center", justifyContent: "center" }, style]}>
-      {icon ?? <Ico n={n} size={iconSize} c={c} sw={2.2} />}
+    <Tap onPress={onPress} scaleTo={0.92} accessibilityLabel={label} hitSlop={6} style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: glass ? undefined : bg, alignItems: "center", justifyContent: "center" }, style]}>
+      {glass ? (
+        <Glass radius={size / 2} style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+          {inner}
+        </Glass>
+      ) : (
+        inner
+      )}
     </Tap>
   );
 }

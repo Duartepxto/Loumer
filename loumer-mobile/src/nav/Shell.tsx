@@ -9,6 +9,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
+  withDelay,
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
@@ -56,7 +57,7 @@ function TabLayer({ active, dir, children }: { active: boolean; dir: number; chi
   const style = useAnimatedStyle(() => ({
     opacity: interpolate(v.value, [0, 0.6, 1], [0, 0.9, 1], Extrapolation.CLAMP),
     transform: [
-      { translateX: (1 - v.value) * side.value * 44 },
+      { translateX: (1 - v.value) * side.value * 90 },
       { scale: interpolate(v.value, [0, 1], [0.965, 1], Extrapolation.CLAMP) },
     ],
   }));
@@ -69,6 +70,58 @@ function TabLayer({ active, dir, children }: { active: boolean; dir: number; chi
     >
       {children}
     </Animated.View>
+  );
+}
+
+/**
+ * O separador Gravar abre como um líquido a sair do botão da barra:
+ * primeiro uma onda amarela e logo atrás o ecrã, ambos em círculo a crescer
+ * a partir do botão. Ao sair, o círculo volta a fechar-se no botão.
+ */
+function RevealLayer({ active, size, children }: { active: boolean; size: { w: number; h: number } | null; children: ReactNode }) {
+  const W = size?.w ?? 390;
+  const H = size?.h ?? 844;
+  const cx = W / 2;
+  const cy = H - 62;
+  // Raio que chega ao canto mais longe a partir do botão.
+  const R = Math.hypot(Math.max(cx, W - cx), cy) + 20;
+  const wave = useSharedValue(active ? 1 : 0);
+  const show = useSharedValue(active ? 1 : 0);
+  useEffect(() => {
+    if (active) {
+      wave.value = 0;
+      show.value = 0;
+      wave.value = withTiming(1, { duration: 520, easing: ease.standard });
+      show.value = withDelay(90, withTiming(1, { duration: 560, easing: ease.standard }));
+    } else {
+      show.value = withTiming(0, { duration: 320, easing: ease.standard });
+      wave.value = withTiming(0, { duration: 360, easing: ease.standard });
+    }
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+  const circle = (k: number) => {
+    "worklet";
+    // Um pequeno excesso a meio dá o ar de líquido: cresce depressa e assenta.
+    const r = Math.max(0.001, k) * R;
+    return { left: cx - r, top: cy - r, width: r * 2, height: r * 2, borderRadius: r };
+  };
+  const waveSt = useAnimatedStyle(() => ({ ...circle(wave.value), opacity: interpolate(wave.value, [0, 0.15, 1], [0, 1, 1]) }));
+  const clip = useAnimatedStyle(() => circle(show.value));
+  const inner = useAnimatedStyle(() => {
+    const r = Math.max(0.001, show.value) * R;
+    return { left: -(cx - r), top: -(cy - r), transform: [{ scale: interpolate(show.value, [0, 1], [1.06, 1]) }] };
+  });
+  return (
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents={active ? "auto" : "none"}
+      accessibilityElementsHidden={!active}
+      importantForAccessibility={active ? "auto" : "no-hide-descendants"}
+    >
+      <Animated.View style={[{ position: "absolute", backgroundColor: color.accent }, waveSt]} />
+      <Animated.View style={[{ position: "absolute", overflow: "hidden", backgroundColor: color.bg }, clip]}>
+        <Animated.View style={[{ position: "absolute", width: W, height: H }, inner]}>{children}</Animated.View>
+      </Animated.View>
+    </View>
   );
 }
 
@@ -328,9 +381,15 @@ export function Shell() {
       <Animated.View style={[StyleSheet.absoluteFill, styles.base, base]}>
         {order.map((name) =>
           visited.has(name) || name === tab ? (
-            <TabLayer key={name} active={name === tab} dir={dir.current}>
-              {screens[name]()}
-            </TabLayer>
+            name === "record" ? (
+              <RevealLayer key={name} active={name === tab} size={size}>
+                {screens[name]()}
+              </RevealLayer>
+            ) : (
+              <TabLayer key={name} active={name === tab} dir={dir.current}>
+                {screens[name]()}
+              </TabLayer>
+            )
           ) : null,
         )}
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dim, dim]} />
