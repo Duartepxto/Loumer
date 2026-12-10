@@ -43,8 +43,13 @@ export function fromLatLon(lat: number, lon: number) {
  * Serve para o protótipo; para publicar a app é preciso um fornecedor com chave
  * (os servidores gratuitos não aceitam uso intenso).
  */
-export const tileUrl = (tx: number, ty: number) => `https://tile.opentopomap.org/${TILE_Z}/${tx}/${ty}.png`;
-export const ATTRIBUTION = "© OpenStreetMap · SRTM · OpenTopoMap (CC-BY-SA)";
+/**
+ * Relevo escuro (só sombras do terreno, sem cores nem estradas), como o mapa do design.
+ * Serve para o protótipo; o produto terá um estilo próprio com curvas de nível.
+ */
+export const tileUrl = (tx: number, ty: number) =>
+  `https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade_Dark/MapServer/tile/${TILE_Z}/${ty}/${tx}`;
+export const ATTRIBUTION = "Relevo © Esri, USGS";
 
 /** Tiles que cobrem uma região da folha, com a posição de cada um em unidades da folha. */
 export function tilesFor(x0: number, y0: number, w: number, h: number) {

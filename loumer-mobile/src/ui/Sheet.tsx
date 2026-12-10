@@ -9,8 +9,11 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { spring, timing } from "../theme/motion";
-import { color, radius, space } from "../theme/tokens";
+import { timing } from "../theme/motion";
+
+/** Sobe e pousa sem ressalto (o design não tem nada elástico). */
+const settle = { duration: 500, dampingRatio: 1, overshootClamping: true } as const;
+import { color } from "../theme/tokens";
 
 /**
  * Folha modal que sobe de baixo, com fundo escurecido.
@@ -39,7 +42,7 @@ export function Sheet({
       setMounted(true);
       y.value = height;
       requestAnimationFrame(() => {
-        y.value = withSpring(0, spring.smooth);
+        y.value = withSpring(0, settle);
         scrim.value = withTiming(1, timing(260));
       });
     } else if (mounted) {
@@ -58,7 +61,7 @@ export function Sheet({
     })
     .onEnd((e) => {
       if (y.value > 140 || e.velocityY > 900) runOnJS(onClose)();
-      else y.value = withSpring(0, spring.smooth);
+      else y.value = withSpring(0, settle);
     });
 
   const sheet = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
@@ -79,7 +82,7 @@ export function Sheet({
         </Animated.View>
         <GestureDetector gesture={pan}>
           <Animated.View
-            style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, space.lg) + space.xs }, sheet]}
+            style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 24 }, sheet]}
             accessibilityViewIsModal
           >
             <View style={styles.handle} />
@@ -93,27 +96,26 @@ export function Sheet({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  scrim: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color.scrim },
+  scrim: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(11,15,12,0.6)" },
   sheet: {
     position: "absolute",
-    left: 8,
-    right: 8,
-    bottom: 8,
+    left: 0,
+    right: 0,
+    bottom: 0,
     maxWidth: 520,
     alignSelf: "center",
-    backgroundColor: color.bgRaised,
-    borderRadius: radius.xxl,
-    paddingHorizontal: space.xl,
-    paddingTop: space.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.hairlineStrong,
+    backgroundColor: color.tabBar,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
   handle: {
     alignSelf: "center",
-    width: 38,
+    width: 36,
     height: 5,
     borderRadius: 3,
-    backgroundColor: color.surface3,
-    marginBottom: space.md,
+    backgroundColor: color.muted2,
+    marginBottom: 16,
   },
 });

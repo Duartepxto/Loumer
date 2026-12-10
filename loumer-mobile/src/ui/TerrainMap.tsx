@@ -13,12 +13,10 @@ import Animated, {
 import Svg, { Circle, G, Path } from "react-native-svg";
 import { bbox, smoothPath } from "../data/geo";
 import type { Track } from "../data/demo";
-import { MAP_H, MAP_W, ME } from "../data/terrain";
+import { MAP_H, MAP_W, ME, places } from "../data/terrain";
 import { MapAttribution, MapTiles } from "./MapTiles";
 import { spring } from "../theme/motion";
-import { haptic } from "../theme/haptics";
 import { color, difficulty } from "../theme/tokens";
-import { Tap } from "./Tap";
 import { DrawPath } from "./Trace";
 import { Txt } from "./Txt";
 
@@ -52,8 +50,8 @@ function Pulse() {
   useEffect(() => {
     p.value = withRepeat(withTiming(1, { duration: 2000 }), -1, false);
   }, [p]);
-  const props = useAnimatedProps(() => ({ r: 10 + p.value * 26, opacity: 0.45 * (1 - p.value) }));
-  return <ACircle cx={ME.x} cy={ME.y} fill={color.accent} animatedProps={props} />;
+  const props = useAnimatedProps(() => ({ r: 12 + p.value * 30, opacity: 0.55 * (1 - p.value) }));
+  return <ACircle cx={ME.x} cy={ME.y} fill={color.gps} animatedProps={props} />;
 }
 
 /**
@@ -100,7 +98,7 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
   };
 
   useImperativeHandle(ref, () => ({
-    focus: (track, bottom) => frame([track], true, 0.7, bottom),
+    focus: (track, bottom) => frame([track], true, 0.62, bottom),
     fitAll: (list) => frame(list, true),
     locate: () => cameraTo(ME.x, ME.y, 1.8),
   }));
@@ -156,84 +154,45 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
           <Svg width={MAP_W * base} height={MAP_H * base} viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ position: "absolute", left: 0, top: 0 }}>
             {tracks.map((t) => {
               const tint = difficulty[t.difficulty].color;
-              const dim = selected !== null && selected !== t.id;
               const d = smoothPath(t.points);
+              if (t.id === selected) return null;
               return (
-                <G key={t.id} opacity={dim ? 0.32 : 1} onPress={() => onSelect(t.id)}>
+                <G key={t.id} onPress={() => onSelect(t.id)}>
                   <Path d={d} stroke="transparent" strokeWidth={34} fill="none" />
-                  <Path d={d} stroke="#000" strokeOpacity={0.6} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                  <Path d={d} stroke={tint} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  <Path d={d} stroke={color.bg} strokeOpacity={0.7} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  <Path d={d} stroke={tint} strokeOpacity={0.75} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
                 </G>
               );
             })}
 
+            {/* Pista escolhida: mais grossa, a branco, desenhada da partida à meta. */}
             {selectedTrack && (
-              <G key={`sel-${selectedTrack.id}`}>
-                <Path
-                  d={smoothPath(selectedTrack.points)}
-                  stroke={difficulty[selectedTrack.difficulty].color}
-                  strokeOpacity={0.22}
-                  strokeWidth={22}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
+              <G key={`sel-${selectedTrack.id}`} onPress={() => onSelect(selectedTrack.id)}>
+                <DrawPath points={selectedTrack.points} tint={color.bg} width={15} ms={1400} />
+                <DrawPath points={selectedTrack.points} tint={color.text} width={8} ms={1400} />
+                <Circle cx={selectedTrack.points[0][0]} cy={selectedTrack.points[0][1]} r={11} fill={color.bg} stroke={color.text} strokeWidth={4} />
+                <Circle
+                  cx={selectedTrack.points[selectedTrack.points.length - 1][0]}
+                  cy={selectedTrack.points[selectedTrack.points.length - 1][1]}
+                  r={11}
+                  fill={color.text}
+                  stroke={color.bg}
+                  strokeWidth={4}
                 />
-                <DrawPath points={selectedTrack.points} tint={color.text} width={3} ms={1200} />
-                {selectedTrack.sectors.slice(1).map((sec) => {
-                  const [x, y] = selectedTrack.points[sec.from];
-                  return <Circle key={sec.name} cx={x} cy={y} r={6} fill={color.bg} stroke={color.text} strokeWidth={2.5} />;
-                })}
               </G>
             )}
 
             <Pulse />
-            <Circle cx={ME.x} cy={ME.y} r={10} fill={color.accent} stroke={color.text} strokeWidth={3.5} />
+            <Circle cx={ME.x} cy={ME.y} r={9} fill={color.gps} stroke={color.text} strokeWidth={3.5} />
           </Svg>
 
-          {tracks.map((t) => {
-            const [x, y] = t.points[0];
-            const on = selected === t.id;
-            // O nome vai para a esquerda se outra pista lhe tapar a direita
-            // ou se esta for a partida mais à direita (o nome sairia do ecrã).
-            const crowded = tracks.some((o) => o.id !== t.id && o.points[0][0] - x > 0 && o.points[0][0] - x < 260 && Math.abs(o.points[0][1] - y) < 45);
-            const rightmost = x >= Math.max(...tracks.map((o) => o.points[0][0])) - 40;
-            const left = crowded || (rightmost && tracks.length > 1);
-            return (
-              <Animated.View
-                key={t.id}
-                style={[
-                  styles.pinBox,
-                  left ? { right: MAP_W * base - x * base - 14, top: y * base - 14, transformOrigin: "100% 14px" } : { left: x * base - 14, top: y * base - 14 },
-                  counter,
-                ]}
-              >
-                <Tap
-                  onPress={() => {
-                    haptic.select();
-                    onSelect(t.id);
-                  }}
-                  feedback="none"
-                  scaleTo={0.88}
-                  hitSlop={8}
-                  accessibilityLabel={`${t.name}, ${difficulty[t.difficulty].label}`}
-                  style={[styles.pinRow, left && { flexDirection: "row-reverse" }]}
-                >
-                  <View
-                    style={[
-                      styles.pin,
-                      { borderColor: difficulty[t.difficulty].color },
-                      on && { backgroundColor: difficulty[t.difficulty].color, transform: [{ scale: 1.15 }] },
-                    ]}
-                  />
-                  <View style={[styles.label, on && styles.labelOn]}>
-                    <Txt variant="caption" style={{ color: on ? color.bg : color.text }} numberOfLines={1}>
-                      {t.name}
-                    </Txt>
-                  </View>
-                </Tap>
-              </Animated.View>
-            );
-          })}
+          {/* Nomes das zonas, em maiúsculas espaçadas, com a altitude do topo. */}
+          {places.map((p) => (
+            <Animated.View key={p.name} pointerEvents="none" style={[styles.place, { left: p.x * base - 60, top: p.y * base - 26 }, counter]}>
+              <Txt style={styles.placeName}>{p.name.toUpperCase()}</Txt>
+              {!!p.sub && <Txt tabular style={styles.placeSub}>{p.sub}</Txt>}
+            </Animated.View>
+          ))}
         </Animated.View>
         <MapAttribution style={{ position: "absolute", left: 8, bottom: viewport.bottom + 6 }} />
       </View>
@@ -244,27 +203,7 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
 const styles = StyleSheet.create({
   wrap: { overflow: "hidden", backgroundColor: color.mapBg },
   canvas: { position: "absolute", left: 0, top: 0, transformOrigin: "0 0" },
-  pinBox: { position: "absolute", transformOrigin: "14px 14px" },
-  pinRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  pin: {
-    width: 18,
-    height: 18,
-    margin: 5,
-    borderRadius: 9,
-    borderWidth: 4,
-    backgroundColor: color.bg,
-    shadowColor: "#000",
-    shadowOpacity: 0.5,
-    shadowRadius: 4,
-  },
-  label: {
-    paddingHorizontal: 8,
-    height: 22,
-    justifyContent: "center",
-    borderRadius: 11,
-    backgroundColor: "rgba(10,13,15,0.85)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.hairlineStrong,
-  },
-  labelOn: { backgroundColor: color.text },
+  place: { position: "absolute", width: 120, alignItems: "center", transformOrigin: "60px 26px" },
+  placeName: { fontSize: 11, lineHeight: 14, fontWeight: "700", letterSpacing: 1.4, color: color.support, textShadowColor: color.bg, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } },
+  placeSub: { fontSize: 10, lineHeight: 13, color: color.text2, textShadowColor: color.bg, textShadowRadius: 3, textShadowOffset: { width: 0, height: 0 } },
 });

@@ -33,6 +33,8 @@ export type Track = {
   reports: Report[];
   riders: number;
   record: { name: string; time: number };
+  /** Zona dos montes de Braga onde fica a partida. */
+  zone: "Sameiro" | "Bom Jesus" | "Monte Frio";
 };
 
 export const tracks: Track[] = [
@@ -52,11 +54,12 @@ export const tracks: Track[] = [
       { name: "Reta final", from: 6, to: 8, features: ["Saltos", "Rápido"] },
     ],
     reports: [
-      { kind: "tree", text: "Árvore caída depois da segunda curva. Passa-se pela esquerda.", sector: 1, ago: "há 2 dias", fresh: true, by: "Rita M." },
-      { kind: "mud", text: "Lama na zona das raízes depois da chuva.", sector: 2, ago: "há 5 dias", fresh: true, by: "João P." },
+      { kind: "tree", text: "Árvore caída depois do drop. Passa-se pela esquerda.", sector: 2, ago: "há 2 h", fresh: true, by: "Rita M." },
+      { kind: "mud", text: "Lama na zona das raízes depois da chuva.", sector: 2, ago: "há 5 dias", fresh: false, by: "João P." },
     ],
     riders: 214,
     record: { name: "Tiago S.", time: 201.4 },
+    zone: "Sameiro",
   },
   {
     id: "curvas-do-pinhal",
@@ -75,6 +78,7 @@ export const tracks: Track[] = [
     reports: [{ kind: "ok", text: "Piso seco e bermas em bom estado.", sector: 1, ago: "ontem", fresh: true, by: "Marta L." }],
     riders: 388,
     record: { name: "Inês R.", time: 140.8 },
+    zone: "Sameiro",
   },
   {
     id: "pedra-solta",
@@ -93,6 +97,7 @@ export const tracks: Track[] = [
     reports: [{ kind: "rock", text: "Pedras soltas no canal. Atenção à linha da direita.", sector: 1, ago: "há 12 dias", fresh: false, by: "Rui C." }],
     riders: 97,
     record: { name: "Tiago S.", time: 178.2 },
+    zone: "Monte Frio",
   },
   {
     id: "trilho-dos-moinhos",
@@ -110,6 +115,7 @@ export const tracks: Track[] = [
     reports: [],
     riders: 542,
     record: { name: "Ana F.", time: 402.5 },
+    zone: "Monte Frio",
   },
   {
     id: "raizes-do-bom-jesus",
@@ -128,6 +134,7 @@ export const tracks: Track[] = [
     reports: [{ kind: "mud", text: "Muito escorregadio nas raízes.", sector: 0, ago: "há 3 dias", fresh: true, by: "Sofia B." }],
     riders: 156,
     record: { name: "Pedro A.", time: 115.2 },
+    zone: "Bom Jesus",
   },
 ];
 
@@ -296,6 +303,12 @@ export const trackAccess: Record<string, Access> = {
   "trilho-dos-moinhos": { kind: "pedal", text: "Mesmo acesso do Monte Frio. Partida junto ao marco geodésico.", climbKm: 2.2, climbM: 150, parking: "Santa Marta da Falperra" },
   "raizes-do-bom-jesus": { kind: "empurrar", text: "Elevador do Bom Jesus ou escadório a pé, com a bike pela mão. Partida no topo, a poente.", climbKm: 0.9, climbM: 160, parking: "Tenões, junto ao elevador" },
 };
+
+/** Estado do piso hoje numa pista: o da zona, a não ser que haja relato fresco de lama. */
+export function trackGround(track: Track): "Seco" | "Húmido" | "Lama" {
+  if (track.reports.some((r) => r.fresh && r.kind === "mud")) return "Lama";
+  return today.zones.find((z) => z.name === track.zone)?.ground ?? "Seco";
+}
 
 export type MudRisk = "baixo" | "médio" | "alto";
 

@@ -10,7 +10,7 @@ const headers = Platform.OS === "web" ? undefined : { "User-Agent": "Loumer-prot
 /**
  * Mapa real em tiles: imagens de 256 × 256 postas em grelha.
  * A região está em unidades da folha do mapa e `scale` diz quantos píxeis tem cada unidade.
- * Por cima vai um véu escuro, para o mapa claro do OpenTopoMap combinar com a app
+ * Por cima vai um véu verde-escuro, para o relevo cinzento combinar com a app
  * e os traçados coloridos sobressaírem. Se um tile não carregar, vê-se o fundo do mapa.
  */
 export const MapTiles = memo(function MapTiles({
@@ -19,7 +19,7 @@ export const MapTiles = memo(function MapTiles({
   w,
   h,
   scale,
-  veil = 0.58,
+  veil = 0.5,
 }: {
   x: number;
   y: number;
@@ -59,6 +59,6 @@ export function MapAttribution({ style }: { style?: object }) {
 
 const styles = StyleSheet.create({
   wrap: { overflow: "hidden", backgroundColor: color.mapBg },
-  attr: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: "rgba(10,13,15,0.7)" },
+  attr: { paddingHorizontal: 6, paddingVertical: 2 },
   attrText: { fontSize: 9, lineHeight: 12, letterSpacing: 0 },
 });
