@@ -6,7 +6,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { useHideTabBar, useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
-import { Logo } from "../ui/Brand";
+import { Wordmark } from "../ui/Brand";
 import { Pill, Seg } from "../ui/Design";
 import { Demo, Ico, ModalTop, T, Toast, fillImg } from "../ui/Kit";
 import { Lou } from "../ui/Lou";
@@ -177,8 +177,7 @@ export function ShareScreen() {
           )}
           <Route key={bg} under={plain ? color.accent : color.bg} top={plain ? color.onAccent : color.text} />
           <View style={{ position: "absolute", left: 18, top: 18, flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Logo size={18} tint={plain ? color.onAccent : color.accent} />
-            <T s={16} w="800" italic ls={-0.05} c={fg}>loumer</T>
+            <Wordmark size={20} tint={plain ? color.onAccent : color.accent} text={fg} />
           </View>
           <View style={{ position: "absolute", left: 18, right: 18, bottom: 20 }}>
             <T s={13} w="600" c={fg} style={{ opacity: 0.8 }}>Linha do Vale · Sameiro</T>

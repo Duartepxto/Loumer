@@ -18,7 +18,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { useHideTabBar, useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
-import { Logo } from "../ui/Brand";
+import { Wordmark } from "../ui/Brand";
 import { BigButton } from "../ui/Design";
 import { Back, Demo, Ico, T, fillImg } from "../ui/Kit";
 import { MorphButton, danger, type MorphState } from "../ui/Morph";
@@ -74,8 +74,7 @@ export function EntryScreen() {
       </Animated.View>
       <LinearGradient colors={["rgba(11,15,12,0.35)", "rgba(11,15,12,0)", "rgba(11,15,12,0.75)", color.bg]} locations={[0, 0.3, 0.6, 0.82]} style={StyleSheet.absoluteFill} />
       <Animated.View entering={rise(0, 200)} style={{ position: "absolute", left: 20, right: 16, top: top + 26, flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Logo size={32} />
-        <T s={28} w="800" italic ls={-0.05}>loumer</T>
+        <Wordmark size={34} />
         <View style={{ marginLeft: "auto" }}>
           <Demo c="rgba(238,240,232,0.6)" />
         </View>

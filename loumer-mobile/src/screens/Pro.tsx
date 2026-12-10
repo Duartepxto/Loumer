@@ -6,7 +6,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
-import { Logo } from "../ui/Brand";
+import { Logo, Wordmark } from "../ui/Brand";
 import { BigButton, Seg } from "../ui/Design";
 import { Demo, Page, ProTag, Round, T, fillImg } from "../ui/Kit";
 import { Spinner } from "../ui/Morph";
@@ -70,8 +70,7 @@ export function ProScreen() {
           <LinearGradient colors={["rgba(11,15,12,0)", "rgba(11,15,12,0)", color.bg]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
           <View style={{ position: "absolute", left: 16, right: 16, bottom: 6, gap: 10 }}>
             <Animated.View entering={rise(0)} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Logo size={24} />
-              <T s={22} w="800" italic ls={-0.04}>loumer</T>
+              <Wordmark size={28} />
               <View style={{ marginLeft: 4 }}>
                 <ProTag />
               </View>

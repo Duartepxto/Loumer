@@ -17,6 +17,7 @@ import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
 import { Wordmark } from "../ui/Brand";
+import { timeColor } from "../theme/sectors";
 import { useCountUp } from "../ui/CountUp";
 import { DifficultyMark } from "../ui/DifficultyMark";
 import { Icon } from "../ui/Icon";
@@ -173,7 +174,7 @@ export function HomeScreen() {
               <Txt tabular style={styles.bigTime}>{clock(time, true)}</Txt>
               {ride.deltaBest !== null && (
                 <View style={styles.delta}>
-                  <Txt tabular style={[styles.deltaValue, { color: ride.deltaBest <= 0 ? color.accent : color.text2 }]}>
+                  <Txt tabular style={[styles.deltaValue, { color: ride.deltaBest < 0 ? timeColor.pb : ride.deltaBest > 0 ? timeColor.slow : color.text2 }]}>
                     {ride.deltaBest <= 0 ? "−" : "+"}{num(Math.abs(ride.deltaBest))} s
                   </Txt>
                   <Txt style={styles.label2Small}>melhor pessoal</Txt>

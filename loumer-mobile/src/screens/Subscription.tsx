@@ -4,6 +4,7 @@ import Animated, { ZoomIn } from "react-native-reanimated";
 import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
+import { timeColor } from "../theme/sectors";
 import { BigButton } from "../ui/Design";
 import { Demo, Ico, Page, ProTag, T } from "../ui/Kit";
 import { Spinner, danger } from "../ui/Morph";
@@ -38,7 +39,7 @@ export function SubscriptionScreen() {
             <T s={15} num c={color.support} style={{ marginTop: 8 }}>{cancelled ? "Não renova. Pro até 3 de março de 2027" : "Renova a 3 de março de 2027"}</T>
           </Animated.View>
           <Animated.View entering={rise(2)} style={styles.stats}>
-            {[["112", "Fantasmas", color.text], ["3", "Mapas offline", color.text], ["−9,6 s", "No Vale, desde jan.", color.accent]].map(([v, l, c]) => (
+            {[["112", "Fantasmas", color.text], ["3", "Mapas offline", color.text], ["−9,6 s", "No Vale, desde jan.", timeColor.pb]].map(([v, l, c]) => (
               <View key={l} style={{ flex: 1, gap: 2 }}>
                 <T s={20} w="700" num c={c}>{v}</T>
                 <T s={12} c={color.text2}>{l}</T>
