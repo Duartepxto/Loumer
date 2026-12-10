@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { ComponentRef } from "react";
 import type { View } from "react-native";
 
@@ -64,6 +64,9 @@ type Nav = {
   setFocusTrack: (id: string | null) => void;
   /** Raiz da app, para medir de onde parte cada transição. */
   rootRef: RefObject<ViewNode | null>;
+  /** Quantos ecrãs pediram para esconder a barra de baixo (a gravar, guardado...). */
+  barHidden: number;
+  setBarHidden: (fn: (n: number) => number) => void;
 };
 
 const NavContext = createContext<Nav | null>(null);
@@ -72,6 +75,7 @@ export function NavProvider({ children }: { children: ReactNode }) {
   const [tab, setTabState] = useState<TabName>("home");
   const [stack, setStack] = useState<StackEntry[]>([]);
   const [focusTrack, setFocusTrack] = useState<string | null>(null);
+  const [barHidden, setBarHidden] = useState(0);
   const seq = useRef(1);
   const rootRef = useRef<ViewNode | null>(null);
 
@@ -95,8 +99,8 @@ export function NavProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ tab, setTab, stack, push, pop, remove, popToRoot, focusTrack, setFocusTrack, rootRef }),
-    [tab, setTab, stack, push, pop, remove, popToRoot, focusTrack],
+    () => ({ tab, setTab, stack, push, pop, remove, popToRoot, focusTrack, setFocusTrack, rootRef, barHidden, setBarHidden }),
+    [tab, setTab, stack, push, pop, remove, popToRoot, focusTrack, barHidden],
   );
   return <NavContext.Provider value={value}>{children}</NavContext.Provider>;
 }
@@ -105,4 +109,14 @@ export function useNav() {
   const ctx = useContext(NavContext);
   if (!ctx) throw new Error("useNav fora do NavProvider");
   return ctx;
+}
+
+/** Esconde a barra de baixo enquanto `hide` for verdadeiro e o ecrã estiver montado. */
+export function useHideTabBar(hide: boolean) {
+  const { setBarHidden } = useNav();
+  useEffect(() => {
+    if (!hide) return;
+    setBarHidden((n) => n + 1);
+    return () => setBarHidden((n) => n - 1);
+  }, [hide, setBarHidden]);
 }

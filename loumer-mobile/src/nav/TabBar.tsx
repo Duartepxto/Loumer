@@ -13,6 +13,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { clock } from "../data/demo";
 import { useRecording } from "../state/recording";
 import { haptic } from "../theme/haptics";
+import { designEase } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { Txt } from "../ui/Txt";
@@ -82,7 +83,12 @@ function LiveDot({ paused }: { paused: boolean }) {
  * Durante a gravação o separador Gravar mostra o tempo.
  */
 export function TabBar() {
-  const { tab, setTab, stack, popToRoot } = useNav();
+  const { tab, setTab, stack, popToRoot, barHidden } = useNav();
+  const hidden = useSharedValue(0);
+  useEffect(() => {
+    hidden.value = withTiming(barHidden > 0 ? 1 : 0, { duration: 280, easing: designEase });
+  }, [barHidden, hidden]);
+  const slideAway = useAnimatedStyle(() => ({ opacity: 1 - hidden.value, transform: [{ translateY: hidden.value * 120 }] }));
   const rec = useRecording();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -101,7 +107,7 @@ export function TabBar() {
   const live = rec.phase === "recording" || rec.phase === "paused";
 
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) + layout.tabBarBottom - 18 }]}>
+    <Animated.View pointerEvents={barHidden > 0 ? "none" : "box-none"} style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) + layout.tabBarBottom - 18 }, slideAway]}>
       <View style={[styles.bar, { width: barWidth }]} accessibilityRole="tablist">
         <Animated.View style={[styles.pill, pill]} />
         {items.map((item) => {
@@ -135,7 +141,7 @@ export function TabBar() {
           );
         })}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

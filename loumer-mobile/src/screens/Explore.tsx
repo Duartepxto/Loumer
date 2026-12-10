@@ -294,21 +294,6 @@ export function ExploreScreen() {
   );
 }
 
-/** Interruptor antigo, ainda usado no ecrã Gravar até ser refeito. */
-export function Switch({ on }: { on: boolean }) {
-  const x = useSharedValue(on ? 1 : 0);
-  useEffect(() => {
-    x.value = withSpring(on ? 1 : 0, standard);
-  }, [on, x]);
-  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * 20 }] }));
-  const track = useAnimatedStyle(() => ({ backgroundColor: withTiming(x.value > 0.5 ? color.accent : "#2B352E") }));
-  return (
-    <Animated.View style={[styles.switch, track]}>
-      <Animated.View style={[styles.knob, knob]} />
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.mapBg },
   inline: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -342,6 +327,4 @@ const styles = StyleSheet.create({
   sheetTitle: { fontSize: 22, lineHeight: 27, fontWeight: "800", letterSpacing: -0.44 },
   clear: { fontSize: 15, lineHeight: 19, fontWeight: "600", color: color.accent, paddingVertical: 8 },
   sheetLabel: { fontSize: 13, lineHeight: 17, fontWeight: "600", color: color.text2, marginTop: 18 },
-  switch: { width: 51, height: 31, borderRadius: 16, padding: 2 },
-  knob: { width: 27, height: 27, borderRadius: 14, backgroundColor: color.text },
 });
