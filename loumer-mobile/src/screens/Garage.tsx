@@ -1,19 +1,18 @@
 import { useState } from "react";
-import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
+import { Bike3D } from "../bike/Bike3D";
 import { useNav } from "../nav/nav";
+import { frameKind, useBike } from "../state/bike";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
-import { BigButton, Seg } from "../ui/Design";
-import { Flick, GrowBar, KenBurns, Sweep } from "../ui/Fx";
+import { BigButton } from "../ui/Design";
+import { GrowBar } from "../ui/Fx";
 import { Demo, Ico, Page, Round, T } from "../ui/Kit";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
-import { fillImg } from "../ui/Kit";
 
-type Light = "estudio" | "quente" | "contraluz";
-const lightVeil: Record<Light, string> = { estudio: "transparent", quente: "rgba(210,140,60,0.16)", contraluz: "rgba(0,0,0,0.32)" };
 
 const parts = [
   { id: "fork", name: "Forqueta", meta: "revisão a cada 50 h", used: 44, max: 50, unit: "h" },
@@ -35,35 +34,30 @@ const specs = [
 export function GarageScreen() {
   const { push, pop } = useNav();
   const top = useTopInset();
-  const { width } = useWindowDimensions();
-  const [light, setLight] = useState<Light>("estudio");
+  const bike = useBike();
+  const dh = frameKind(bike.frame) === "dh";
+  const wheels = bike.front === bike.rear ? `${String(bike.front).replace(".", ",")}"` : `${String(bike.front).replace(".", ",")}" / ${String(bike.rear).replace(".", ",")}"`;
+  const sub = `${dh ? "Downhill" : "Enduro"} · ${wheels} · ${bike.fork === "dual" ? "200" : "160"} mm · ${bike.shock === "coil" ? "mola" : "ar"}`;
   const [done, setDone] = useState<Record<string, boolean>>({});
-  // A foto tem 1170×786: mostra-se inteira, com a largura do ecrã.
-  const W = Math.min(width, 440);
-  const photoH = (W * 786) / 1170;
-  const heroH = top + 64 + photoH;
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
       <Page back={false} padTop={false}>
-        <View style={{ height: heroH, overflow: "hidden", backgroundColor: "#050605" }}>
-          <Flick style={{ position: "absolute", left: 0, top: top + 64, width: W, height: photoH }}>
-            <KenBurns style={StyleSheet.absoluteFill}>
-              <Image source={require("../../assets/design/bike-garagem.jpg")} style={fillImg} resizeMode="cover" accessibilityLabel="A tua bike na garagem: enduro preta, Fox 34, Magic Mary à frente" />
-              <Animated.View key={light} entering={FadeIn.duration(600)} style={[StyleSheet.absoluteFill, { backgroundColor: lightVeil[light] }]} />
-            </KenBurns>
-          </Flick>
-          <Sweep width={W} />
-          <LinearGradient colors={["rgba(11,15,12,0)", color.bg]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 70 }} />
+        {/* A bike em 3D, montada por ti, num estúdio escuro. */}
+        <View style={{ height: top + 300 }}>
+          <LinearGradient colors={["#1E2621", "#121713", color.bg]} locations={[0, 0.6, 1]} style={StyleSheet.absoluteFill} />
+          <Animated.View entering={FadeIn.duration(800)} style={{ position: "absolute", left: 0, right: 0, top: top + 44, bottom: 0 }}>
+            <Bike3D cfg={bike} style={{ flex: 1 }} />
+          </Animated.View>
         </View>
         <View style={{ paddingHorizontal: 16, marginTop: -6 }}>
           <Animated.View entering={rise(0, 1200)}>
-            <T s={40} w="800" italic ls={-0.04} lh={44}>Bisonte</T>
+            <T s={40} w="800" italic ls={-0.04} lh={44}>{bike.name}</T>
           </Animated.View>
           <Animated.View entering={rise(1, 1200)}>
-            <T s={15} num c={color.support} style={{ marginTop: 4 }}>Enduro · 29" · 140 / 130 mm</T>
+            <T s={15} num c={color.support} style={{ marginTop: 4 }}>{sub}</T>
           </Animated.View>
           <Animated.View entering={rise(2, 1200)}>
-            <Seg value={light} onChange={setLight} bg={color.surface} style={{ marginTop: 18 }} options={[{ value: "estudio", label: "Estúdio" }, { value: "quente", label: "Quente" }, { value: "contraluz", label: "Contraluz" }]} />
+            <BigButton label="Personalizar a bike" kind="secondary" height={50} onPress={() => push({ name: "bikeBuilder", modal: true })} style={{ marginTop: 18 }} />
           </Animated.View>
           <Animated.View entering={rise(3, 1200)} style={{ flexDirection: "row", gap: 12, marginTop: 22 }}>
             {[["1 214", "km"], ["312", "descidas"], ["3:38,5", "melhor · Linha do Vale"]].map(([v, l]) => (
@@ -127,7 +121,7 @@ export function GarageScreen() {
             ))}
           </Animated.View>
           <Animated.View entering={rise(0, 1700)}>
-            <BigButton label="Trocar foto" kind="secondary" height={54} onPress={() => push({ name: "addBike", modal: true })} style={{ marginTop: 26 }} />
+            <BigButton label="Montar outra bike" kind="secondary" height={54} onPress={() => push({ name: "bikeBuilder", modal: true })} style={{ marginTop: 26 }} />
           </Animated.View>
         </View>
       </Page>
