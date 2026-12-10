@@ -4,13 +4,26 @@ import Animated, { ZoomIn } from "react-native-reanimated";
 import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
-import { BikeOutline, BisonteArt, Medal } from "../ui/Art";
+import { Medal } from "../ui/Art";
 import { Demo, H2, ProTag, Round, T, styles as kit } from "../ui/Kit";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 import { fillImg } from "../ui/Kit";
 
 /** Barra de desgaste de uma peça da bike. */
+/** Foto da bike num pequeno estúdio escuro: luz de cima, chão e sombra, como na Garagem. */
+function MiniStudio({ src }: { src: number }) {
+  return (
+    <>
+      <LinearGradient colors={["#1C221E", "#0A0D0B"]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={["rgba(255,255,255,0.10)", "rgba(255,255,255,0)"]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.7 }} style={StyleSheet.absoluteFill} />
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 34, backgroundColor: "#070908" }} />
+      <View style={{ position: "absolute", left: "18%", right: "18%", bottom: 24, height: 10, borderRadius: 10, backgroundColor: "rgba(0,0,0,0.75)" }} />
+      <Image source={src} style={{ position: "absolute", left: "3%", top: -18, width: "94%", height: "118%" }} resizeMode="contain" />
+    </>
+  );
+}
+
 export function Wear({ label, value, pct, warn }: { label: string; value: string; pct: number; warn?: boolean }) {
   return (
     <View style={{ gap: 6 }}>
@@ -114,10 +127,7 @@ export function ProfileScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={296} decelerationRate="fast" contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingTop: 14 }}>
             <Tap onPress={() => push({ name: "garage" })} scaleTo={0.98} style={{ width: 284 }}>
               <View style={styles.studio}>
-                <Image source={require("../../assets/design/estudio.jpg")} style={fillImg} resizeMode="cover" />
-                <View style={{ position: "absolute", left: 36, bottom: 6 }}>
-                  <BisonteArt width={212} />
-                </View>
+                <MiniStudio src={require("../../assets/design/v10-verde.png")} />
               </View>
               <View style={styles.bikeHead}>
                 <T s={17} w="700">Bisonte</T>
@@ -129,8 +139,8 @@ export function ProfileScreen() {
               </View>
             </Tap>
             <Tap onPress={() => push({ name: "garage", id: "lince" })} scaleTo={0.98} style={{ width: 284 }}>
-              <View style={[styles.studio, { backgroundColor: color.surface, alignItems: "center", justifyContent: "center" }]}>
-                <BikeOutline />
+              <View style={styles.studio}>
+                <MiniStudio src={require("../../assets/design/v10-preta.png")} />
               </View>
               <View style={styles.bikeHead}>
                 <T s={17} w="700">Lince</T>
