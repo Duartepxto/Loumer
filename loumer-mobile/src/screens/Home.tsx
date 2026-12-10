@@ -28,7 +28,7 @@ import { Txt } from "../ui/Txt";
 import { HomeBoards, HomeFeed, HomeFriends, HomeGhost, HomeWeather } from "./HomeExtras";
 import Svg, { Path } from "react-native-svg";
 
-const HERO_H = 392;
+const HERO_H = 340;
 
 /** 1480 → "1 480" (espaço como separador de milhares, como em Portugal). */
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -138,14 +138,46 @@ export function HomeScreen() {
             <Animated.View entering={rise(3)}>
               <Tap onPress={() => push({ name: "weather" })} scaleTo={0.98} hitSlop={8} accessibilityLabel="Abrir a previsão">
                 <Txt tabular style={styles.weather}>
-                  {today.dryDays} dias sem chuva · vento {today.windKmh} km/h  <Txt style={[styles.weather, { color: color.accent, fontWeight: "600" }]}>Previsão ›</Txt>
+                  Vento {today.windKmh} km/h  <Txt style={[styles.weather, { color: color.accent, fontWeight: "600" }]}>Previsão ›</Txt>
                 </Txt>
               </Tap>
             </Animated.View>
           </View>
         </View>
 
-        {/* Primeiro a comunidade: quem andou a rolar e o que publicou. */}
+        {/* Ordem: classificação dos amigos, a tua semana, o tempo, a comunidade e, no fim, a tua última descida. */}
+        <HomeBoards />
+
+        {/* A semana: número grande, barras por dia e totais numa linha. */}
+        <Animated.View entering={rise(7)} style={styles.week}>
+          <View style={styles.rowBetween}>
+            <Txt style={styles.label}>Esta semana</Txt>
+            <Tap onPress={() => setTab("activity")} hitSlop={12} scaleTo={0.94} accessibilityLabel="Ver histórico">
+              <Txt style={[styles.label, { color: color.accent }]}>Histórico</Txt>
+            </Tap>
+          </View>
+          <View style={styles.weekHead}>
+            <Txt tabular style={styles.weekNum}>{Math.round(runs)}</Txt>
+            <Txt style={styles.trackName}>descidas</Txt>
+            <Txt tabular style={[styles.label2, { marginLeft: "auto" }]}>+{week.vsLast} vs. semana passada</Txt>
+          </View>
+          <View style={styles.bars}>
+            {week.rides.map((v, i) => (
+              <View key={i} style={styles.barCol}>
+                <View style={styles.barSlot}>
+                  <DayBar value={v} max={maxDay} active={i === busiest} index={i} />
+                </View>
+                <Txt style={[styles.day, i === busiest && { color: color.text, fontWeight: "700" }]}>{week.days[i]}</Txt>
+              </View>
+            ))}
+          </View>
+          <Txt tabular style={styles.totals}>
+            <Txt tabular style={styles.totalsStrong}>{num(week.km)}</Txt> km{"    "}
+            <Txt tabular style={styles.totalsStrong}>−{thousands(week.dropM)}</Txt> m{"    "}
+            <Txt tabular style={styles.totalsStrong}>{clock(week.descending)}</Txt> a descer
+          </Txt>
+        </Animated.View>
+        <HomeWeather />
         <HomeFriends />
         <HomeFeed />
 
@@ -192,38 +224,6 @@ export function HomeScreen() {
         </Animated.View>
 
         <HomeGhost />
-        <HomeBoards />
-        <HomeWeather />
-
-        {/* A semana: número grande, barras por dia e totais numa linha. */}
-        <Animated.View entering={rise(7)} style={styles.week}>
-          <View style={styles.rowBetween}>
-            <Txt style={styles.label}>Esta semana</Txt>
-            <Tap onPress={() => setTab("activity")} hitSlop={12} scaleTo={0.94} accessibilityLabel="Ver histórico">
-              <Txt style={[styles.label, { color: color.accent }]}>Histórico</Txt>
-            </Tap>
-          </View>
-          <View style={styles.weekHead}>
-            <Txt tabular style={styles.weekNum}>{Math.round(runs)}</Txt>
-            <Txt style={styles.trackName}>descidas</Txt>
-            <Txt tabular style={[styles.label2, { marginLeft: "auto" }]}>+{week.vsLast} vs. semana passada</Txt>
-          </View>
-          <View style={styles.bars}>
-            {week.rides.map((v, i) => (
-              <View key={i} style={styles.barCol}>
-                <View style={styles.barSlot}>
-                  <DayBar value={v} max={maxDay} active={i === busiest} index={i} />
-                </View>
-                <Txt style={[styles.day, i === busiest && { color: color.text, fontWeight: "700" }]}>{week.days[i]}</Txt>
-              </View>
-            ))}
-          </View>
-          <Txt tabular style={styles.totals}>
-            <Txt tabular style={styles.totalsStrong}>{num(week.km)}</Txt> km{"    "}
-            <Txt tabular style={styles.totalsStrong}>−{thousands(week.dropM)}</Txt> m{"    "}
-            <Txt tabular style={styles.totalsStrong}>{clock(week.descending)}</Txt> a descer
-          </Txt>
-        </Animated.View>
       </Animated.ScrollView>
     </View>
   );
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   more: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 52, marginTop: 14, borderTopWidth: 1, borderTopColor: color.hairline },
   moreText: { fontSize: 15, lineHeight: 20, fontWeight: "600" },
 
-  week: { paddingTop: 22, paddingHorizontal: layout.gutter, borderTopWidth: 8, borderTopColor: "#101511" },
+  week: { paddingTop: 22, paddingBottom: 22, paddingHorizontal: layout.gutter, borderTopWidth: 8, borderTopColor: "#101511" },
   weekHead: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 10 },
   weekNum: { fontSize: 40, lineHeight: 42, fontWeight: "800", letterSpacing: -1.6 },
   bars: { flexDirection: "row", gap: 10, height: 92, marginTop: 18, alignItems: "flex-end" },
