@@ -73,17 +73,28 @@ function Ready({ onStart }: { onStart: () => void }) {
 
       <View style={[styles.topRow, { top: top + 14 }]}>
         <T s={34} w="800" ls={-0.035} accessibilityRole="header">Gravar</T>
-        <Demo />
+        {!rec.real && <Demo />}
       </View>
 
       <Rise i={2} style={[styles.readyBox, { top: H + 28 }]}>
         <View style={styles.inline}>
-          <View style={[styles.dot8, { backgroundColor: color.success }]} />
-          <T s={15} w="600">GPS pronto</T>
+          <View style={[styles.dot8, { backgroundColor: rec.real ? color.gps : color.success }]} />
+          <T s={15} w="600">{rec.real ? "GPS" : "GPS pronto"}</T>
           <T s={15} num c={color.text2} numberOfLines={1} style={{ flexShrink: 1 }}>
-            {descent ? "± 3 m · Sameiro, partida a 40 m" : "± 3 m · conta para a série, sem tempos"}
+            {rec.real
+              ? descent
+                ? "liga ao começar · grava com o ecrã bloqueado"
+                : "liga ao começar · conta para a série"
+              : descent
+                ? "± 3 m · Sameiro, partida a 40 m"
+                : "± 3 m · conta para a série, sem tempos"}
           </T>
         </View>
+        {rec.error && (
+          <View style={styles.error} accessibilityLiveRegion="polite">
+            <T s={14} w="600" c={color.accent}>{rec.error}</T>
+          </View>
+        )}
         <Seg
           value={rec.mode}
           onChange={(m) => rec.dispatch({ type: "mode", mode: m })}
@@ -132,9 +143,15 @@ function Live({ onFinish }: { onFinish: () => void }) {
 
   const mapW = width - 32;
   const mapH = 250;
-  const region = useMemo(() => regionFor(route.points, mapW / mapH, 0.18), [mapW]);
+  // No telemóvel o mapa segue o teu percurso; na simulação mostra a pista de exemplo.
+  const realTrail = rec.trail.length > 1 ? rec.trail : rec.trail.length === 1 ? [rec.trail[0], rec.trail[0]] : null;
+  const region = useMemo(
+    () => (rec.real && realTrail ? regionFor(realTrail, mapW / mapH, 0.3) : regionFor(route.points, mapW / mapH, 0.18)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [mapW, rec.real, Math.floor(rec.trail.length / 10)],
+  );
   const k = region.w / mapW;
-  const trail = rec.trail.length > 1 ? rec.trail : [route.points[0], route.points[0]];
+  const trail = realTrail ?? [route.points[0], route.points[0]];
   const here = trail[trail.length - 1];
   const hx = ((here[0] - region.x) / region.w) * mapW;
   const hy = ((here[1] - region.y) / region.h) * mapH;
@@ -149,7 +166,7 @@ function Live({ onFinish }: { onFinish: () => void }) {
         <T s={15} w="700">{running ? "A gravar" : "Em pausa"}</T>
         <T s={15} c={color.text2}>{rec.mode === "descida" ? "Descida" : "Passeio"}</T>
         <View style={{ marginLeft: "auto" }}>
-          <Demo />
+          {rec.real ? <T s={13} num c={color.text2}>{rec.accuracy !== null ? `± ${Math.round(rec.accuracy)} m` : "à procura de GPS"}</T> : <Demo />}
         </View>
       </View>
 
@@ -179,7 +196,7 @@ function Live({ onFinish }: { onFinish: () => void }) {
           <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={mapW / region.w} veil={0.5} />
         </View>
         <Svg width={mapW} height={mapH} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={StyleSheet.absoluteFill} accessibilityLabel="Percurso gravado até agora">
-          <Path d={smoothPath(route.points)} stroke={color.text} strokeWidth={3 * k} strokeDasharray={`${1 * k} ${7 * k}`} strokeLinecap="round" fill="none" opacity={0.6} />
+          {!rec.real && <Path d={smoothPath(route.points)} stroke={color.text} strokeWidth={3 * k} strokeDasharray={`${1 * k} ${7 * k}`} strokeLinecap="round" fill="none" opacity={0.6} />}
           <Path d={smoothPath(trail)} stroke={color.bg} strokeWidth={10 * k} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           <Path d={smoothPath(trail)} stroke={color.accent} strokeWidth={5 * k} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         </Svg>
@@ -187,9 +204,11 @@ function Live({ onFinish }: { onFinish: () => void }) {
           <Pulse size={20} tint={color.accent} ms={1800} />
           <View style={[styles.gpsDot, { backgroundColor: color.accent }]} />
         </View>
-        <View style={styles.mapLabel}>
-          <T s={13} w="600">{route.name} · S{rec.sector + 1}</T>
-        </View>
+        {rec.detected && (
+          <View style={styles.mapLabel}>
+            <T s={13} w="600">{route.name} · S{rec.sector + 1}</T>
+          </View>
+        )}
       </View>
 
       <View style={styles.liveButtons}>
@@ -231,6 +250,72 @@ function Live({ onFinish }: { onFinish: () => void }) {
 function Grow({ tint, p }: { tint: string; p: SharedValue<number> }) {
   const st = useAnimatedStyle(() => ({ transform: [{ scaleX: p.value }] }));
   return <Animated.View style={[{ height: 4, borderRadius: 2, backgroundColor: tint, transformOrigin: "left" }, st]} />;
+}
+
+/** Fim de uma gravação real: só o que foi medido, sem pistas nem comparações inventadas. */
+function SavedReal({ onClose }: { onClose: () => void }) {
+  const rec = useRecording();
+  const top = useTopInset();
+  const r = rec.last;
+  const secs = useCountUp(r?.seconds ?? 0, { duration: 900, delay: 200 });
+  if (!r) return null;
+  const empty = r.points < 2;
+  return (
+    <View style={styles.fill}>
+      <View style={[styles.closeRow, { top: top + 10 }]}>
+        <Round n="close" label="Fechar" iconSize={16} onPress={onClose} />
+        <View />
+      </View>
+      <View style={[styles.savedBody, { top: top + 80 }]}>
+        <Rise>
+          <T s={13} w="700" c={empty ? color.accent : color.success}>{empty ? "Sem pontos de GPS" : "Guardada no telemóvel"}</T>
+        </Rise>
+        <Rise i={1}>
+          <T s={30} lh={33} w="800" ls={-0.03} style={{ marginTop: 8 }} accessibilityRole="header">
+            {empty ? "Não deu para gravar" : rec.mode === "descida" ? "Descida gravada" : "Passeio gravado"}
+          </T>
+        </Rise>
+        {empty ? (
+          <Rise i={2}>
+            <T s={15} lh={22} c={color.support} style={{ marginTop: 10 }}>
+              O GPS não chegou a dar a posição. Tenta num sítio com céu aberto e espera pelo sinal antes de começar.
+            </T>
+          </Rise>
+        ) : (
+          <>
+            <T s={92} lh={92} w="800" ls={-0.06} num style={{ marginTop: 18, marginLeft: -3 }} adjustsFontSizeToFit numberOfLines={1}>
+              {fmt(secs)}
+            </T>
+            <Rise i={3} style={{ flexDirection: "row", gap: 16, marginTop: 22 }}>
+              {[
+                [(r.distanceM / 1000).toFixed(2).replace(".", ","), " km", "Distância"],
+                [`−${Math.round(r.dropM)}`, " m", "Desnível"],
+                [String(Math.round(r.maxSpeed)), " km/h", "Máxima"],
+              ].map(([v, u, l]) => (
+                <View key={l} style={{ flex: 1, gap: 2 }}>
+                  <T s={28} w="800" ls={-0.03} num>
+                    {v}
+                    <T s={14} w="600" c={color.text2}>{u}</T>
+                  </T>
+                  <T s={12} c={color.text2}>{l}</T>
+                </View>
+              ))}
+            </Rise>
+            <Rise i={4}>
+              <T s={13} lh={19} num c={color.text2} style={{ marginTop: 26 }}>
+                {r.points} pontos de GPS. A deteção de pistas e setores ainda não está ligada: por agora a gravação fica guardada inteira.
+              </T>
+            </Rise>
+          </>
+        )}
+      </View>
+      <View style={styles.savedButtons}>
+        <Tap onPress={onClose} scaleTo={0.96} style={[styles.btn58, { backgroundColor: color.accent }]}>
+          <T s={17} w="800" c={color.onAccent}>Feito</T>
+        </Tap>
+      </View>
+    </View>
+  );
 }
 
 function Saved({ onClose }: { onClose: () => void }) {
@@ -315,25 +400,18 @@ export function RecordScreen() {
   const live = rec.phase === "recording" || rec.phase === "paused" || rec.phase === "countdown";
   // A gravar e no fim a barra de baixo sai: o ecrã é todo da gravação.
   useHideTabBar(tab === "record" && stack.length === 0 && (live || saved));
-  if (saved) return <Saved onClose={() => setSaved(false)} />;
+  if (saved) return rec.real ? <SavedReal onClose={() => setSaved(false)} /> : <Saved onClose={() => setSaved(false)} />;
   if (live) {
     return (
       <Live
-        onFinish={() => {
-          rec.dispatch({ type: "reset" });
+        onFinish={async () => {
+          await rec.finish();
           setSaved(true);
         }}
       />
     );
   }
-  return (
-    <Ready
-      onStart={() => {
-        rec.dispatch({ type: "countdown" });
-        rec.dispatch({ type: "start" });
-      }}
-    />
-  );
+  return <Ready onStart={() => void rec.start()} />;
 }
 
 const styles = StyleSheet.create({
@@ -356,6 +434,7 @@ const styles = StyleSheet.create({
   closeRow: { position: "absolute", left: 8, right: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   savedBody: { position: "absolute", left: 16, right: 16 },
   louWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.surface, alignItems: "center", justifyContent: "center" },
+  error: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: "rgba(242,209,58,0.10)" },
   savedButtons: { position: "absolute", left: 16, right: 16, bottom: 44, gap: 10 },
   btn58: { height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
 });
