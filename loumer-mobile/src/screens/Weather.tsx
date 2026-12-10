@@ -1,12 +1,13 @@
 import { ScrollView, StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
-import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, type ReactNode } from "react";
-import { designEase, rise } from "../theme/motion";
+import Animated from "react-native-reanimated";
+import { useState, type ReactNode } from "react";
+import { rise } from "../theme/motion";
 import { color } from "../theme/tokens";
 import { useCountUp } from "../ui/CountUp";
 import { Demo, Page, T } from "../ui/Kit";
 import { LiquidGlass } from "../ui/LiquidGlass";
+import { SkyBackdrop } from "../ui/SkyBackdrop";
+import { Tap } from "../ui/Tap";
 import { WeatherIcon, type Sky } from "../ui/WeatherIcon";
 
 /*
@@ -24,8 +25,14 @@ const days: [string, Sky, number, number, number][] = [
   ["Hoje", "sun", 0, 5, 13], ["Sex.", "part", 10, 6, 14], ["Sáb.", "sun", 0, 4, 13], ["Dom.", "cloud", 30, 7, 12],
   ["Seg.", "rain", 80, 9, 12], ["Ter.", "rain", 70, 8, 11], ["Qua.", "part", 20, 5, 12],
 ];
-const WEEK_LO = 4;
-const WEEK_HI = 14;
+const skies: Sky[] = ["sun", "part", "cloud", "rain"];
+const skyText: Record<Sky, string> = { sun: "Sol · trilhos secos", part: "Sol e nuvens · trilhos secos", cloud: "Nublado · trilhos húmidos", rain: "Chuva · trilhos molhados" };
+/** Estado previsto dos trilhos a partir da chuva do dia (estimativa da demo). */
+function ground(rain: number) {
+  if (rain >= 60) return { label: "Molhado", tint: color.gps };
+  if (rain >= 30) return { label: "Húmido", tint: color.accent };
+  return { label: "Seco", tint: color.success };
+}
 const zones = [
   { name: "Sameiro", ground: "Seco", tint: color.success, note: "Granito, drena depressa" },
   { name: "Bom Jesus", ground: "Seco", tint: color.success, note: "Raízes secas a partir das 11h" },
@@ -41,24 +48,6 @@ function Card({ label, children, i, style }: { label: string; children: ReactNod
         {children}
       </LiquidGlass>
     </Animated.View>
-  );
-}
-
-/** Intervalo de temperatura do dia dentro da semana, a crescer da esquerda. */
-function Range({ lo, hi, delay }: { lo: number; hi: number; delay: number }) {
-  const g = useSharedValue(0);
-  useEffect(() => {
-    g.value = withDelay(delay, withTiming(1, { duration: 700, easing: designEase }));
-  }, [g, delay]);
-  const left = ((lo - WEEK_LO) / (WEEK_HI - WEEK_LO)) * 100;
-  const width = ((hi - lo) / (WEEK_HI - WEEK_LO)) * 100;
-  const st = useAnimatedStyle(() => ({ width: `${width * g.value}%` }));
-  return (
-    <View style={styles.track}>
-      <Animated.View style={[{ position: "absolute", top: 0, bottom: 0, left: `${left}%`, borderRadius: 3, overflow: "hidden" }, st]}>
-        <LinearGradient colors={["#7FC8E8", "#9BD77A", "#F2D13A"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
-      </Animated.View>
-    </View>
   );
 }
 
@@ -88,16 +77,21 @@ function Fact({ label, value, unit, note }: { label: string; value: string; unit
 
 export function WeatherScreen() {
   const temp = useCountUp(11, { duration: 900, delay: 200 });
+  // O céu do fundo segue o tempo de agora. Na demo, tocar no topo mostra os outros tempos.
+  const [sky, setSky] = useState<Sky>("sun");
+  const next = () => setSky((k) => skies[(skies.indexOf(k) + 1) % skies.length]);
   return (
     <Page backBg="transparent" right={<Demo />}>
-        {/* Céu de fundo: um azul-esverdeado escuro que se perde no fundo da app. */}
-        <LinearGradient pointerEvents="none" colors={["#26393F", "#18241F", color.bg]} locations={[0, 0.5, 1]} style={styles.sky} />
-        <Animated.View entering={rise(0)} style={styles.hero}>
-          <T s={30} w="600" ls={-0.02}>Braga</T>
-          <T s={96} lh={100} w="300" ls={-0.04} num style={{ marginLeft: 22 }}>{Math.round(temp)}°</T>
-          <T s={18} w="600">Trilhos secos</T>
-          <T s={16} num c={color.text2}>Máx. 13°  Mín. 5°</T>
-        </Animated.View>
+        <SkyBackdrop sky={sky} />
+        <Tap onPress={next} scaleTo={0.98} accessibilityLabel="Ver outro tempo (demonstração)">
+          <Animated.View entering={rise(0)} style={styles.hero}>
+            <T s={30} w="600" ls={-0.02}>Braga</T>
+            <T s={96} lh={100} w="300" ls={-0.04} num style={{ marginLeft: 22 }}>{Math.round(temp)}°</T>
+            <T s={18} w="600">{skyText[sky]}</T>
+            <T s={16} num c={color.text2}>Máx. 13°  Mín. 5°</T>
+            <T s={11} c="#7C887F" style={{ marginTop: 8 }}>Demo · toca para ver outro tempo</T>
+          </Animated.View>
+        </Tap>
 
         <View style={styles.body}>
           <Card label="Hoje" i={0}>
@@ -115,18 +109,31 @@ export function WeatherScreen() {
           </Card>
 
           <Section title="7 dias" i={1}>
-            {days.map(([d, sky, rain, lo, hi], i) => (
-              <View key={d} style={[styles.day, i > 0 && styles.dayLine]}>
-                <T s={16} w="600" style={{ width: 52 }}>{d}</T>
-                <View style={{ width: 40, alignItems: "center" }}>
-                  <WeatherIcon sky={sky} />
-                  {rain >= 30 && <T s={11} w="700" num c={color.gps}>{rain} %</T>}
+            <View style={styles.dayHead}>
+              <T s={11} c={color.text2} style={{ width: 52 + 34 + 20 }}> </T>
+              <T s={11} c={color.text2} style={{ flex: 1 }}>Trilhos</T>
+              <T s={11} c={color.text2} right style={{ width: 48 }}>Chuva</T>
+              <T s={11} c={color.text2} right style={{ width: 72 }}>Mín. · Máx.</T>
+            </View>
+            {days.map(([d, sky, rain, lo, hi], i) => {
+              const g = ground(rain);
+              return (
+                <View key={d} style={[styles.day, styles.dayLine]}>
+                  <T s={16} w="600" style={{ width: 52 }}>{d}</T>
+                  <View style={{ width: 34, alignItems: "center" }}>
+                    <WeatherIcon sky={sky} />
+                  </View>
+                  <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 7 }}>
+                    <View style={[styles.dot, { backgroundColor: g.tint }]} />
+                    <T s={15} w="600" c={g.tint}>{g.label}</T>
+                  </View>
+                  <T s={15} w="600" num right c={rain >= 30 ? color.gps : "#58655B"} style={{ width: 48 }}>{rain} %</T>
+                  <T s={15} num right style={{ width: 72 }}>
+                    <T s={15} num c={color.text2}>{lo}°</T>  {hi}°
+                  </T>
                 </View>
-                <T s={16} num right c={color.text2} style={{ width: 34 }}>{lo}°</T>
-                <Range lo={lo} hi={hi} delay={500 + i * 50} />
-                <T s={16} w="600" num right style={{ width: 34 }}>{hi}°</T>
-              </View>
-            ))}
+              );
+            })}
           </Section>
 
           <Section title="Solo por zona" i={2}>
@@ -156,7 +163,6 @@ export function WeatherScreen() {
 }
 
 const styles = StyleSheet.create({
-  sky: { position: "absolute", left: 0, right: 0, top: 0, height: 620 },
   hero: { alignItems: "center", marginTop: 4, marginBottom: 26 },
   body: { paddingHorizontal: 16 },
   card: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
@@ -166,7 +172,7 @@ const styles = StyleSheet.create({
   hour: { width: 50, alignItems: "center", gap: 10 },
   day: { flexDirection: "row", alignItems: "center", gap: 10, height: 48 },
   dayLine: { borderTopWidth: 1, borderTopColor: color.hairline },
-  track: { flex: 1, height: 5, borderRadius: 3, backgroundColor: "rgba(238,240,232,0.12)" },
+  dayHead: { flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 6, paddingBottom: 6 },
   zone: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   facts: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 18, marginTop: 26, paddingTop: 18, borderTopWidth: 1, borderTopColor: color.hairline },
