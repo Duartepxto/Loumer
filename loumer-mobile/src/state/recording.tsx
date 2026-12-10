@@ -2,9 +2,10 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type
 import { Platform } from "react-native";
 import { densify, type Pt } from "../data/geo";
 import { tracks } from "../data/demo";
-import { altitudeAt, fromLatLon } from "../data/terrain";
+import { altitudeAt } from "../data/terrain";
+import { measure } from "./measure";
+import { saveRide } from "./myRides";
 import * as engine from "../../recording";
-import type { Point } from "../../recording";
 
 /**
  * Estado da gravação que alimenta o ecrã Gravar.
@@ -74,7 +75,7 @@ const initial: State = {
 };
 
 /** Números calculados a partir dos pontos de GPS reais. */
-type Measured = Pick<State, "distanceM" | "speed" | "maxSpeed" | "altitude" | "startAlt" | "dropM" | "accuracy" | "trail">;
+type Measured = ReturnType<typeof measure>;
 
 type Action =
   | { type: "countdown" }
@@ -135,65 +136,6 @@ function reducer(s: State, a: Action): State {
       };
     }
   }
-}
-
-/** Distância em metros entre dois pontos de GPS (fórmula de haversine). */
-function meters(a: Point, b: Point) {
-  const R = 6371000;
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(b.latitude - a.latitude);
-  const dLon = toRad(b.longitude - a.longitude);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
-
-/** Pontos com precisão pior do que isto não contam para distância nem velocidade. */
-const MAX_ACCURACY_M = 25;
-
-/**
- * Calcula os números da gravação a partir dos pontos guardados.
- * Ignora pontos imprecisos e saltos impossíveis (mais de 120 km/h entre dois pontos).
- * O desnível soma só as descidas maiores do que 2 m, para o ruído da altitude não inflacionar.
- */
-export function measure(points: Point[]): Measured {
-  const good = points.filter((p) => p.accuracy === null || p.accuracy <= MAX_ACCURACY_M);
-  let distanceM = 0;
-  let maxSpeed = 0;
-  let dropM = 0;
-  let ref: number | null = null;
-  for (let i = 1; i < good.length; i++) {
-    const d = meters(good[i - 1], good[i]);
-    const dt = (good[i].timestamp - good[i - 1].timestamp) / 1000;
-    const kmh = dt > 0 ? (d / dt) * 3.6 : 0;
-    if (kmh > 120) continue;
-    distanceM += d;
-    const sp = good[i].speed !== null && good[i].speed! >= 0 ? good[i].speed! * 3.6 : kmh;
-    maxSpeed = Math.max(maxSpeed, Math.min(sp, 120));
-  }
-  for (const p of good) {
-    if (p.altitude === null) continue;
-    if (ref === null) ref = p.altitude;
-    else if (ref - p.altitude > 2) {
-      dropM += ref - p.altitude;
-      ref = p.altitude;
-    } else if (p.altitude > ref) ref = p.altitude;
-  }
-  const last = points[points.length - 1];
-  const firstAlt = good.find((p) => p.altitude !== null)?.altitude ?? 0;
-  const lastSpeed = last?.speed !== null && last?.speed !== undefined && last.speed >= 0 ? last.speed * 3.6 : 0;
-  return {
-    distanceM,
-    speed: lastSpeed,
-    maxSpeed,
-    startAlt: firstAlt,
-    altitude: last?.altitude ?? firstAlt,
-    dropM,
-    accuracy: last?.accuracy ?? null,
-    trail: good.map((p) => {
-      const q = fromLatLon(p.latitude, p.longitude);
-      return [q.x, q.y] as Pt;
-    }),
-  };
 }
 
 type Ctx = State & {
@@ -271,6 +213,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
         summary = { ...summary, rideId: id, seconds: secs, movingSeconds: Math.max(0, secs - (state.elapsed - state.moving)), distanceM: m.distanceM, dropM: m.dropM, maxSpeed: m.maxSpeed, points: pts.length };
         rideId.current = null;
       }
+      // Guarda a gravação na lista (no telemóvel: base de dados; no browser: memória, como Demo).
+      if (summary.points >= 2) saveRide(summary, state.mode, state.trail);
       dispatch({ type: "finish", summary });
       return summary;
     };

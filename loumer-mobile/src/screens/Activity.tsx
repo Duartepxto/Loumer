@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { rides, tracks } from "../data/demo";
@@ -13,6 +13,9 @@ import { useTopInset } from "../ui/Screen";
 import { Spinner } from "../ui/Controls";
 import { Tap } from "../ui/Tap";
 import { TrackTile } from "../ui/Trace";
+import { clock, num } from "../data/demo";
+import { rideTrail, useMyRides } from "../state/myRides";
+import { whenLabel, type MyRide } from "../state/myRidesShared";
 
 type Item = { track: string; when: string; time: string; sub: string; record?: boolean; ride: string };
 type Week = { title: string; summary: string; items: Item[] };
@@ -138,6 +141,35 @@ export function ActivityEmpty() {
   );
 }
 
+/** Linha de uma gravação tua: percurso, quando, tempo e distância. */
+function MyRow({ r, i, first }: { r: MyRide; i: number; first: boolean }) {
+  const { push } = useNav();
+  const trail = useMemo(() => rideTrail(r.id), [r.id]);
+  const tint = r.mode === "descida" ? color.accent : color.success;
+  return (
+    <Animated.View entering={rise(i, 150)}>
+      <Tap onPress={() => push({ name: "myRide", id: String(r.id) })} scaleTo={0.98} feedback="select" style={[styles.run, !first && kit.lineTop]}>
+        {trail.length > 1 ? (
+          <TrackTile points={trail} width={64} height={64} radius={14} pins={false} tint={tint} delay={300} />
+        ) : (
+          <View style={{ width: 64, height: 64, borderRadius: 14, backgroundColor: color.surface }} />
+        )}
+        <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
+          <View style={styles.inline}>
+            <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: tint }} />
+            <T s={16} w="600" numberOfLines={1}>{r.mode === "descida" ? "Descida" : "Passeio"}</T>
+          </View>
+          <T s={13} c={color.text2} numberOfLines={1}>{whenLabel(r.started)}</T>
+        </View>
+        <View style={{ alignItems: "flex-end", gap: 3 }}>
+          <T s={20} w="700" ls={-0.02} num>{clock(r.seconds)}</T>
+          <T s={12} num c={color.text2}>{num(r.distanceM / 1000, 2)} km · −{Math.round(r.dropM)} m</T>
+        </View>
+      </Tap>
+    </Animated.View>
+  );
+}
+
 export function ActivityScreen() {
   const top = useTopInset();
   const { push } = useNav();
@@ -145,14 +177,40 @@ export function ActivityScreen() {
   const [more, setMore] = useState(false);
   const turn = useSharedValue(0);
   const chev = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * 180 + 90}deg` }] }));
+  const mine = useMyRides();
+  const hasMine = mine.length > 0;
+  const now = new Date();
+  const month = mine.filter((r) => {
+    const d = new Date(r.started);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+  const MONTHS = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
+  const shown = mine.filter((r) => f === "all" || (f === "dh" ? r.mode === "descida" : r.mode === "passeio"));
+  const allDemo = mine.every((r) => r.demo);
   if (rides.length === 0) return <ActivityEmpty />;
   return (
     <ScrollView style={kit.fill} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: top + 14, paddingBottom: layout.bottomInset + 20 }}>
       <Animated.View entering={rise(0)} style={kit.pad}>
         <View style={[styles.inline, { justifyContent: "space-between" }]}>
           <T s={34} w="800" ls={-0.035} accessibilityRole="header">Atividade</T>
-          <Demo />
+          {(!hasMine || allDemo) && <Demo />}
         </View>
+        {hasMine ? (
+          <View style={[styles.inline, { gap: 22, marginTop: 18 }]}>
+            <View style={{ gap: 2 }}>
+              <T s={28} w="800" ls={-0.03} num>{month.filter((r) => r.mode === "descida").length}</T>
+              <T s={12} c={color.text2}>Descidas em {MONTHS[now.getMonth()]}</T>
+            </View>
+            <View style={{ gap: 2 }}>
+              <T s={28} w="800" ls={-0.03} num>−{Math.round(month.reduce((a, r) => a + r.dropM, 0))}<T s={15} w="600" c={color.text2}> m</T></T>
+              <T s={12} c={color.text2}>Desnível</T>
+            </View>
+            <View style={{ gap: 2 }}>
+              <T s={28} w="800" ls={-0.03} num>{num(month.reduce((a, r) => a + r.distanceM, 0) / 1000)}<T s={15} w="600" c={color.text2}> km</T></T>
+              <T s={12} c={color.text2}>Distância</T>
+            </View>
+          </View>
+        ) : (
         <View style={[styles.inline, { gap: 22, marginTop: 18 }]}>
           <View style={{ gap: 2 }}>
             <T s={28} w="800" ls={-0.03} num>19</T>
@@ -167,12 +225,33 @@ export function ActivityScreen() {
             <T s={12} c={color.text2}>Recordes</T>
           </View>
         </View>
+        )}
         <View style={[styles.inline, { marginTop: 22 }]}>
           <Pill label="Tudo" on={f === "all"} onPress={() => setF("all")} />
           <Pill label="Descidas" on={f === "dh"} onPress={() => setF("dh")} />
           <Pill label="Passeios" on={f === "ride"} onPress={() => setF("ride")} />
         </View>
       </Animated.View>
+
+      {hasMine && (
+        <View style={[kit.pad, { paddingTop: 26 }]}>
+          <View style={styles.weekHead}>
+            <T s={17} w="700">As tuas gravações</T>
+            <T s={13} num c={color.text2}>{shown.length}</T>
+          </View>
+          {shown.length === 0 ? (
+            <T s={14} c={color.text2} style={{ paddingVertical: 14 }}>Nada gravado neste filtro.</T>
+          ) : (
+            shown.map((r, i) => <MyRow key={r.id} r={r} i={i} first={i === 0} />)
+          )}
+        </View>
+      )}
+      {hasMine && (
+        <View style={[kit.pad, styles.inline, { paddingTop: 34, justifyContent: "space-between" }]}>
+          <T s={13} w="700" c={color.text2} ls={0.04}>EXEMPLOS DA APP</T>
+          <Demo />
+        </View>
+      )}
 
       {f !== "ride" && (
         <Animated.View key="runs" entering={FadeIn.duration(280)} exiting={FadeOut.duration(160)}>

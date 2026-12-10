@@ -12,6 +12,7 @@ export type ScreenName =
   | "activityEmpty"
   | "bikeBuilder"
   | "ride"
+  | "myRide"
   | "track"
   | "setup"
   | "share"

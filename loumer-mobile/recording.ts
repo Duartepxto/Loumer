@@ -18,7 +18,7 @@ export type Point = {
   altitude: number | null;
   speed: number | null;
 };
-const db = SQLite.openDatabaseSync("loumer.db");
+export const db = SQLite.openDatabaseSync("loumer.db");
 db.execSync(`PRAGMA journal_mode = WAL;
 CREATE TABLE IF NOT EXISTS rides (id INTEGER PRIMARY KEY AUTOINCREMENT, started INTEGER NOT NULL, ended INTEGER, status TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS points (id INTEGER PRIMARY KEY AUTOINCREMENT, ride_id INTEGER NOT NULL, timestamp INTEGER NOT NULL, latitude REAL NOT NULL, longitude REAL NOT NULL, accuracy REAL, altitude REAL, speed REAL, UNIQUE(ride_id, timestamp));

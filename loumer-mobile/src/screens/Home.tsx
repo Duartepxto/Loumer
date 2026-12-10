@@ -14,6 +14,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { clock, num, rides, today, trackById, week } from "../data/demo";
 import { skyName, useForecast } from "../data/weather";
+import { useMyRides } from "../state/myRides";
+import { weekStart, whenLabel, type MyRide } from "../state/myRidesShared";
 import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
@@ -34,6 +36,60 @@ const HERO_H = 340;
 
 /** 1480 → "1 480" (espaço como separador de milhares, como em Portugal). */
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+/** A semana a partir das tuas gravações: descidas por dia (segunda a domingo) e totais. */
+function realWeek(mine: MyRide[]) {
+  const start = weekStart();
+  const prev = start - 7 * 86400000;
+  const thisWeek = mine.filter((r) => r.started >= start && r.mode === "descida");
+  const rides = [0, 0, 0, 0, 0, 0, 0];
+  for (const r of thisWeek) rides[(new Date(r.started).getDay() + 6) % 7]++;
+  const last = mine.filter((r) => r.started >= prev && r.started < start && r.mode === "descida").length;
+  return {
+    days: week.days,
+    rides,
+    descents: thisWeek.length,
+    vsLast: thisWeek.length - last,
+    km: thisWeek.reduce((a, r) => a + r.distanceM, 0) / 1000,
+    dropM: Math.round(thisWeek.reduce((a, r) => a + r.dropM, 0)),
+    descending: thisWeek.reduce((a, r) => a + r.seconds, 0),
+  };
+}
+
+/** Cartão da tua última gravação: só o que o GPS mediu. */
+function LastMine({ r }: { r: MyRide }) {
+  const { push } = useNav();
+  const time = useCountUp(r.seconds);
+  return (
+    <Animated.View entering={rise(5)}>
+      <Tap onPress={() => push({ name: "myRide", id: String(r.id) })} scaleTo={0.98} style={styles.last} accessibilityLabel={`Última gravação, ${clock(r.seconds)}`}>
+        <View style={styles.rowBetween}>
+          <Txt style={styles.label}>{r.mode === "descida" ? "Última descida" : "Último passeio"}</Txt>
+          <Txt tabular style={styles.label2}>{whenLabel(r.started)}{r.demo ? " · Demo" : ""}</Txt>
+        </View>
+        <View style={styles.timeRow}>
+          <Txt tabular style={styles.bigTime}>{clock(time)}</Txt>
+        </View>
+        <View style={styles.trio}>
+          {[
+            [`${num(r.distanceM / 1000, 2)} km`, "Distância"],
+            [`−${Math.round(r.dropM)} m`, "Desnível"],
+            [`${Math.round(r.maxSpeed)} km/h`, "Máxima"],
+          ].map(([v, l]) => (
+            <View key={l} style={styles.trioItem}>
+              <Txt tabular style={styles.trioValue}>{v}</Txt>
+              <Txt style={styles.label2Small}>{l}</Txt>
+            </View>
+          ))}
+        </View>
+        <View style={styles.more}>
+          <Txt style={styles.moreText}>Ver gravação</Txt>
+          <Icon name="chevronRight" size={16} tint={color.text2} strokeWidth={2} />
+        </View>
+      </Tap>
+    </Animated.View>
+  );
+}
 
 /** Título do Início: o tempo de agora, simples (céu e graus). */
 
@@ -71,9 +127,12 @@ export function HomeScreen() {
   const ride = rides[0];
   const track = trackById(ride.trackId ?? "");
   const time = useCountUp(ride.trackTime ?? 0);
-  const runs = useCountUp(week.descents);
-  const maxDay = Math.max(...week.rides);
-  const busiest = week.rides.indexOf(maxDay);
+  const mine = useMyRides();
+  // Com gravações tuas, a semana é a tua; sem nenhuma, fica a demonstração.
+  const wk = mine.length ? realWeek(mine) : week;
+  const runs = useCountUp(wk.descents);
+  const maxDay = Math.max(1, ...wk.rides);
+  const busiest = wk.rides.some((v) => v > 0) ? wk.rides.indexOf(Math.max(...wk.rides)) : -1;
 
   // A fotografia entra a assentar (escala 1,08 → 1) e acompanha o scroll mais devagar.
   const settle = useSharedValue(0);
@@ -160,22 +219,22 @@ export function HomeScreen() {
           <View style={styles.weekHead}>
             <Txt tabular style={styles.weekNum}>{Math.round(runs)}</Txt>
             <Txt style={styles.trackName}>descidas</Txt>
-            <Txt tabular style={[styles.label2, { marginLeft: "auto" }]}>+{week.vsLast} vs. semana passada</Txt>
+            <Txt tabular style={[styles.label2, { marginLeft: "auto" }]}>{wk.vsLast >= 0 ? "+" : "−"}{Math.abs(wk.vsLast)} vs. semana passada</Txt>
           </View>
           <View style={styles.bars}>
-            {week.rides.map((v, i) => (
+            {wk.rides.map((v, i) => (
               <View key={i} style={styles.barCol}>
                 <View style={styles.barSlot}>
                   <DayBar value={v} max={maxDay} active={i === busiest} index={i} />
                 </View>
-                <Txt style={[styles.day, i === busiest && { color: color.text, fontWeight: "700" }]}>{week.days[i]}</Txt>
+                <Txt style={[styles.day, i === busiest && { color: color.text, fontWeight: "700" }]}>{wk.days[i]}</Txt>
               </View>
             ))}
           </View>
           <Txt tabular style={styles.totals}>
-            <Txt tabular style={styles.totalsStrong}>{num(week.km)}</Txt> km{"    "}
-            <Txt tabular style={styles.totalsStrong}>−{thousands(week.dropM)}</Txt> m{"    "}
-            <Txt tabular style={styles.totalsStrong}>{clock(week.descending)}</Txt> a descer
+            <Txt tabular style={styles.totalsStrong}>{num(wk.km)}</Txt> km{"    "}
+            <Txt tabular style={styles.totalsStrong}>−{thousands(wk.dropM)}</Txt> m{"    "}
+            <Txt tabular style={styles.totalsStrong}>{clock(wk.descending)}</Txt> a descer
           </Txt>
         </Animated.View>
         <HomeWeather />
@@ -184,7 +243,8 @@ export function HomeScreen() {
         <HomeFriends />
         <HomeFeed />
 
-        {/* Última descida: o tempo é o herói. */}
+        {/* Última descida: o tempo é o herói. Se já gravaste, é a tua; senão, a demonstração. */}
+        {mine[0] ? <LastMine r={mine[0]} /> : (
         <Animated.View entering={rise(5)}>
           <Tap onPress={() => push({ name: "ride", id: ride.id })} scaleTo={0.98} style={styles.last} accessibilityLabel={`Última descida, ${track.name}, ${clock(ride.trackTime ?? 0, true)}`}>
             <View style={styles.rowBetween}>
@@ -225,6 +285,7 @@ export function HomeScreen() {
             </View>
           </Tap>
         </Animated.View>
+        )}
 
         <HomeGhost />
       </Animated.ScrollView>
