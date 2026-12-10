@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -8,6 +8,7 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -64,7 +65,34 @@ const items: { tab: TabName; label: string }[] = [
 ];
 
 const ITEM_W = 64;
+const index0 = (t: TabName) => items.findIndex((i) => i.tab === t);
+
+/** Ícone e nome de um separador, numa cor. */
+function ItemFace({ tab, label, live, paused, tint }: { tab: TabName; label: string; live: boolean; paused: boolean; tint: string }) {
+  return (
+    <>
+      <View>
+        <TabIcon tab={tab} tint={tint} />
+        {live && <LiveDot paused={paused} />}
+      </View>
+      <Txt tabular={live} numberOfLines={1} style={{ fontSize: 10, lineHeight: 12, fontWeight: "600", color: tint }}>
+        {label}
+      </Txt>
+    </>
+  );
+}
+
+/** Mostra o que tem dentro só quando a bolinha está por cima (mais perto = mais aceso). */
+function Lit({ x, at, step, children }: { x: SharedValue<number>; at: number; step: number; children: ReactNode }) {
+  const st = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, 1 - Math.abs(x.value - at) / (step * 0.6))) }));
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", gap: 4 }, st]}>
+      {children}
+    </Animated.View>
+  );
+}
 const ITEM_H = 52;
+const PAD = (64 - ITEM_H) / 2;
 /** Mola sem ressalto: a pílula chega e para, nunca passa do sítio. */
 const slide = { duration: 460, dampingRatio: 1, overshootClamping: true } as const;
 
@@ -97,7 +125,8 @@ export function TabBar() {
   const barWidth = Math.min(width - 32, 400);
   // Mede-se a barra a sério: na web a app tem largura máxima e a janela pode ser maior.
   const [inner, setInner] = useState(barWidth);
-  const step = (inner - 16 - ITEM_W) / (items.length - 1);
+  // Folga igual à volta (6 px) e cantos da bolinha a acompanhar a curva da barra (32 − 6 = 26).
+  const step = (inner - PAD * 2 - ITEM_W) / (items.length - 1);
   const index = items.findIndex((i) => i.tab === tab);
   const x = useSharedValue(index * step);
   const [ready, setReady] = useState(false);
@@ -126,7 +155,6 @@ export function TabBar() {
         {items.map((item) => {
           const active = item.tab === tab;
           const isLive = live && item.tab === "record";
-          const tint = active ? color.accent : color.text2;
           const label = isLive ? (rec.phase === "paused" ? "Pausa" : clock(rec.elapsed)) : item.label;
           return (
             <Tap
@@ -143,13 +171,11 @@ export function TabBar() {
               accessibilityLabel={item.label}
               style={styles.item}
             >
-              <View>
-                <TabIcon tab={item.tab} tint={tint} />
-                {isLive && <LiveDot paused={rec.phase === "paused"} />}
-              </View>
-              <Txt tabular={isLive} numberOfLines={1} style={{ fontSize: 10, lineHeight: 12, fontWeight: "600", color: tint }}>
-                {label}
-              </Txt>
+              <ItemFace tab={item.tab} label={label} live={isLive} paused={rec.phase === "paused"} tint={color.text2} />
+              {/* A versão amarela acende conforme a bolinha passa por cima. */}
+              <Lit x={x} at={index0(item.tab) * step} step={step}>
+                <ItemFace tab={item.tab} label={label} live={isLive} paused={rec.phase === "paused"} tint={color.accent} />
+              </Lit>
             </Tap>
           );
         })}
@@ -163,12 +189,12 @@ const styles = StyleSheet.create({
   bar: {
     height: layout.tabBarHeight,
     borderRadius: 32,
-    paddingHorizontal: 8,
+    paddingHorizontal: PAD,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  pill: { position: "absolute", left: 8, top: 6, width: ITEM_W, height: ITEM_H, borderRadius: 26 },
+  pill: { position: "absolute", left: PAD, top: PAD, width: ITEM_W, height: ITEM_H, borderRadius: 26 },
   item: { width: ITEM_W, height: ITEM_H, alignItems: "center", justifyContent: "center", gap: 4 },
   live: { position: "absolute", top: -1, right: -3, width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: color.tabBar },
 });
