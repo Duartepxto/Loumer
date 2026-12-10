@@ -25,10 +25,10 @@ import { Lou } from "../ui/Lou";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 import { Txt } from "../ui/Txt";
-import { HomeBoards, HomeFriends, HomeGhost, HomeWeather } from "./HomeExtras";
+import { HomeBoards, HomeFeed, HomeFriends, HomeGhost, HomeWeather } from "./HomeExtras";
 import Svg, { Path } from "react-native-svg";
 
-const HERO_H = 468;
+const HERO_H = 392;
 
 /** 1480 → "1 480" (espaço como separador de milhares, como em Portugal). */
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -158,6 +158,10 @@ export function HomeScreen() {
           </View>
         </View>
 
+        {/* Primeiro a comunidade: quem andou a rolar e o que publicou. */}
+        <HomeFriends />
+        <HomeFeed />
+
         {/* Última descida: o tempo é o herói. */}
         <Animated.View entering={rise(5)}>
           <Tap onPress={() => push({ name: "ride", id: ride.id })} scaleTo={0.98} style={styles.last} accessibilityLabel={`Última descida, ${track.name}, ${clock(ride.trackTime ?? 0, true)}`}>
@@ -200,10 +204,9 @@ export function HomeScreen() {
           </Tap>
         </Animated.View>
 
-        <HomeWeather />
         <HomeGhost />
-        <HomeFriends />
         <HomeBoards />
+        <HomeWeather />
 
         {/* A semana: número grande, barras por dia e totais numa linha. */}
         <Animated.View entering={rise(7)} style={styles.week}>
@@ -259,7 +262,7 @@ const styles = StyleSheet.create({
   zoneDot: { width: 7, height: 7, borderRadius: 4 },
   zoneValue: { fontSize: 15, lineHeight: 19, fontWeight: "600" },
 
-  last: { paddingTop: 22, paddingHorizontal: layout.gutter },
+  last: { paddingTop: 22, paddingHorizontal: layout.gutter, borderTopWidth: 8, borderTopColor: "#101511" },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   label: { fontSize: 13, lineHeight: 17, fontWeight: "600", color: color.text2 },
   label2: { fontSize: 13, lineHeight: 17, color: color.text2 },

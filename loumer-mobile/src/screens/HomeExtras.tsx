@@ -11,6 +11,8 @@ import { Avatar, Ico, T } from "../ui/Kit";
 import { Tap } from "../ui/Tap";
 import { WeatherIcon, type Sky } from "../ui/WeatherIcon";
 import { GhostChart } from "./Ride";
+import { timeColor } from "../theme/sectors";
+import { Image } from "react-native";
 
 /** Cabeçalho de secção do Início: título à esquerda, ligação amarela à direita. */
 function Head({ title, link, onPress }: { title: string; link?: string; onPress?: () => void }) {
@@ -40,7 +42,7 @@ export function HomeWeather() {
         <View style={{ width: 4, alignSelf: "stretch", borderRadius: 2, backgroundColor: color.accent }} />
         <View style={{ flex: 1, gap: 2 }}>
           <T s={15} w="700">Melhor janela: hoje, 10h–15h</T>
-          <T s={13} c={color.support}>A chuva volta na quarta.</T>
+          <T s={13} c={color.support}>A chuva volta na segunda.</T>
         </View>
         <Ico n="chevron" size={14} c={color.text2} />
       </Tap>
@@ -156,7 +158,7 @@ export function HomeGhost() {
     <Animated.View entering={rise(7)} style={styles.section}>
       <Head title="Fantasma" link="Análise" onPress={() => push({ name: "ride", id: "r1" })} />
       <T s={14} c={color.support} style={{ marginTop: 4 }}>
-        Linha do Vale, ontem · {mine ? <T s={14} w="700" num c={color.accent}>2,0 s à frente</T> : <T s={14} w="700" num>13,6 s atrás do Tiago</T>}
+        Linha do Vale, ontem · {mine ? <T s={14} w="700" num c={timeColor.pb}>2,0 s à frente</T> : <T s={14} w="700" num>13,6 s atrás do Tiago</T>}
       </T>
       <Seg value={who} onChange={setWho} bg={color.surface} style={{ marginTop: 12 }} options={[{ value: "tiago", label: "Tiago F. · 3:24,9" }, { value: "best", label: "O teu melhor · 3:40,5" }]} />
       <Tap onPress={() => push({ name: "ride", id: "r1" })} scaleTo={0.99}>
@@ -167,7 +169,83 @@ export function HomeGhost() {
   );
 }
 
+type Post = {
+  ini: string;
+  name: string;
+  when: string;
+  text: string;
+  track?: string;
+  time?: string;
+  badge?: { label: string; tint: string };
+  photo?: number;
+  warn?: boolean;
+  likes: number;
+  comments: number;
+};
+
+const posts: Post[] = [
+  { ini: "IC", name: "Inês C.", when: "há 2 h", text: "Finalmente abaixo dos 3:30 no Vale. O S3 seco faz toda a diferença.", track: "Linha do Vale", time: "3:27,0", badge: { label: "−1,8 s · melhor pessoal", tint: timeColor.pb }, likes: 14, comments: 3 },
+  { ini: "MS", name: "Marco S.", when: "há 5 h", text: "Lama no S2 das Curvas do Pinhal, logo a seguir à raiz grande. Vão com calma.", warn: true, likes: 9, comments: 5 },
+  { ini: "JR", name: "Joana R.", when: "ontem", text: "Fim de tarde no Sameiro. Três descidas e a luz a acabar.", photo: require("../../assets/design/serra-laranja.jpg"), likes: 31, comments: 4 },
+  { ini: "TF", name: "Tiago F.", when: "sábado", text: "Novo recorde na Pedra Solta. Linha por dentro na curva 4.", track: "Pedra Solta", time: "2:41,3", badge: { label: "Recorde da pista", tint: timeColor.best }, likes: 52, comments: 11 },
+];
+
+/** Uma publicação de outro rider: texto, e um tempo ou uma foto quando há. */
+function FeedPost({ p, i }: { p: Post; i: number }) {
+  const { push } = useNav();
+  const { width } = useWindowDimensions();
+  const [liked, setLiked] = useState(false);
+  return (
+    <Animated.View entering={FadeIn.delay(200 + i * 60).duration(400)} style={[styles.post, i > 0 && { borderTopWidth: 1, borderTopColor: color.hairline }]}>
+      <Tap onPress={() => push({ name: "rider", id: p.ini })} scaleTo={0.98} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <Avatar ini={p.ini} size={36} />
+        <View style={{ flex: 1 }}>
+          <T s={15} w="700">{p.name}</T>
+          <T s={12} c={color.text2}>{p.when}{p.track ? ` · ${p.track}` : ""}</T>
+        </View>
+        {p.warn && (
+          <View style={styles.warn}>
+            <Ico n="warn" size={13} c={color.accent} />
+            <T s={12} w="700" c={color.accent}>Aviso de trilho</T>
+          </View>
+        )}
+      </Tap>
+      <T s={15} style={{ marginTop: 10, lineHeight: 21 }}>{p.text}</T>
+      {p.time && p.badge && (
+        <View style={styles.postTime}>
+          <T s={30} w="800" num ls={-0.04}>{p.time}</T>
+          <T s={13} w="700" num c={p.badge.tint}>{p.badge.label}</T>
+        </View>
+      )}
+      {p.photo && <Image source={p.photo} style={{ width: width - layout.gutter * 2, height: 190, borderRadius: 16, marginTop: 12 }} resizeMode="cover" />}
+      <View style={styles.postFoot}>
+        <Tap onPress={() => setLiked((v) => !v)} hitSlop={10} scaleTo={0.9} style={{ flexDirection: "row", alignItems: "center", gap: 6 }} accessibilityLabel="Dar parabéns">
+          <Ico n="bolt" size={16} c={liked ? color.accent : color.text2} />
+          <T s={13} w="600" num c={liked ? color.accent : color.text2}>{p.likes + (liked ? 1 : 0)} parabéns</T>
+        </Tap>
+        <T s={13} w="600" num c={color.text2}>{p.comments} comentários</T>
+      </View>
+    </Animated.View>
+  );
+}
+
+/** O que a comunidade anda a fazer: tempos, avisos de trilho e fotos. */
+export function HomeFeed() {
+  return (
+    <Animated.View entering={rise(6)} style={styles.section}>
+      <Head title="Na comunidade" />
+      {posts.map((p, i) => (
+        <FeedPost key={p.ini} p={p} i={i} />
+      ))}
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
+  post: { paddingVertical: 16 },
+  postTime: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 10 },
+  postFoot: { flexDirection: "row", gap: 18, marginTop: 12 },
+  warn: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, height: 26, borderRadius: 13, backgroundColor: "rgba(242,209,58,0.12)" },
   section: { paddingTop: 22, paddingBottom: 22, paddingHorizontal: layout.gutter, borderTopWidth: 8, borderTopColor: "#101511" },
   head: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   window: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: color.surface },
