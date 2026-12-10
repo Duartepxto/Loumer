@@ -1,52 +1,77 @@
 import { ScrollView, StyleSheet, View } from "react-native";
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
-import { useEffect } from "react";
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
+import { useEffect, type ReactNode } from "react";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
 import { useCountUp } from "../ui/CountUp";
 import { Demo, Page, T } from "../ui/Kit";
+import { LiquidGlass } from "../ui/LiquidGlass";
 import { WeatherIcon, type Sky } from "../ui/WeatherIcon";
 
-const hours: [string, Sky, number, number][] = [
-  ["Agora", "sun", 11, 0], ["12h", "sun", 12, 0], ["13h", "sun", 13, 0], ["14h", "sun", 13, 0], ["15h", "part", 12, 5], ["16h", "part", 11, 5],
-  ["17h", "cloud", 9, 10], ["18h", "cloud", 8, 10], ["19h", "cloud", 7, 15], ["20h", "cloud", 7, 20], ["21h", "cloud", 6, 25], ["22h", "cloud", 6, 30],
+/*
+ * Meteorologia ao estilo do Tempo da Apple:
+ * em cima, só o essencial (sítio, graus, estado do trilho);
+ * por baixo, cartões de vidro, cada um com um tema. Tudo dados de demonstração.
+ */
+
+const hours: [string, Sky, number][] = [
+  ["Agora", "sun", 11], ["12h", "sun", 12], ["13h", "sun", 13], ["14h", "sun", 13], ["15h", "part", 12], ["16h", "part", 11],
+  ["17h", "cloud", 9], ["18h", "cloud", 8], ["19h", "cloud", 7], ["20h", "cloud", 7], ["21h", "cloud", 6], ["22h", "cloud", 6],
 ];
-const days: [string, Sky, number, number, number, number, number][] = [
-  // dia, céu, chuva %, mín, máx, início da barra %, largura %
-  ["Hoje", "sun", 0, 5, 13, 17, 67], ["Seg.", "part", 10, 6, 14, 25, 67], ["Ter.", "cloud", 40, 8, 13, 42, 42], ["Qua.", "rain", 80, 9, 12, 50, 25],
-  ["Qui.", "rain", 70, 8, 11, 42, 25], ["Sex.", "part", 20, 5, 12, 17, 58], ["Sáb.", "sun", 0, 4, 13, 8, 75],
+// dia, céu, chuva %, mín, máx
+const days: [string, Sky, number, number, number][] = [
+  ["Hoje", "sun", 0, 5, 13], ["Sex.", "part", 10, 6, 14], ["Sáb.", "sun", 0, 4, 13], ["Dom.", "cloud", 30, 7, 12],
+  ["Seg.", "rain", 80, 9, 12], ["Ter.", "rain", 70, 8, 11], ["Qua.", "part", 20, 5, 12],
 ];
+const WEEK_LO = 4;
+const WEEK_HI = 14;
 const zones = [
-  { name: "Sameiro", ground: "Seco", tint: color.success, on: 2, note: "Humidade do solo 18 % · granito, drena depressa" },
-  { name: "Bom Jesus", ground: "Seco", tint: color.success, on: 3, note: "Humidade do solo 24 % · raízes secas a partir das 11h" },
-  { name: "Monte Frio", ground: "Húmido", tint: color.accent, on: 6, note: "Humidade do solo 52 % · sombra de pinhal, seca devagar" },
+  { name: "Sameiro", ground: "Seco", tint: color.success, note: "Granito, drena depressa" },
+  { name: "Bom Jesus", ground: "Seco", tint: color.success, note: "Raízes secas a partir das 11h" },
+  { name: "Monte Frio", ground: "Húmido", tint: color.accent, note: "Pinhal à sombra, seca devagar" },
 ];
 
-/** Barra que cresce de baixo (chuva por hora). */
-function RainBar({ pct, delay }: { pct: number; delay: number }) {
-  const g = useSharedValue(0);
-  useEffect(() => {
-    g.value = withDelay(delay, withTiming(1, { duration: 600, easing: designEase }));
-  }, [g, delay]);
-  const st = useAnimatedStyle(() => ({ height: `${Math.max(2, pct) * g.value}%` }));
+/** Cartão de vidro com um título pequeno em maiúsculas, como no Tempo da Apple. */
+function Card({ label, children, i, style }: { label: string; children: ReactNode; i: number; style?: object }) {
   return (
-    <View style={{ width: 6, height: 30, borderRadius: 3, backgroundColor: color.hairline, justifyContent: "flex-end", overflow: "hidden" }}>
-      <Animated.View style={[{ width: 6, backgroundColor: color.gps }, st]} />
-    </View>
+    <Animated.View entering={rise(0, 250 + i * 70)} style={style}>
+      <LiquidGlass radius={20} tint="rgba(22,29,24,0.42)" style={styles.card}>
+        <T s={12} w="600" c={color.text2} ls={0.04} style={styles.cardLabel}>{label.toUpperCase()}</T>
+        {children}
+      </LiquidGlass>
+    </Animated.View>
   );
 }
 
-/** Intervalo de temperatura do dia, a crescer da esquerda. */
-function Range({ left, width, tint, delay }: { left: number; width: number; tint: string; delay: number }) {
+/** Intervalo de temperatura do dia dentro da semana, a crescer da esquerda. */
+function Range({ lo, hi, delay }: { lo: number; hi: number; delay: number }) {
   const g = useSharedValue(0);
   useEffect(() => {
     g.value = withDelay(delay, withTiming(1, { duration: 700, easing: designEase }));
   }, [g, delay]);
+  const left = ((lo - WEEK_LO) / (WEEK_HI - WEEK_LO)) * 100;
+  const width = ((hi - lo) / (WEEK_HI - WEEK_LO)) * 100;
   const st = useAnimatedStyle(() => ({ width: `${width * g.value}%` }));
   return (
-    <View style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: color.hairline }}>
-      <Animated.View style={[{ position: "absolute", top: 0, bottom: 0, left: `${left}%`, borderRadius: 3, backgroundColor: tint }, st]} />
+    <View style={styles.track}>
+      <Animated.View style={[{ position: "absolute", top: 0, bottom: 0, left: `${left}%`, borderRadius: 3, overflow: "hidden" }, st]}>
+        <LinearGradient colors={["#7FC8E8", "#9BD77A", "#F2D13A"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+      </Animated.View>
     </View>
+  );
+}
+
+/** Quadrado pequeno com um número só. */
+function Tile({ label, value, unit, note, i }: { label: string; value: string; unit?: string; note: string; i: number }) {
+  return (
+    <Card label={label} i={i} style={{ width: "48.5%" }}>
+      <T s={30} w="700" num ls={-0.03} style={{ marginTop: 2 }}>
+        {value}
+        {unit ? <T s={16} w="600" c={color.text2}>{unit}</T> : null}
+      </T>
+      <T s={13} c={color.text2} style={{ marginTop: 10 }}>{note}</T>
+    </Card>
   );
 }
 
@@ -54,96 +79,84 @@ export function WeatherScreen() {
   const temp = useCountUp(11, { duration: 900, delay: 200 });
   return (
     <Page backBg="transparent" right={<Demo />}>
-      <View style={{ paddingHorizontal: 16 }}>
-        <Animated.View entering={rise(0)}>
-          <T s={13} w="600" c={color.text2}>Braga · domingo, 14 dez · 11:20</T>
+        {/* Céu de fundo: um azul-esverdeado escuro que se perde no fundo da app. */}
+        <LinearGradient pointerEvents="none" colors={["#26393F", "#18241F", color.bg]} locations={[0, 0.5, 1]} style={styles.sky} />
+        <Animated.View entering={rise(0)} style={styles.hero}>
+          <T s={30} w="600" ls={-0.02}>Braga</T>
+          <T s={96} lh={100} w="300" ls={-0.04} num style={{ marginLeft: 22 }}>{Math.round(temp)}°</T>
+          <T s={18} w="600">Trilhos secos</T>
+          <T s={16} num c={color.text2}>Máx. 13°  Mín. 5°</T>
         </Animated.View>
-        <Animated.View entering={rise(1)} style={styles.now}>
-          <T s={96} lh={90} w="800" ls={-0.06} num>{Math.round(temp)}°</T>
-          <View style={{ alignItems: "flex-end", gap: 2, paddingBottom: 8 }}>
-            <T s={22} w="800">Seco</T>
-            <T s={14} num c={color.text2}>máx. 13° · mín. 5°</T>
-          </View>
-        </Animated.View>
-        <Animated.View entering={rise(2)} style={styles.window}>
-          <View style={{ width: 4, alignSelf: "stretch", borderRadius: 2, backgroundColor: color.accent }} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <T s={16} w="700">Melhor janela: hoje, 10h–15h</T>
-            <T s={14} c={color.support}>A chuva volta na quarta. Aproveita o fim de semana.</T>
-          </View>
-        </Animated.View>
-      </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 2, paddingHorizontal: 12, marginTop: 22 }}>
-        {hours.map(([h, sky, t, rain], i) => (
-          <Animated.View key={h} entering={rise(0, 150 + i * 30)} style={styles.hour}>
-            <T s={13} w={i === 0 ? "700" : "500"} c={i === 0 ? color.text : color.text2}>{h}</T>
-            <WeatherIcon sky={sky} />
-            <T s={16} w="700" num>{t}°</T>
-            <RainBar pct={rain} delay={500 + i * 30} />
-            <T s={11} num c={color.text2}>{rain} %</T>
-          </Animated.View>
-        ))}
-      </ScrollView>
-
-      <View style={{ paddingHorizontal: 16 }}>
-        <Animated.View entering={rise(0, 300)}>
-          <T s={20} w="700" ls={-0.02} style={{ marginTop: 30, marginBottom: 4 }}>7 dias</T>
-        </Animated.View>
-        {days.map(([d, sky, rain, lo, hi, left, w], i) => (
-          <Animated.View key={d} entering={rise(0, 350 + i * 40)} style={[styles.day, i < days.length - 1 && styles.line]}>
-            <T s={15} w="600" style={{ width: 48 }}>{d}</T>
-            <WeatherIcon sky={sky} />
-            <T s={12} w="600" num c={rain >= 40 ? color.gps : "#58655B"} style={{ width: 40 }}>{rain} %</T>
-            <Range left={left} width={w} tint={rain >= 40 ? "#6F8A99" : color.support} delay={600 + i * 40} />
-            <T s={15} num right c={color.text2} style={{ width: 30 }}>{lo}°</T>
-            <T s={15} w="700" num right style={{ width: 30 }}>{hi}°</T>
-          </Animated.View>
-        ))}
-
-        <Animated.View entering={rise(0, 650)}>
-          <T s={20} w="700" ls={-0.02} style={{ marginTop: 30 }}>Solo por zona</T>
-        </Animated.View>
-        {zones.map((z, i) => (
-          <Animated.View key={z.name} entering={rise(0, 700 + i * 50)} style={[styles.zone, i < zones.length - 1 && styles.line]}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-              <T s={16} w="600">{z.name}</T>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: z.tint }} />
-                <T s={15} w="700">{z.ground}</T>
-              </View>
-            </View>
-            <View style={{ flexDirection: "row", gap: 3 }}>
-              {Array.from({ length: 10 }, (_, k) => (
-                <Animated.View key={k} entering={FadeIn.delay(900 + i * 50 + k * 30).duration(300)} style={{ flex: 1, height: 6, borderRadius: 2, backgroundColor: k < z.on ? z.tint : color.hairline }} />
+        <View style={styles.body}>
+          <Card label="Hoje" i={0}>
+            <T s={15} style={styles.summary}>Sol até às 15h e nuvens ao fim da tarde. A melhor janela para rolar é das 10h às 15h.</T>
+            <View style={styles.hr} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
+              {hours.map(([h, sky, t], i) => (
+                <View key={h} style={styles.hour}>
+                  <T s={13} w={i === 0 ? "700" : "500"} c={i === 0 ? color.text : color.text2}>{h}</T>
+                  <WeatherIcon sky={sky} size={24} />
+                  <T s={17} w="600" num>{t}°</T>
+                </View>
               ))}
-            </View>
-            <T s={13} num c={color.text2}>{z.note}</T>
-          </Animated.View>
-        ))}
+            </ScrollView>
+          </Card>
 
-        <Animated.View entering={rise(0, 900)} style={styles.facts}>
-          {[["Chuva · 72 h", "0 mm", ""], ["Vento", "8 km/h", " NE"], ["Humidade do ar", "64 %", ""], ["Pôr do sol", "17:07", ""]].map(([l, v, u]) => (
-            <View key={l} style={{ width: "48%", gap: 2 }}>
-              <T s={12} c={color.text2}>{l}</T>
-              <T s={22} w="800" num>{v}{u ? <T s={14} w="600" c={color.text2}>{u}</T> : null}</T>
-            </View>
-          ))}
-        </Animated.View>
-        <Animated.View entering={rise(0, 1000)}>
-          <T s={12} c="#58655B" style={{ marginTop: 22 }}>Previsão Open-Meteo e IPMA · solo estimado pelo Loumer · Demo</T>
-        </Animated.View>
-      </View>
+          <Card label="Próximos 7 dias" i={1}>
+            {days.map(([d, sky, rain, lo, hi], i) => (
+              <View key={d} style={[styles.day, i > 0 && styles.dayLine]}>
+                <T s={16} w="600" style={{ width: 52 }}>{d}</T>
+                <View style={{ width: 40, alignItems: "center" }}>
+                  <WeatherIcon sky={sky} />
+                  {rain >= 30 && <T s={11} w="700" num c={color.gps}>{rain} %</T>}
+                </View>
+                <T s={16} num right c={color.text2} style={{ width: 34 }}>{lo}°</T>
+                <Range lo={lo} hi={hi} delay={500 + i * 50} />
+                <T s={16} w="600" num right style={{ width: 34 }}>{hi}°</T>
+              </View>
+            ))}
+          </Card>
+
+          <Card label="Solo por zona" i={2}>
+            {zones.map((z, i) => (
+              <View key={z.name} style={[styles.zone, i > 0 && styles.dayLine]}>
+                <View style={[styles.dot, { backgroundColor: z.tint }]} />
+                <View style={{ flex: 1 }}>
+                  <T s={16} w="600">{z.name}</T>
+                  <T s={13} c={color.text2}>{z.note}</T>
+                </View>
+                <T s={16} w="600" c={z.tint}>{z.ground}</T>
+              </View>
+            ))}
+          </Card>
+
+          <View style={styles.tiles}>
+            <Tile label="Chuva" value="0" unit=" mm" note="Nas últimas 72 h. Próxima na segunda." i={3} />
+            <Tile label="Vento" value="8" unit=" km/h" note="De nordeste, fraco." i={3} />
+            <Tile label="Humidade" value="64" unit=" %" note="Do ar. O solo está mais seco." i={4} />
+            <Tile label="Pôr do sol" value="17:07" note="Luz para rolar até às 16:45." i={4} />
+          </View>
+
+          <T s={12} c="#58655B" center style={{ marginTop: 18 }}>Previsão Open-Meteo e IPMA · solo estimado pelo Loumer · Demo</T>
+        </View>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  now: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 6 },
-  window: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 18, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, backgroundColor: color.surface },
-  hour: { width: 52, alignItems: "center", gap: 8 },
-  day: { flexDirection: "row", alignItems: "center", gap: 8, height: 52 },
-  line: { borderBottomWidth: 1, borderBottomColor: color.hairline },
-  zone: { gap: 8, paddingVertical: 14 },
-  facts: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 18, marginTop: 24, paddingTop: 18, borderTopWidth: 1, borderTopColor: color.hairline },
+  sky: { position: "absolute", left: 0, right: 0, top: 0, height: 620 },
+  hero: { alignItems: "center", marginTop: 4, marginBottom: 26 },
+  body: { paddingHorizontal: 16, gap: 10 },
+  card: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
+  cardLabel: { marginBottom: 8 },
+  summary: { lineHeight: 21 },
+  hr: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(238,240,232,0.18)", marginVertical: 12 },
+  hour: { width: 50, alignItems: "center", gap: 10 },
+  day: { flexDirection: "row", alignItems: "center", gap: 10, height: 48 },
+  dayLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(238,240,232,0.14)" },
+  track: { flex: 1, height: 5, borderRadius: 3, backgroundColor: "rgba(238,240,232,0.12)" },
+  zone: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  tiles: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
 });
