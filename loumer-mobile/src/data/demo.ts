@@ -242,13 +242,13 @@ function ride(
 }
 
 export const rides: Ride[] = [
-  ride("r1", "linha-do-vale", "Ontem · 17:42", "Esta semana", 218.5, 146, [41.2, 63.8, 58.1, 55.4], [41.9, 62.2, 59.0, 57.4], 46, 3),
+  ride("r1", "linha-do-vale", "Ontem · 17:42", "Esta semana", 218.5, 146, [47.4, 58.2, 60.4, 52.5], [48.2, 57.9, 62.3, 52.1], 46, 3),
   ride("r2", "pedra-solta", "Ontem · 18:42", "Esta semana", 189.9, 98, [58.8, 74.6, 56.5], [57.1, 70.2, 55.0], 54.1, 7),
   ride("r3", null, "Sáb. · 09:30", "Esta semana", null, 2460, [], [], 61.4, 11, "passeio", "Volta do Sameiro"),
-  ride("r4", "linha-do-vale", "Sáb. · 11:05", "Esta semana", 222.4, 121, [42.1, 61.2, 59.0, 60.1], [41.9, 62.2, 59.0, 57.4], 56.9, 13),
+  ride("r4", "linha-do-vale", "Sáb. · 11:05", "Esta semana", 222.4, 121, [48.6, 58.4, 62.9, 52.5], [48.2, 57.9, 62.3, 52.1], 56.9, 13),
   ride("r5", "curvas-do-pinhal", "Qua. 26 nov.", "Semana passada", 149.1, 204, [41.6, 63.6, 43.9], [40.5, 62.9, 43.2], 49.7, 17),
   ride("r6", "raizes-do-bom-jesus", "Seg. 24 nov.", "Semana passada", 120.7, 88, [44.5, 48.2, 28.0], [43.4, 47.2, 27.8], 47.2, 19),
-  ride("r7", "linha-do-vale", "16 nov.", "Novembro", 229.8, 133, [43.0, 64.9, 60.2, 61.7], [41.9, 62.2, 59.0, 57.4], 55.0, 23),
+  ride("r7", "linha-do-vale", "16 nov.", "Novembro", 229.8, 133, [49.3, 59.6, 66.8, 54.1], [48.2, 57.9, 62.3, 52.1], 55.0, 23),
 ];
 
 export const rideById = (id: string) => rides.find((r) => r.id === id) ?? rides[0];
@@ -406,7 +406,9 @@ export const bike = {
 
 /* ---------- Formatação ---------- */
 
-export function clock(seconds: number, tenths = false): string {
+export function clock(raw: number, tenths = false): string {
+  // Arredonda às décimas primeiro, para 220,4999… aparecer como 3:40,5.
+  const seconds = Math.round(raw * 10) / 10;
   const m = Math.floor(seconds / 60);
   const s = seconds - m * 60;
   if (m >= 60) {

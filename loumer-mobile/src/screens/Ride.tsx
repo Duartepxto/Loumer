@@ -1,262 +1,243 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import Animated, {
-  Extrapolation,
-  FadeIn,
-  FadeInDown,
-  interpolate,
-  useAnimatedStyle,
-  type SharedValue,
-} from "react-native-reanimated";
-import { bike, clock, delta, num, rideById, trackById } from "../data/demo";
+import Animated, { FadeIn, useAnimatedProps, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Svg, { Circle, G, Line, Path, Text as SvgText } from "react-native-svg";
+import { clock, num, rideById, trackById, type Ride } from "../data/demo";
 import { useNav } from "../nav/nav";
-import { stagger } from "../theme/motion";
-import { color, difficulty, layout, radius, space } from "../theme/tokens";
-import { ActionButton, simulate } from "../ui/ActionButton";
-import { Button } from "../ui/Button";
-import { RideDelta, cardStyle } from "../ui/Cards";
-import { AreaChart } from "../ui/Chart";
-import { Badge, DemoTag, Segmented, SectionHeader } from "../ui/Controls";
-import { Icon } from "../ui/Icon";
-import { CountUp } from "../ui/RollingNumber";
-import { StackScreen } from "../ui/Screen";
+import { designEase } from "../theme/motion";
+import { color } from "../theme/tokens";
+import { Seg } from "../ui/Design";
+import { DifficultyMark } from "../ui/DifficultyMark";
+import { Demo, H2, Ico, Page, Rise, Round, T, styles as kit } from "../ui/Kit";
+import { Lou } from "../ui/Lou";
+import { MapTiles } from "../ui/MapTiles";
+import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
-import { TrackTile } from "../ui/Trace";
-import { Txt } from "../ui/Txt";
+import { DrawPath, regionFor } from "../ui/Trace";
 
-const HERO = 340;
+const HERO = 400;
+/** Cor por velocidade: cinzento-escuro lento, claro médio, amarelo rápido. */
+const speedTint = ["#C8CFC6", color.accent, "#58655B", "#C8CFC6", color.accent];
 
-function Hero({ scrollY, children }: { scrollY: SharedValue<number>; children: React.ReactNode }) {
-  const style = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: interpolate(scrollY.value, [-200, 0, HERO], [-100, 0, HERO * 0.4], Extrapolation.CLAMP) },
-      { scale: interpolate(scrollY.value, [-200, 0], [1.3, 1], Extrapolation.CLAMP) },
-    ],
-  }));
+const sign = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${num(Math.abs(v))}`;
+
+/** Mapa do topo: o percurso pinta-se por velocidade, troço a troço, com o fantasma por perto. */
+function Hero({ ride, width }: { ride: Ride; width: number }) {
+  const pts = ride.points;
+  const region = useMemo(() => regionFor(pts, width / HERO, 0.22), [pts, width]);
+  const k = region.w / width;
+  const n = speedTint.length;
+  const chunks = speedTint.map((_, i) => {
+    const a = Math.floor((i * (pts.length - 1)) / n);
+    const b = Math.floor(((i + 1) * (pts.length - 1)) / n);
+    return pts.slice(a, Math.max(b, a + 1) + 1);
+  });
+  const mid = pts[Math.floor(pts.length * 0.55)];
+  const ghost = pts[Math.min(pts.length - 1, Math.floor(pts.length * 0.55) + 1)];
   return (
-    <View style={{ height: HERO, overflow: "hidden" }}>
-      <Animated.View style={style}>{children}</Animated.View>
-      <LinearGradient colors={["rgba(10,13,15,0.7)", "rgba(10,13,15,0)"]} style={[StyleSheet.absoluteFill, { height: 120 }]} pointerEvents="none" />
-      <LinearGradient colors={["rgba(10,13,15,0)", color.bg]} style={[StyleSheet.absoluteFill, { top: HERO - 90 }]} pointerEvents="none" />
+    <View style={{ height: HERO, backgroundColor: color.mapBg, overflow: "hidden" }}>
+      <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} veil={0.55} />
+      <Svg width={width} height={HERO} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={StyleSheet.absoluteFill} accessibilityLabel="Percurso colorido pela velocidade">
+        <DrawPath points={pts} tint={color.bg} width={12 * k} animate={false} />
+        {chunks.map((c, i) => (
+          <DrawPath key={i} points={c} tint={speedTint[i]} width={6 * k} delay={200 + i * 450} ms={500} />
+        ))}
+        <Circle cx={ghost[0]} cy={ghost[1]} r={9 * k} fill="none" stroke={color.text} strokeWidth={2.5 * k} strokeDasharray={`${3 * k} ${3 * k}`} />
+        <Circle cx={mid[0]} cy={mid[1]} r={7 * k} fill={color.accent} stroke={color.bg} strokeWidth={3 * k} />
+      </Svg>
+      <View style={styles.legend}>
+        <T s={12} c={color.support}>Lento</T>
+        <View style={{ flexDirection: "row", gap: 3 }}>
+          {["#58655B", "#C8CFC6", color.accent].map((c) => (
+            <View key={c} style={{ width: 18, height: 5, borderRadius: 3, backgroundColor: c }} />
+          ))}
+        </View>
+        <T s={12} c={color.support}>Rápido</T>
+      </View>
     </View>
   );
 }
 
-const enter = (i: number) => FadeInDown.delay(220 + i * stagger * 1.6).duration(420);
+const APath = Animated.createAnimatedComponent(Path);
+
+/** Linha do fantasma que se desenha da esquerda para a direita. */
+function Draw({ d, stroke }: { d: string; stroke: string }) {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = 0;
+    p.value = withTiming(1, { duration: 1400, easing: designEase });
+  }, [d, p]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: 420 * (1 - p.value) }));
+  return <APath d={d} fill="none" stroke={stroke} strokeWidth={2.5} strokeDasharray="420 420" animatedProps={props} />;
+}
+
+/** Gráfico do fantasma: acima da linha vais atrás, abaixo vais à frente. */
+function GhostChart({ width, mine }: { width: number; mine: boolean }) {
+  const d = mine
+    ? "M0 62 C20 64 50 70 80 76 C100 72 130 52 168 54 C200 60 230 100 276 118 C300 120 330 114 358 122"
+    : "M0 62 C40 58 70 52 80 48 C110 42 140 32 168 28 C200 24 240 16 276 12 C300 10 330 8 358 6";
+  const end = mine ? [358, 122] : [354, 6];
+  const tint = mine ? color.accent : color.support;
+  return (
+    <Svg
+      width={width}
+      height={(width * 170) / 358}
+      viewBox="0 0 358 170"
+      style={{ marginTop: 18 }}
+      accessibilityLabel={mine ? "Contra o teu melhor: perdes um pouco no S2, ganhas 1,9 s no S3 e acabas 2,0 s à frente" : "Contra o Tiago: vais perdendo tempo em todos os setores e acabas 13,6 s atrás"}
+    >
+      <SvgText x={0} y={12} fontSize={11} fontFamily="Inter_400Regular" fill={color.text2}>atrás</SvgText>
+      <SvgText x={0} y={148} fontSize={11} fontFamily="Inter_400Regular" fill={color.text2}>à frente</SvgText>
+      <Line x1={0} y1={62} x2={358} y2={62} stroke="#333E36" strokeWidth={1} />
+      <G stroke={color.hairline}>
+        {[80, 168, 276].map((x) => (
+          <Line key={x} x1={x} y1={0} x2={x} y2={152} />
+        ))}
+      </G>
+      <G key={mine ? "b" : "t"}>
+        <AnimatedFill d={`${d} L358 62 Z`} fill={mine ? color.accent : color.text2} opacity={mine ? 0.14 : 0.12} />
+        <Draw d={d} stroke={tint} />
+        <Circle cx={end[0]} cy={end[1]} r={4} fill={tint} />
+      </G>
+      {["S1", "S2", "S3", "S4"].map((s, i) => (
+        <SvgText key={s} x={[34, 118, 216, 310][i]} y={166} fontSize={11} fontWeight="600" fontFamily="Inter_600SemiBold" fill={color.text2}>
+          {s}
+        </SvgText>
+      ))}
+    </Svg>
+  );
+}
+
+const AnimG = Animated.createAnimatedComponent(Path);
+function AnimatedFill({ d, fill, opacity }: { d: string; fill: string; opacity: number }) {
+  const o = useSharedValue(0);
+  useEffect(() => {
+    o.value = withDelay(900, withTiming(opacity, { duration: 500 }));
+  }, [o, opacity]);
+  const props = useAnimatedProps(() => ({ fillOpacity: o.value }));
+  return <AnimG d={d} fill={fill} animatedProps={props} />;
+}
 
 export function RideScreen({ id }: { id: string }) {
   const ride = rideById(id);
-  const track = ride.trackId ? trackById(ride.trackId) : null;
-  const { push } = useNav();
+  const { push, pop } = useNav();
   const { width } = useWindowDimensions();
-  const [chart, setChart] = useState<"speed" | "altitude">("speed");
-  const inner = width - layout.gutter * 2;
-
-  const marks = track ? track.sectors.slice(1).map((s) => s.from) : [];
-  const fractions = track ? track.sectors.slice(1).map((s) => s.from / (track.points.length - 1)) : [];
-  const maxSector = Math.max(...ride.sectorTimes, ...ride.sectorBest, 1);
+  const top = useTopInset();
+  const track = ride.trackId ? trackById(ride.trackId) : null;
+  const [ghost, setGhost] = useState<"best" | "rival">("best");
+  const mine = ghost === "best";
+  const best = ride.sectorBest.reduce((a, b) => a + b, 0);
+  const deltas = ride.sectorTimes.map((t, i) => Math.round((t - ride.sectorBest[i]) * 10) / 10);
+  const maxGain = Math.max(0.1, ...deltas.map((d) => Math.abs(d)));
+  const fastest = ride.speed.indexOf(Math.max(...ride.speed));
+  const fastSector = Math.min(3, Math.floor((fastest / ride.speed.length) * (track?.sectors.length ?? 4))) + 1;
+  const delta = ride.deltaBest ?? 0;
 
   return (
-    <StackScreen title={ride.title} threshold={HERO - 60} right={<DemoTag label="Demo" />}>
-      {(scrollY) => (
-        <>
-          <Hero scrollY={scrollY}>
-            <TrackTile points={ride.points} width={width} height={HERO + 40} sectorMarks={marks} delay={250} attribution={56} />
-          </Hero>
-
-          <View style={styles.body}>
-            <Animated.View entering={enter(0)} style={{ gap: 6 }}>
-              <Txt variant="footnote" tone="text2">{ride.when}</Txt>
-              <Txt variant="largeTitle">{ride.title}</Txt>
-              <View style={styles.inline}>
-                <RideDelta ride={ride} />
-                {track && <Badge label={`${difficulty[track.difficulty].label} · ${track.discipline}`} />}
+    <View style={kit.fill}>
+      <Page back={false} padTop={false}>
+        <Hero ride={ride} width={width} />
+        <Rise i={2} style={{ paddingHorizontal: 16, paddingTop: 20 }}>
+          <View style={styles.inline}>
+            {track && <DifficultyMark level={track.difficulty} size={12} />}
+            <T s={13} w="600">{ride.title}</T>
+            <T s={13} c={color.text2}>· {ride.when.replace(" · ", ", ").replace(/^Ontem/, "ontem")}</T>
+            <View style={{ marginLeft: "auto" }}>
+              <Demo />
+            </View>
+          </View>
+          <View style={styles.timeRow}>
+            <T s={64} lh={64} w="800" ls={-0.05} num style={{ marginLeft: -2 }}>{clock(ride.trackTime ?? ride.totalTime, ride.trackTime !== null)}</T>
+            {track && (
+              <View style={{ alignItems: "flex-end", paddingBottom: 6 }}>
+                <T s={20} w="800" num c={mine ? (delta <= 0 ? color.accent : color.support) : color.support}>
+                  {mine ? `${sign(delta)} s` : "+13,6 s"}
+                </T>
+                <T s={12} c={color.text2}>vs. {mine ? "o teu melhor" : "Tiago"}</T>
               </View>
-            </Animated.View>
-
-            {/* Os três tempos, separados como pedido. */}
-            <Animated.View entering={enter(1)} style={styles.times}>
-              <View style={styles.timeMain}>
-                <Txt variant="caption" tone="accent">{ride.trackTime !== null ? "TEMPO NA PISTA" : "TEMPO TOTAL"}</Txt>
-                <Txt variant="displaySm" tabular>{clock(ride.trackTime ?? ride.totalTime, ride.trackTime !== null)}</Txt>
+            )}
+          </View>
+          <View style={[styles.inline, { gap: 12, marginTop: 18 }]}>
+            {[
+              [`${Math.round(ride.avgSpeed)} km/h`, "Média"],
+              [`${Math.round(ride.maxSpeed)} km/h`, `Máxima · S${fastSector}`],
+              ["6", "Saltos"],
+            ].map(([v, l]) => (
+              <View key={l} style={{ flex: 1, gap: 2 }}>
+                <T s={17} w="600" num>{v}</T>
+                <T s={12} c={color.text2}>{l}</T>
               </View>
-              <View style={styles.timeRow}>
-                <View style={styles.timeCell}>
-                  <Icon name="activity" size={16} tint={color.text2} />
-                  <View>
-                    <Txt variant="caption" tone="text2">Em movimento</Txt>
-                    <Txt variant="headline" tabular>{clock(ride.movingTime)}</Txt>
-                  </View>
-                </View>
-                <View style={styles.timeCell}>
-                  <Icon name="clock" size={16} tint={color.text2} />
-                  <View>
-                    <Txt variant="caption" tone="text2">Gravação total</Txt>
-                    <Txt variant="headline" tabular>{clock(ride.totalTime)}</Txt>
-                  </View>
-                </View>
-              </View>
-              <Txt variant="caption" tone="text3">
-                {ride.trackTime !== null
-                  ? "O tempo na pista conta só entre a partida e a meta. O que gravaste antes e depois não entra."
-                  : "Sem pista reconhecida. Podes criar uma a partir desta gravação."}
-              </Txt>
-            </Animated.View>
+            ))}
+          </View>
+        </Rise>
 
-            <Animated.View entering={enter(2)} style={styles.grid}>
-              {[
-                { label: "Distância", to: ride.distanceKm, d: 1, unit: "km" },
-                { label: "Desnível", to: ride.dropM, d: 0, unit: "m", prefix: "−" },
-                { label: "Vel. máxima", to: ride.maxSpeed, d: 1, unit: "km/h" },
-                { label: "Vel. média", to: ride.avgSpeed, d: 1, unit: "km/h" },
-              ].map((m, i) => (
-                <View key={m.label} style={[styles.metric, i % 2 === 1 && styles.metricRight, i > 1 && styles.metricBottom]}>
-                  <Txt variant="caption" tone="text2">{m.label}</Txt>
-                  <View style={styles.inlineBase}>
-                    <CountUp to={m.to} decimals={m.d} delay={300 + i * 80} format={m.prefix ? (n) => `${m.prefix}${Math.round(n)}` : undefined} />
-                    <Txt variant="footnote" tone="text2">{m.unit}</Txt>
-                  </View>
-                </View>
-              ))}
-            </Animated.View>
+        {track && (
+          <>
+            <View style={[kit.pad, { paddingTop: 32 }]}>
+              <H2 right={<T s={13} c={color.text2}>ao longo da descida</T>}>Fantasma</H2>
+              <Seg
+                value={ghost}
+                onChange={setGhost}
+                bg={color.surface}
+                style={{ marginTop: 14 }}
+                options={[
+                  { value: "best", label: `O teu melhor · ${clock(best, true)}` },
+                  { value: "rival", label: "Tiago F. · 3:24,9" },
+                ]}
+              />
+              <GhostChart width={width - 32} mine={mine} />
+            </View>
 
-            <Animated.View entering={enter(3)} style={styles.chartCard}>
-              <View style={styles.chartHead}>
-                <Txt variant="headline">{chart === "speed" ? "Velocidade" : "Altitude"}</Txt>
-                <Segmented
-                  style={{ width: 180 }}
-                  value={chart}
-                  onChange={setChart}
-                  options={[
-                    { value: "speed", label: "Velocidade" },
-                    { value: "altitude", label: "Altitude" },
-                  ]}
-                />
-              </View>
-              <Animated.View key={chart} entering={FadeIn.duration(250)}>
-                <AreaChart
-                  values={chart === "speed" ? ride.speed : ride.altitude}
-                  width={inner}
-                  height={160}
-                  tint={chart === "speed" ? color.accent : "#7FB6FF"}
-                  format={(v) => (chart === "speed" ? `${num(v)} km/h` : `${Math.round(v)} m`)}
-                  axisLabel={(f) => `${num(f * ride.distanceKm, 2)} km`}
-                  markers={fractions}
-                />
-              </Animated.View>
-              <Txt variant="caption" tone="text3">Arrasta no gráfico para ler os valores. As linhas marcam os setores.</Txt>
-            </Animated.View>
-
-            {track && ride.sectorTimes.length > 0 && (
-              <Animated.View entering={enter(4)} style={{ gap: space.sm }}>
-                <SectionHeader title="Setores" />
-                <View style={[cardStyle.card, { paddingVertical: 4 }]}>
-                  {track.sectors.map((s, i) => {
-                    const t = ride.sectorTimes[i];
-                    const b = ride.sectorBest[i];
-                    const diff = Math.round((t - b) * 10) / 10;
-                    return (
-                      <View key={s.name} style={[styles.sector, i > 0 && styles.sectorLine]}>
-                        <View style={styles.sectorIdx}>
-                          <Txt variant="footnote" tabular style={{ fontWeight: "700" }}>{i + 1}</Txt>
-                        </View>
-                        <View style={{ flex: 1, gap: 6 }}>
-                          <View style={styles.sectorTop}>
-                            <Txt variant="headline" numberOfLines={1} style={{ flex: 1 }}>{s.name}</Txt>
-                            <Txt variant="headline" tabular>{clock(t, true)}</Txt>
-                          </View>
-                          <View style={styles.sectorBarTrack}>
-                            <Animated.View
-                              entering={FadeIn.delay(500 + i * 90)}
-                              style={[styles.sectorBar, { width: `${(t / maxSector) * 100}%`, backgroundColor: diff <= 0 ? color.success : color.surface3 }]}
-                            />
-                            <View style={[styles.bestMark, { left: `${(b / maxSector) * 100}%` }]} />
-                          </View>
-                          <View style={styles.sectorTop}>
-                            <Txt variant="caption" tone="text3" style={{ flex: 1 }}>{s.features.join(" · ")}</Txt>
-                            <Txt variant="caption" tabular style={{ color: diff <= 0 ? color.success : color.danger }}>
-                              {delta(diff)}
-                            </Txt>
-                          </View>
+            <View style={[kit.pad, { paddingTop: 30 }]}>
+              <H2>Setores</H2>
+              <View style={{ marginTop: 12 }}>
+                {track.sectors.map((s, i) => {
+                  const d = deltas[i] ?? 0;
+                  const good = d < 0;
+                  return (
+                    <Animated.View key={s.name} entering={FadeIn.delay(300 + i * 60)} style={[styles.secRow, kit.lineTop, i === track.sectors.length - 1 && kit.lineBottom]}>
+                      <View style={{ flex: 1, gap: 6 }}>
+                        <T s={15} w="600">S{i + 1} · {s.name}</T>
+                        <View style={styles.track}>
+                          <View style={{ width: `${Math.max(12, (Math.abs(d) / maxGain) * 100)}%`, height: 4, borderRadius: 2, backgroundColor: good ? color.accent : "#58655B" }} />
                         </View>
                       </View>
-                    );
-                  })}
-                </View>
-                <Txt variant="caption" tone="text3">A marca branca é o teu melhor tempo em cada setor.</Txt>
-              </Animated.View>
-            )}
+                      <T s={16} w="600" num right style={{ width: 72 }}>{clock(ride.sectorTimes[i] ?? 0, true)}</T>
+                      <T s={15} w="700" num right c={good ? color.accent : "#A8B2AA"} style={{ width: 64 }}>{sign(d)}</T>
+                    </Animated.View>
+                  );
+                })}
+              </View>
+            </View>
+          </>
+        )}
 
-            {!track && (
-              <Animated.View entering={enter(4)} style={[cardStyle.card, styles.create]}>
-                <Icon name="flag" size={22} tint={color.accent} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Txt variant="headline">Criar pista desta gravação</Txt>
-                  <Txt variant="footnote" tone="text2">Marca a partida, a meta e os setores com pinos no mapa.</Txt>
-                </View>
-                <Badge label="Em breve" />
-              </Animated.View>
-            )}
-
-            <Animated.View entering={enter(5)} style={{ gap: space.sm }}>
-              <SectionHeader title="Bicicleta" />
-              <Tap onPress={() => push({ name: "setup" })} style={[cardStyle.card, styles.bikeRow]}>
-                <Animated.Image source={require("../../assets/bike-bronze.png")} style={styles.bikeImg} resizeMode="contain" />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Txt variant="headline">{bike.name}</Txt>
-                  <Txt variant="footnote" tone="text2" tabular>
-                    {bike.setup.frontPsi} / {bike.setup.rearPsi} psi · SAG {bike.setup.shockSag}%
-                  </Txt>
-                </View>
-                <Icon name="chevronRight" size={16} tint={color.text3} strokeWidth={2.2} />
-              </Tap>
-            </Animated.View>
-
-            <Animated.View entering={enter(6)} style={{ gap: 10, marginTop: space.sm }}>
-              <ActionButton
-                label="Partilhar descida"
-                icon="share"
-                steps={["A preparar imagem…", "A esconder início e fim do percurso…", "A criar cartão…"]}
-                task={simulate(3, { ms: 800 })}
-                successLabel="Pronto a partilhar"
-              />
-              {track && (
-                <Button label={`Ver ${track.name}`} variant="secondary" size="lg" icon="explore" onPress={() => push({ name: "track", id: track.id })} />
-              )}
-              <Txt variant="caption" tone="text3" align="center">
-                Por privacidade, os primeiros e últimos 200 m não aparecem no cartão.
-              </Txt>
-            </Animated.View>
+        <Tap onPress={() => push({ name: "assistant" })} scaleTo={0.99} feedback="select" style={[styles.ask, kit.lineTop]}>
+          <View style={styles.lou}>
+            <Lou size={34} />
           </View>
-        </>
-      )}
-    </StackScreen>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T s={15} w="600">{track ? `Onde perco tempo no S${Math.max(1, deltas.indexOf(Math.max(...deltas)) + 1)}?` : "Como correu o passeio?"}</T>
+            <T s={13} c={color.text2}>Pergunta ao Lou</T>
+          </View>
+          <Ico n="chevron" size={14} c={color.text2} />
+        </Tap>
+      </Page>
+
+      <View pointerEvents="box-none" style={[kit.bar, { top: top + 10 }]}>
+        <Round n="back" label="Voltar" onPress={pop} iconSize={20} />
+        <Round n="share" label="Partilhar" onPress={() => push({ name: "share", id: ride.id, modal: true })} />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { paddingHorizontal: layout.gutter, gap: space.xl, marginTop: -space.lg },
-  inline: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  inlineBase: { flexDirection: "row", alignItems: "baseline", gap: 4 },
-  times: { gap: space.md },
-  timeMain: { gap: 0 },
-  timeRow: { flexDirection: "row", gap: space.md, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.hairlineStrong },
-  timeCell: { flex: 1, flexDirection: "row", gap: 10, alignItems: "center" },
-  grid: { flexDirection: "row", flexWrap: "wrap" },
-  metric: { width: "50%", paddingVertical: space.md, paddingRight: space.md, gap: 4 },
-  metricRight: { paddingLeft: space.md, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: color.hairlineStrong },
-  metricBottom: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hairlineStrong },
-  chartCard: { gap: space.sm },
-  chartHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 },
-  sector: { flexDirection: "row", gap: 12, padding: space.md, alignItems: "flex-start" },
-  sectorLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hairline },
-  sectorIdx: { width: 28, height: 28, borderRadius: 14, backgroundColor: color.surface2, alignItems: "center", justifyContent: "center" },
-  sectorTop: { flexDirection: "row", alignItems: "center", gap: 8 },
-  sectorBarTrack: { height: 6, borderRadius: 3, backgroundColor: color.surface2 },
-  sectorBar: { height: 6, borderRadius: 3 },
-  bestMark: { position: "absolute", top: -3, width: 2.5, height: 12, borderRadius: 1, backgroundColor: color.text, marginLeft: -1 },
-  create: { flexDirection: "row", alignItems: "center", gap: 12, padding: space.md },
-  bikeRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: space.sm, paddingRight: space.md },
-  bikeImg: { width: 88, height: 52 },
+  inline: { flexDirection: "row", alignItems: "center", gap: 8 },
+  timeRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 6 },
+  legend: { position: "absolute", left: 16, bottom: 14, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: color.bg, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 12 },
+  secRow: { flexDirection: "row", alignItems: "center", height: 62 },
+  track: { width: 120, height: 4, borderRadius: 2, backgroundColor: color.hairline },
+  ask: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 28, marginHorizontal: 16, paddingVertical: 14 },
+  lou: { width: 40, height: 40, borderRadius: 20, backgroundColor: color.surface, alignItems: "center", justifyContent: "center" },
 });
