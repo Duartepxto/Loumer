@@ -108,7 +108,7 @@ export function ProfileScreen() {
                   <Txt variant="headline">{t.name}</Txt>
                   <Txt variant="caption" tone="text2">{i === 0 ? "Hoje" : i === 1 ? "Ontem" : "26 nov."}</Txt>
                 </View>
-                <Txt variant="headline" tabular>{clock(t.record.time + 9.8 + i * 3.1, true)}</Txt>
+                <Txt variant="headline" tabular>{clock((t.record?.time ?? 0) + 9.8 + i * 3.1, true)}</Txt>
               </Tap>
             ))}
           </View>

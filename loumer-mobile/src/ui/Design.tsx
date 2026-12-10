@@ -32,7 +32,7 @@ export function Pill({ label, on, onPress, children, accessibilityLabel }: { lab
 }
 
 /** Segmentado: o thumb desliza para a opção escolhida. */
-export function Seg<T extends string>({ value, options, onChange, style }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; style?: StyleProp<ViewStyle> }) {
+export function Seg<T extends string>({ value, options, onChange, style, bg = color.bg }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; style?: StyleProp<ViewStyle>; bg?: string }) {
   const [w, setW] = useState(0);
   const index = Math.max(0, options.findIndex((o) => o.value === value));
   const seg = (w - 6) / options.length;
@@ -42,7 +42,7 @@ export function Seg<T extends string>({ value, options, onChange, style }: { val
   }, [index, seg, w, x]);
   const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
-    <View style={[styles.seg, style]} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist">
+    <View style={[styles.seg, { backgroundColor: bg }, style]} onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist">
       {w > 0 && <Animated.View style={[styles.thumb, { width: seg }, thumb]} />}
       {options.map((o) => {
         const on = o.value === value;

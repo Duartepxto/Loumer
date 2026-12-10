@@ -7,10 +7,38 @@ export type ViewNode = ComponentRef<typeof View>;
 
 export type TabName = "home" | "explore" | "record" | "activity" | "profile";
 
-export type Route =
-  | { name: "ride"; id: string }
-  | { name: "track"; id: string }
-  | { name: "setup" };
+/** Ecrãs que abrem por cima dos separadores. */
+export type ScreenName =
+  | "ride"
+  | "track"
+  | "setup"
+  | "share"
+  | "report"
+  | "pro"
+  | "plans"
+  | "payment"
+  | "paymentPending"
+  | "subscription"
+  | "payments"
+  | "settings"
+  | "offlineMaps"
+  | "editProfile"
+  | "rider"
+  | "friends"
+  | "garage"
+  | "addBike"
+  | "achievement"
+  | "weather"
+  | "notifications"
+  | "assistant"
+  | "entry"
+  | "emailLogin"
+  | "gpsPermission"
+  | "noGps"
+  | "noNetwork";
+
+/** `id` diz qual pista, descida ou rider; `modal` faz o ecrã subir de baixo em vez de vir da direita. */
+export type Route = { name: ScreenName; id?: string; modal?: boolean };
 
 /** Retângulo no ecrã, relativo à raiz da app. */
 export type Rect = { x: number; y: number; w: number; h: number };

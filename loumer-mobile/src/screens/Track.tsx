@@ -1,288 +1,408 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
-import { clock, elevationProfile, leaderboard, maxGrade, mudRisk, num, today, trackAccess, trackById, type Access, type Feature, type LeaderRow, type LeaderScope, type MudRisk, type Report } from "../data/demo";
-import { coords, openDirections } from "../nav/directions";
-import { stagger } from "../theme/motion";
-import { color, difficulty, layout, radius, space } from "../theme/tokens";
-import { ActionButton, simulate } from "../ui/ActionButton";
-import { Button } from "../ui/Button";
-import { AreaChart } from "../ui/Chart";
-import { Badge, Chip, DemoTag, DifficultyDot, SectionHeader, Segmented } from "../ui/Controls";
-import { Icon, type IconName } from "../ui/Icon";
-import { StackScreen } from "../ui/Screen";
-import { Sheet } from "../ui/Sheet";
-import { TrackTile } from "../ui/Trace";
-import { Txt } from "../ui/Txt";
+import Animated, { useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
+import Svg, { Circle, G, Line, Path, Text as SvgText } from "react-native-svg";
+import { trackExtras, type Board } from "../data/design";
+import { clock, num, rides, trackById, trackGround, type LeaderScope, type Track } from "../data/demo";
+import { openDirections } from "../nav/directions";
+import { useNav } from "../nav/nav";
+import { designEase, rise } from "../theme/motion";
+import { color, difficulty } from "../theme/tokens";
+import { Seg } from "../ui/Design";
+import { DifficultyMark } from "../ui/DifficultyMark";
+import { Avatar, Demo, H2, Ico, Page, ProTag, Rise, Round, Row, T, Toast, styles as kit } from "../ui/Kit";
+import { MapTiles } from "../ui/MapTiles";
+import { useTopInset } from "../ui/Screen";
+import { Tap } from "../ui/Tap";
+import { DrawPath, regionFor } from "../ui/Trace";
 
-const featureIcon: Record<Feature, IconName> = {
-  Pedras: "rock",
-  Raízes: "tree",
-  Saltos: "bolt",
-  "Curvas apertadas": "explore",
-  Rápido: "speed",
-  Técnico: "wrench",
-  Drop: "descent",
-  Lama: "alert",
-};
+const HERO = 366;
+const groundTint = { Seco: color.success, Húmido: color.accent, Lama: color.mud } as const;
+const groundFem = { Seco: "Seca", Húmido: "Húmida", Lama: "Lama" } as const;
 
-const reportIcon: Record<Report["kind"], IconName> = { tree: "tree", mud: "alert", rock: "rock", ok: "check" };
-
-const groundLabel = { seco: "Piso seco", húmido: "Piso húmido", lama: "Lama" } as const;
-const riskTone: Record<MudRisk, { color: string; soft: string }> = {
-  baixo: { color: color.success, soft: color.successSoft },
-  médio: { color: color.warning, soft: color.warningSoft },
-  alto: { color: color.danger, soft: color.dangerSoft },
-};
-const accessIcon: Record<Access["kind"], IconName> = { pedal: "bike", estrada: "mountain", empurrar: "people" };
-const accessLabel: Record<Access["kind"], string> = { pedal: "A pedalar", estrada: "Pela estrada", empurrar: "A pé" };
-
-/** Linha da classificação. A tua linha fica destacada e mostra a diferença para o 1.º. */
-function LeaderLine({ row, leader, first }: { row: LeaderRow; leader: number; first: boolean }) {
+/** Mapa do topo: o traçado desenha-se, com os pontos dos setores, a partida e a meta. */
+function Hero({ track, width }: { track: Track; width: number }) {
+  const region = useMemo(() => regionFor(track.points, width / HERO, 0.22), [track.points, width]);
+  const k = region.w / width;
+  const pts = track.points;
+  const marks = track.sectors.slice(1).map((s) => pts[s.from]);
+  const labels = track.sectors.map((s) => pts[Math.round((s.from + s.to) / 2)]);
+  const start = pts[0];
+  const end = pts[pts.length - 1];
   return (
-    <View style={[styles.lead, !first && styles.topLine, row.me && styles.leadMe]}>
-      <Txt variant="headline" tabular style={{ width: 24, color: row.pos === 1 ? color.warning : color.text2 }}>{row.pos}</Txt>
-      <View style={styles.leadAvatar}>
-        <Txt variant="footnote" style={{ fontWeight: "700" }}>{row.name[0]}</Txt>
-      </View>
-      <View style={{ flex: 1 }}>
-        <Txt variant="headline">{row.me ? "Tu" : row.name}</Txt>
-        <Txt variant="caption" tone="text3">{row.friend ? "Amigo · " : ""}{row.when}</Txt>
-      </View>
-      <View style={{ alignItems: "flex-end" }}>
-        <Txt variant="headline" tabular>{clock(row.time, true)}</Txt>
-        {row.pos > 1 && <Txt variant="caption" tone="text3" tabular>+{num(row.time - leader)} s</Txt>}
-      </View>
+    <View style={{ height: HERO, backgroundColor: color.mapBg, overflow: "hidden" }}>
+      <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} veil={0.55} />
+      <Svg width={width} height={HERO} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={StyleSheet.absoluteFill} accessibilityLabel={`Traçado da ${track.name} no mapa`}>
+        <DrawPath points={pts} tint={color.bg} width={11 * k} ms={1400} delay={150} />
+        <DrawPath points={pts} tint={color.text} width={5.5 * k} ms={1400} delay={150} />
+        {marks.map((p, i) => (
+          <Circle key={i} cx={p[0]} cy={p[1]} r={3 * k} fill={color.bg} stroke={color.text} strokeWidth={2 * k} />
+        ))}
+        <Circle cx={start[0]} cy={start[1]} r={8 * k} fill={color.bg} stroke={color.text} strokeWidth={3 * k} />
+        <Circle cx={end[0]} cy={end[1]} r={8 * k} fill={color.text} stroke={color.bg} strokeWidth={3 * k} />
+        {labels.map((p, i) => (
+          <G key={i}>
+            <SvgText x={p[0] + 9 * k} y={p[1] - 4 * k} fontSize={10 * k} fontWeight="700" fontFamily="Inter_700Bold" stroke={color.bg} strokeWidth={3 * k} fill={color.bg}>
+              S{i + 1}
+            </SvgText>
+            <SvgText x={p[0] + 9 * k} y={p[1] - 4 * k} fontSize={10 * k} fontWeight="700" fontFamily="Inter_700Bold" fill={color.support}>
+              S{i + 1}
+            </SvgText>
+          </G>
+        ))}
+      </Svg>
     </View>
   );
 }
 
-const enter = (i: number) => FadeInDown.delay(200 + i * stagger * 1.6).duration(420);
-
-const kinds = [
-  { kind: "tree" as const, label: "Árvore caída" },
-  { kind: "mud" as const, label: "Lama" },
-  { kind: "rock" as const, label: "Pedras soltas" },
-  { kind: "ok" as const, label: "Em boas condições" },
-];
-
-export function TrackScreen({ id }: { id: string }) {
-  const track = trackById(id);
-  const d = difficulty[track.difficulty];
-  const { width } = useWindowDimensions();
-  const [reportOpen, setReportOpen] = useState(false);
-  const [kind, setKind] = useState<Report["kind"]>("tree");
-  const [sector, setSector] = useState(0);
-  const inner = width - layout.gutter * 2;
-  const profile = elevationProfile(track.points);
-  const marks = track.sectors.slice(1).map((s) => s.from);
-  const fractions = marks.map((m) => m / (track.points.length - 1));
-  const [scope, setScope] = useState<LeaderScope>("geral");
-  const board = leaderboard(track, scope);
-  const top = board.slice(0, 5);
-  const meRow = board.find((r) => r.me);
-  const risk = mudRisk(track);
-  const access = trackAccess[track.id];
-
+/** Barras do risco de lama: 5 traços, os acesos crescem da esquerda. */
+function MudBars({ level }: { level: number }) {
+  const g = useSharedValue(0);
+  useEffect(() => {
+    g.value = withDelay(800, withTiming(1, { duration: 600, easing: designEase }));
+  }, [g]);
+  const grow = useAnimatedStyle(() => ({ transform: [{ scaleX: g.value }] }));
+  const tint = level <= 1 ? color.success : level <= 3 ? color.accent : color.mud;
   return (
-    <StackScreen title={track.name} threshold={300} right={<DemoTag label="Demo" />}>
-      {() => (
-        <>
-          <View style={{ height: 340 }}>
-            <TrackTile points={track.points} width={width} height={340} sectorMarks={marks} delay={250} attribution={96} tint={d.color === "#E6E9EB" ? color.accent : d.color} />
-            <LinearGradient colors={["rgba(10,13,15,0.7)", "rgba(10,13,15,0)"]} style={[StyleSheet.absoluteFill, { height: 120 }]} pointerEvents="none" />
-            <LinearGradient colors={["rgba(10,13,15,0)", color.bg]} style={[StyleSheet.absoluteFill, { top: 250 }]} pointerEvents="none" />
-          </View>
-
-          <View style={styles.body}>
-            <Animated.View entering={enter(0)} style={{ gap: 6 }}>
-              <View style={styles.inline}>
-                <DifficultyDot tint={d.color} />
-                <Txt variant="footnote" tone="text2">{d.label} · {track.discipline} · {track.riders} riders</Txt>
-              </View>
-              <Txt variant="largeTitle">{track.name}</Txt>
-            </Animated.View>
-
-            {/* Números: sem caixa, separados por linhas finas. */}
-            <Animated.View entering={enter(1)} style={styles.stats}>
-              {[
-                ["Distância", `${num(track.lengthKm)} km`],
-                ["Desnível", `−${track.dropM} m`],
-                ["Incl. máx.", `${maxGrade(track)}%`],
-                ["Recorde", clock(track.record.time, true)],
-              ].map(([l, v], i) => (
-                <View key={l} style={[styles.stat, i > 0 ? styles.statLine : { paddingLeft: 0 }]}>
-                  <Txt variant="caption" tone="text2">{l}</Txt>
-                  <Txt variant="headline" tabular>{v}</Txt>
-                </View>
-              ))}
-            </Animated.View>
-
-            {/* Condições de hoje: o que importa antes de subir. */}
-            <Animated.View entering={enter(2)} style={{ gap: space.sm }}>
-              <SectionHeader title="Condições" action="Relatar" onAction={() => setReportOpen(true)} />
-              <View style={styles.today}>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Txt variant="headline">{groundLabel[today.ground]}</Txt>
-                  <Txt variant="footnote" tone="text2">
-                    {today.dryDays > 0 ? `Sem chuva há ${today.dryDays} dias` : "Choveu hoje"} · {today.tempC}°
-                  </Txt>
-                </View>
-                <View style={[styles.risk, { backgroundColor: riskTone[risk].soft }]}>
-                  <View style={[styles.riskDot, { backgroundColor: riskTone[risk].color }]} />
-                  <Txt variant="footnote" style={{ fontWeight: "700", color: riskTone[risk].color }}>Lama: {risk}</Txt>
-                </View>
-              </View>
-              {track.reports.map((r) => (
-                <View key={r.text} style={[styles.row, !r.fresh && { opacity: 0.6 }]}>
-                  <View style={[styles.reportIcon, { backgroundColor: r.kind === "ok" ? color.successSoft : color.warningSoft }]}>
-                    <Icon name={reportIcon[r.kind]} size={17} tint={r.kind === "ok" ? color.success : color.warning} />
-                  </View>
-                  <View style={{ flex: 1, gap: 3 }}>
-                    <Txt variant="footnote" tone="text3">
-                      <Txt variant="footnote" style={{ fontWeight: "700", color: color.text }}>Setor {r.sector + 1}</Txt> · {r.by} · {r.ago}
-                    </Txt>
-                    <Txt variant="callout">{r.text}</Txt>
-                    {!r.fresh && <Badge label="Pode já não estar atual" />}
-                  </View>
-                </View>
-              ))}
-              {!track.reports.length && (
-                <Txt variant="footnote" tone="text2">Sem relatos nos últimos 7 dias.</Txt>
-              )}
-            </Animated.View>
-
-            <Animated.View entering={enter(3)} style={{ gap: space.sm }}>
-              <SectionHeader title="Perfil de altitude" />
-              <AreaChart values={profile} width={inner} height={130} tint="#7FB6FF" format={(v) => `${Math.round(v)} m`} axisLabel={(f) => `${num(f * track.lengthKm, 2)} km`} markers={fractions} />
-            </Animated.View>
-
-            <Animated.View entering={enter(4)} style={{ gap: 2 }}>
-              <SectionHeader title="Setores" />
-              {track.sectors.map((s, i) => (
-                <View key={s.name} style={[styles.row, i > 0 && styles.topLine]}>
-                  <View style={styles.sectorIdx}>
-                    <Txt variant="footnote" tabular style={{ fontWeight: "700" }}>{i + 1}</Txt>
-                  </View>
-                  <View style={{ flex: 1, gap: 8 }}>
-                    <Txt variant="headline">{s.name}</Txt>
-                    <View style={styles.features}>
-                      {s.features.map((f) => (
-                        <View key={f} style={styles.feature}>
-                          <Icon name={featureIcon[f]} size={13} tint={color.text2} strokeWidth={2} />
-                          <Txt variant="caption" tone="text2">{f}</Txt>
-                        </View>
-                      ))}
-                    </View>
-                  </View>
-                </View>
-              ))}
-            </Animated.View>
-
-            {/* Classificação: geral, amigos ou só esta semana. */}
-            <Animated.View entering={enter(5)} style={{ gap: space.sm }}>
-              <SectionHeader title="Classificação" />
-              <Segmented
-                value={scope}
-                onChange={setScope}
-                options={[
-                  { value: "geral", label: "Geral" },
-                  { value: "amigos", label: "Amigos" },
-                  { value: "semana", label: "Esta semana" },
-                ]}
-              />
-              <View>
-                {top.map((r, i) => (
-                  <LeaderLine key={`${scope}-${r.name}`} row={r} leader={board[0].time} first={i === 0} />
-                ))}
-                {meRow && !top.includes(meRow) && (
-                  <>
-                    <View style={styles.gap}><Txt variant="caption" tone="text3">⋯</Txt></View>
-                    <LeaderLine row={meRow} leader={board[0].time} first={false} />
-                  </>
-                )}
-                {!board.length && <Txt variant="footnote" tone="text2">Ninguém desceu esta semana.</Txt>}
-              </View>
-            </Animated.View>
-
-            {/* Como chegar à partida. */}
-            <Animated.View entering={enter(6)} style={{ gap: space.sm }}>
-              <SectionHeader title="Acesso" />
-              <View style={styles.row}>
-                <View style={styles.reportIcon}>
-                  <Icon name={accessIcon[access.kind]} size={17} tint={color.text} />
-                </View>
-                <View style={{ flex: 1, gap: 4 }}>
-                  <Txt variant="headline">{accessLabel[access.kind]} · {num(access.climbKm)} km · +{access.climbM} m</Txt>
-                  <Txt variant="callout" tone="text2">{access.text}</Txt>
-                  <Txt variant="footnote" tone="text3">Estacionar: {access.parking}</Txt>
-                  <Txt variant="footnote" tone="text3" tabular>Partida: {coords(track.points[0][0], track.points[0][1])}</Txt>
-                </View>
-              </View>
-              <Button label="Direções para a partida" icon="distance" variant="secondary" onPress={() => openDirections(track.points[0][0], track.points[0][1])} />
-            </Animated.View>
-          </View>
-
-          <Sheet visible={reportOpen} onClose={() => setReportOpen(false)}>
-            <View style={{ gap: space.lg }}>
-              <View style={{ gap: 4 }}>
-                <Txt variant="title2">Relatar condição</Txt>
-                <Txt variant="callout" tone="text2">Ajuda quem vai descer a seguir. Os relatos deixam de contar como recentes ao fim de 7 dias.</Txt>
-              </View>
-              <View style={styles.wrap}>
-                {kinds.map((k) => (
-                  <Chip key={k.kind} label={k.label} icon={reportIcon[k.kind]} selected={kind === k.kind} onPress={() => setKind(k.kind)} />
-                ))}
-              </View>
-              <View style={{ gap: 8 }}>
-                <Txt variant="subhead" tone="text2">Onde?</Txt>
-                <View style={styles.wrap}>
-                  {track.sectors.map((s, i) => (
-                    <Chip key={s.name} label={`${i + 1} · ${s.name}`} selected={sector === i} onPress={() => setSector(i)} />
-                  ))}
-                </View>
-              </View>
-              <Animated.View entering={FadeIn}>
-                <ActionButton
-                  label="Publicar relato"
-                  icon="check"
-                  steps={["A anexar localização…", "A guardar relato…"]}
-                  task={simulate(2, { ms: 700 })}
-                  successLabel="Guardado neste telemóvel"
-                  resetAfter={null}
-                  onSuccess={() => setTimeout(() => setReportOpen(false), 1300)}
-                />
-              </Animated.View>
-              <Txt variant="caption" tone="text3" align="center">
-                Demonstração: ainda não há partilha entre utilizadores.
-              </Txt>
-            </View>
-          </Sheet>
-        </>
+    <View style={{ flexDirection: "row", gap: 4 }} accessibilityLabel={`Risco de lama ${level <= 1 ? "baixo" : level <= 3 ? "médio" : "alto"}, ${level} em 5`}>
+      {[0, 1, 2, 3, 4].map((i) =>
+        i < level ? (
+          <Animated.View key={i} style={[styles.bar, { backgroundColor: tint, transformOrigin: "left" }, grow]} />
+        ) : (
+          <View key={i} style={[styles.bar, { backgroundColor: color.surface3 }]} />
+        ),
       )}
-    </StackScreen>
+    </View>
   );
 }
 
+/** Perfil de altitude do design, desenhado à largura do ecrã, com o setor mais inclinado a amarelo. */
+function Profile({ width, steep }: { width: number; steep: { sector: number; grade: number } }) {
+  const h = (width * 150) / 358;
+  const line = "M0 18 C30 22 50 30 80 36 S120 44 150 52 S190 70 215 88 S250 104 270 108 S310 114 358 120";
+  const steepD = "M150 52 S190 70 215 88 S250 104 270 108";
+  const xs = [34, 108, 204, 306];
+  return (
+    <Svg width={width} height={h} viewBox="0 0 358 150" style={{ marginTop: 16 }} accessibilityLabel="Perfil de altitude, mais inclinado no setor 3">
+      <G stroke={color.hairline} strokeWidth={1}>
+        {[20, 70, 120].map((y) => (
+          <Line key={y} x1={0} y1={y} x2={358} y2={y} />
+        ))}
+      </G>
+      <Path d={`${line} L358 130 L0 130 Z`} fill="#19201B" />
+      <AnimatedLine d={line} />
+      <Path d={steepD} fill="none" stroke={color.accent} strokeWidth={2.5} />
+      <G stroke="#333E36" strokeDasharray="2 3">
+        {[80, 150, 270].map((x) => (
+          <Line key={x} x1={x} y1={0} x2={x} y2={130} />
+        ))}
+      </G>
+      {xs.map((x, i) => (
+        <SvgText key={i} x={x} y={146} fontSize={11} fontWeight="600" fontFamily="Inter_600SemiBold" fill={i === steep.sector ? color.accent : color.text2}>
+          {i === steep.sector ? `S${i + 1} · ${steep.grade}%` : `S${i + 1}`}
+        </SvgText>
+      ))}
+    </Svg>
+  );
+}
+
+const APath = Animated.createAnimatedComponent(Path);
+function AnimatedLine({ d }: { d: string }) {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = withDelay(300, withTiming(1, { duration: 1400, easing: designEase }));
+  }, [p]);
+  return <APath d={d} fill="none" stroke={color.text} strokeWidth={2} strokeDasharray="400 400" animatedProps={useAnimatedPropsDash(p)} />;
+}
+function useAnimatedPropsDash(p: SharedValue<number>) {
+  return useAnimatedProps(() => ({ strokeDashoffset: 400 * (1 - p.value) }));
+}
+
+/** Linha da classificação. A tua fica num fundo mais claro, a ocupar a largura toda. */
+function BoardRow({ r, i, onPress }: { r: Exclude<Board, "sep">; i: number; onPress: () => void }) {
+  const me = !!r.me;
+  return (
+    <Animated.View entering={rise(i)}>
+      <Tap
+        onPress={onPress}
+        scaleTo={0.99}
+        feedback="select"
+        style={[
+          styles.lead,
+          { height: me ? 60 : 56 },
+          i > 0 && !me && kit.lineTop,
+          me && { backgroundColor: color.surface, marginHorizontal: -16, paddingHorizontal: 16 },
+        ]}
+      >
+        <T s={15} w="700" num c={r.rank === "1" ? color.accent : me ? color.text : color.text2} style={{ width: 22 }}>
+          {r.rank}
+        </T>
+        <Avatar ini={r.ini} me={me} />
+        <View style={{ flex: 1 }}>
+          <T s={15} w="600">{r.name}</T>
+          <T s={12} num c={me ? color.accent : color.text2}>{r.sub}</T>
+        </View>
+        <T s={16} w="700" num>{r.time}</T>
+      </Tap>
+    </Animated.View>
+  );
+}
+
+/** Pista nova, sem tempos: a classificação fica por preencher e o convite é ser o primeiro. */
+function NoTimes({ track }: { track: Track }) {
+  const d = difficulty[track.difficulty];
+  const ghost = [50, 42, 34, 26];
+  return (
+    <Page right={<Demo />} backBg="transparent" footer={
+      <Rise i={5}>
+        <Tap onPress={() => openDirections(track.points[0][0], track.points[0][1])} scaleTo={0.96} style={styles.ghostBtn}>
+          <T s={16} w="600">Como chegar à partida</T>
+        </Tap>
+      </Rise>
+    } tabBar={false}>
+      <View style={kit.pad}>
+        <Rise style={styles.inline}>
+          <DifficultyMark level={track.difficulty} size={12} />
+          <T s={14} c={color.text2}>{d.short} · {track.discipline.toLowerCase()} · {track.zone}</T>
+        </Rise>
+        <Rise i={1}>
+          <T s={34} w="800" ls={-0.035} style={{ marginTop: 6 }}>{track.name}</T>
+        </Rise>
+        <Rise i={2} style={styles.grid3}>
+          {[[`${num(track.lengthKm)} km`, "Distância"], [`−${track.dropM} m`, "Desnível"], ["—", "Recorde"]].map(([v, l], i) => (
+            <View key={l} style={{ flex: 1, gap: 2 }}>
+              <T s={22} w="800" num c={i === 2 ? color.text2 : color.text}>{v}</T>
+              <T s={12} c={color.text2}>{l}</T>
+            </View>
+          ))}
+        </Rise>
+        <Rise i={3}>
+          <H2 style={{ marginTop: 30 }}>Classificação</H2>
+        </Rise>
+        <Rise i={4} style={{ marginTop: 10 }}>
+          {ghost.map((w, i) => (
+            <View key={i} style={[styles.lead, { height: 56 }, i > 0 && { borderTopWidth: 1, borderTopColor: color.surface }]}>
+              <T s={15} w="700" num c={i === 0 ? color.accent : "#2B352E"} style={{ width: 22 }}>{i + 1}</T>
+              <View style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderStyle: "dashed", borderColor: i === 0 ? color.accent : "#2B352E" }} />
+              <View style={{ flex: 1 }}>
+                <View style={{ height: 10, borderRadius: 5, backgroundColor: color.surface, width: `${w * 2}%`, maxWidth: "100%" }} />
+              </View>
+              <T s={16} w="700" num c="#2B352E">–:––,–</T>
+            </View>
+          ))}
+        </Rise>
+        <Rise i={5} style={{ alignItems: "center", marginTop: 22 }}>
+          <Ico n="trophy" size={28} c={color.accent} />
+          <T s={20} w="800" center style={{ marginTop: 10 }}>Ainda ninguém tem tempo aqui</T>
+          <T s={15} lh={22} c={color.support} center style={{ marginTop: 6 }}>A primeira descida fica com a coroa. Pista nova, aberta em novembro.</T>
+        </Rise>
+      </View>
+    </Page>
+  );
+}
+
+export function TrackScreen({ id }: { id: string }) {
+  const track = trackById(id);
+  if (!track.record) return <NoTimes track={track} />;
+  return <TrackPage track={track} />;
+}
+
+function TrackPage({ track }: { track: Track }) {
+  const { push } = useNav();
+  const { width } = useWindowDimensions();
+  const top = useTopInset();
+  const x = trackExtras(track);
+  const d = difficulty[track.difficulty];
+  const [scope, setScope] = useState<LeaderScope>("geral");
+  const [saved, setSaved] = useState(false);
+  const [toast, setToast] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const ground = trackGround(track);
+  const myRide = rides.find((r) => r.trackId === track.id);
+  const inner = width - 32;
+
+  const toggleSave = () => {
+    clearTimeout(timer.current);
+    const next = !saved;
+    setSaved(next);
+    setToast(next);
+    if (next) timer.current = setTimeout(() => setToast(false), 2100);
+  };
+
+  return (
+    <View style={kit.fill}>
+      <Page back={false} padTop={false}>
+        <Hero track={track} width={width} />
+
+        <Rise i={2} style={styles.header}>
+          <View style={styles.inline}>
+            <DifficultyMark level={track.difficulty} size={12} />
+            <T s={13} w="600">{d.short}</T>
+            <T s={13} w="600" c={color.text2}>· {track.discipline} · {track.zone}</T>
+            <View style={{ marginLeft: "auto" }}>
+              <Demo />
+            </View>
+          </View>
+          <T s={34} w="800" ls={-0.035} lh={36} accessibilityRole="header">{track.name}</T>
+        </Rise>
+
+        <Rise i={3} style={[styles.grid3, kit.pad, { marginTop: 22 }]}>
+          {[[num(track.lengthKm), " km", "Distância"], [`−${track.dropM}`, " m", "Desnível"], [String(x.grade), " %", "Inclinação média"]].map(([v, u, l]) => (
+            <View key={l} style={{ flex: 1, gap: 2 }}>
+              <T s={26} w="800" ls={-0.03} num>
+                {v}
+                <T s={15} w="600" c={color.text2}>{u}</T>
+              </T>
+              <T s={12} c={color.text2}>{l}</T>
+            </View>
+          ))}
+        </Rise>
+
+        <Rise i={4} style={[kit.pad, { marginTop: 20 }]}>
+          <Row h={54} icon={<Ico n="trophy" c={color.accent} />} title={<View style={styles.inline}><T s={15}>Recorde</T><T s={13} c={color.text2}>{x.recordSub}</T></View>} right={<T s={17} w="700" num>{clock(track.record!.time, true)}</T>} style={kit.lineTop} last={!x.myBest} />
+          {x.myBest && (
+            <Row h={54} icon={<Ico n="stopwatch" c={color.text2} />} title={<View style={styles.inline}><T s={15}>O teu melhor</T><T s={13} c={color.text2}>{x.myBest.sub}</T></View>} right={<T s={17} w="700" num>{x.myBest.time}</T>} last onPress={myRide ? () => push({ name: "ride", id: myRide.id }) : undefined} />
+          )}
+        </Rise>
+
+        <View style={[kit.pad, { paddingTop: 34 }]}>
+          <H2>Condições</H2>
+          <View style={styles.condTop}>
+            <View style={{ gap: 4 }}>
+              <T s={30} w="800" ls={-0.03} lh={30} c={groundTint[ground]}>{groundFem[ground]}</T>
+              <T s={14} c={color.support}>{x.lastRain}</T>
+            </View>
+            <View style={{ alignItems: "flex-end", gap: 8 }}>
+              <T s={12} c={color.text2}>Risco de lama</T>
+              <MudBars level={x.mud} />
+            </View>
+          </View>
+          <View style={{ marginTop: 18 }}>
+            {x.conditions.map((c, i) => (
+              <Row key={i} style={kit.lineTop} icon={<Ico n={c.icon} c={c.icon === "warn" ? color.accent : color.text2} />} title={c.title} sub={c.sub} />
+            ))}
+            <Tap onPress={() => push({ name: "report", id: track.id, modal: true })} scaleTo={0.98} feedback="select" style={[styles.link, kit.lineTop]}>
+              <T s={15} w="600" c={color.accent}>Reportar condição</T>
+            </Tap>
+          </View>
+        </View>
+
+        <View style={[kit.pad, { paddingTop: 30 }]}>
+          <H2 right={x.altitude ? <T s={13} num c={color.text2}>{x.altitude}</T> : undefined}>Perfil de altitude</H2>
+          <Profile width={inner} steep={x.steep} />
+        </View>
+
+        <View style={[kit.pad, { paddingTop: 30 }]}>
+          <H2>Setores</H2>
+          <View style={[styles.secRow, { height: undefined, marginTop: 12, paddingBottom: 8 }]}>
+            <View style={{ flex: 1 }} />
+            <T s={12} c={color.text2} right style={{ width: 70 }}>Teu</T>
+            <T s={12} c={color.text2} right style={{ width: 64 }}>Recorde</T>
+          </View>
+          {x.sectors.map((s, i) => (
+            <View key={s.name} style={[styles.secRow, kit.lineTop, i === x.sectors.length - 1 && kit.lineBottom]}>
+              <View style={{ flex: 1, gap: 1 }}>
+                <T s={15} w="600">{s.name}</T>
+                <T s={12} c={color.text2}>{s.sub}</T>
+              </View>
+              <T s={15} w="600" num right style={{ width: 70 }}>{s.mine}</T>
+              <T s={14} num right c={color.text2} style={{ width: 64 }}>{s.best}</T>
+            </View>
+          ))}
+        </View>
+
+        <View style={[kit.pad, { paddingTop: 30 }]}>
+          <H2>Classificação</H2>
+          <Seg
+            value={scope}
+            onChange={setScope}
+            bg={color.surface}
+            style={{ marginTop: 14 }}
+            options={[
+              { value: "geral", label: "Geral" },
+              { value: "amigos", label: "Amigos" },
+              { value: "semana", label: "Esta semana" },
+            ]}
+          />
+          <View key={scope} style={{ marginTop: 10 }}>
+            {x.boards[scope].map((r, i) =>
+              r === "sep" ? (
+                <T key={i} s={15} c={color.muted2} ls={0.2} center lh={28} accessibilityElementsHidden>···</T>
+              ) : (
+                <BoardRow key={i} r={r} i={i} onPress={() => (r.me && myRide ? push({ name: "ride", id: myRide.id }) : push({ name: "rider", id: r.name }))} />
+              ),
+            )}
+          </View>
+          <Tap onPress={() => push({ name: "pro", modal: true })} scaleTo={0.98} feedback="select" style={styles.full}>
+            <T s={15} w="600">Classificação completa</T>
+            <View style={styles.inline}>
+              <ProTag />
+              <Ico n="chevron" size={14} c={color.text2} />
+            </View>
+          </Tap>
+        </View>
+
+        {x.access.length > 0 && (
+          <View style={[kit.pad, { paddingTop: 26 }]}>
+            <H2>Acesso</H2>
+            <View style={{ marginTop: 10 }}>
+              {x.access.map((a, i) => (
+                <Row
+                  key={i}
+                  first={i === 0}
+                  h={64}
+                  icon={<Ico n={a.icon} size={20} c={color.support} sw={1.8} />}
+                  title={a.title}
+                  titleW="600"
+                  sub={a.sub}
+                  right={
+                    a.directions ? (
+                      <Tap onPress={() => openDirections(track.points[0][0], track.points[0][1])} scaleTo={0.94} style={styles.dirBtn}>
+                        <T s={14} w="600">Direções</T>
+                      </Tap>
+                    ) : undefined
+                  }
+                />
+              ))}
+            </View>
+          </View>
+        )}
+      </Page>
+
+      {/* Botões por cima do mapa: voltar, guardar e partilhar. */}
+      <View pointerEvents="box-none" style={[kit.bar, { top: top + 10 }]}>
+        <BackBtn />
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <Round
+            label="Guardar pista"
+            onPress={toggleSave}
+            bg={saved ? color.accent : color.surface}
+            icon={<Ico n="bookmark" c={saved ? color.onAccent : color.text} fill={saved ? color.onAccent : "none"} />}
+          />
+          <Round n="share" label="Partilhar" onPress={() => push({ name: "share", id: track.id, modal: true })} />
+        </View>
+      </View>
+      {toast && <Toast text="Guardada · disponível offline" top={top + 66} />}
+    </View>
+  );
+}
+
+function BackBtn() {
+  const { pop } = useNav();
+  return <Round n="back" label="Voltar" onPress={pop} iconSize={20} />;
+}
+
 const styles = StyleSheet.create({
-  body: { paddingHorizontal: layout.gutter, gap: space.xxl, marginTop: -space.lg, paddingBottom: space.lg },
-  inline: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  stats: { flexDirection: "row" },
-  stat: { flex: 1, gap: 2, paddingLeft: 12 },
-  statLine: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: color.hairlineStrong },
-  today: { flexDirection: "row", alignItems: "center", gap: 12 },
-  risk: { flexDirection: "row", alignItems: "center", gap: 6, height: 30, paddingHorizontal: 12, borderRadius: radius.pill },
-  riskDot: { width: 7, height: 7, borderRadius: 4 },
-  row: { flexDirection: "row", gap: 12, paddingVertical: 12 },
-  sectorIdx: { width: 28, height: 28, borderRadius: 14, backgroundColor: color.surface2, alignItems: "center", justifyContent: "center" },
-  features: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  feature: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, height: 26, borderRadius: radius.pill, backgroundColor: color.surface2 },
-  reportIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: color.surface2 },
-  topLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hairline },
-  lead: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11 },
-  leadMe: { backgroundColor: color.accentSoft, marginHorizontal: -10, paddingHorizontal: 10, borderRadius: radius.md, borderTopWidth: 0 },
-  leadAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: color.surface3, alignItems: "center", justifyContent: "center" },
-  gap: { alignItems: "center", paddingVertical: 2 },
-  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  inline: { flexDirection: "row", alignItems: "center", gap: 8 },
+  header: { paddingHorizontal: 16, paddingTop: 20, gap: 6 },
+  grid3: { flexDirection: "row", gap: 12, marginTop: 18 },
+  condTop: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 16 },
+  bar: { width: 18, height: 6, borderRadius: 3 },
+  link: { height: 48, justifyContent: "center" },
+  secRow: { flexDirection: "row", alignItems: "center", height: 54 },
+  lead: { flexDirection: "row", alignItems: "center", gap: 12 },
+  full: { height: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  dirBtn: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: color.surface3, justifyContent: "center" },
+  ghostBtn: { height: 56, borderRadius: 28, backgroundColor: color.surface3, alignItems: "center", justifyContent: "center" },
 });

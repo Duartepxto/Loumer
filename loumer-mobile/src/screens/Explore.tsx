@@ -27,7 +27,7 @@ const ZONES = 3;
 const away = (t: Track) => distanceM(ME, { x: t.points[0][0], y: t.points[0][1] });
 const sorters: Record<Sort, (a: Track, b: Track) => number> = {
   perto: (a, b) => away(a) - away(b),
-  rapidas: (a, b) => a.record.time / a.lengthKm - b.record.time / b.lengthKm,
+  rapidas: (a, b) => (a.record?.time ?? 1e9) / a.lengthKm - (b.record?.time ?? 1e9) / b.lengthKm,
   condicoes: (a, b) => ["Seco", "Húmido", "Lama"].indexOf(trackGround(a)) - ["Seco", "Húmido", "Lama"].indexOf(trackGround(b)),
 };
 
@@ -73,7 +73,7 @@ function TrackCard({ track, onClose }: { track: Track; onClose: () => void }) {
         {[
           [`${num(track.lengthKm)} km`, "Distância", color.text],
           [`−${track.dropM} m`, "Desnível", color.text],
-          [clock(track.record.time, true), "Recorde", color.text],
+          [track.record ? clock(track.record.time, true) : "—", "Recorde", track.record ? color.text : color.text2],
           [groundFem[ground], "Hoje", groundTint[ground]],
         ].map(([v, l, tint]) => (
           <View key={l} style={styles.stat}>

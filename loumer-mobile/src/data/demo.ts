@@ -32,7 +32,8 @@ export type Track = {
   sectors: Sector[];
   reports: Report[];
   riders: number;
-  record: { name: string; time: number };
+  /** Melhor tempo da pista; nulo numa pista nova onde ainda ninguém desceu. */
+  record: { name: string; time: number } | null;
   /** Zona dos montes de Braga onde fica a partida. */
   zone: "Sameiro" | "Bom Jesus" | "Monte Frio";
 };
@@ -48,17 +49,17 @@ export const tracks: Track[] = [
     expected: "3–4 min",
     points: [[674, 646], [707, 688], [762, 705], [770, 766], [831, 787], [824, 849], [868, 892], [843, 950], [874, 1000]],
     sectors: [
-      { name: "Partida rápida", from: 0, to: 2, features: ["Rápido", "Curvas apertadas"] },
-      { name: "Jardim de pedra", from: 2, to: 4, features: ["Pedras", "Técnico"] },
-      { name: "Raízes do pinhal", from: 4, to: 6, features: ["Raízes", "Drop"] },
-      { name: "Reta final", from: 6, to: 8, features: ["Saltos", "Rápido"] },
+      { name: "Arranque", from: 0, to: 2, features: ["Rápido", "Curvas apertadas"] },
+      { name: "Pedreira", from: 2, to: 4, features: ["Pedras", "Técnico"] },
+      { name: "Raízes", from: 4, to: 6, features: ["Raízes", "Drop"] },
+      { name: "Salto final", from: 6, to: 8, features: ["Saltos", "Rápido"] },
     ],
     reports: [
-      { kind: "tree", text: "Árvore caída depois do drop. Passa-se pela esquerda.", sector: 2, ago: "há 2 h", fresh: true, by: "Rita M." },
+      { kind: "tree", text: "Dá para passar pela esquerda", sector: 2, ago: "há 2 h", fresh: true, by: "Ana R." },
       { kind: "mud", text: "Lama na zona das raízes depois da chuva.", sector: 2, ago: "há 5 dias", fresh: false, by: "João P." },
     ],
     riders: 214,
-    record: { name: "Tiago S.", time: 201.4 },
+    record: { name: "Rui Machado", time: 201.4 },
     zone: "Sameiro",
   },
   {
@@ -104,8 +105,8 @@ export const tracks: Track[] = [
     name: "Trilho dos Moinhos",
     difficulty: "verde",
     discipline: "Enduro",
-    lengthKm: 1.7,
-    dropM: 150,
+    lengthKm: 2.4,
+    dropM: 160,
     expected: "6–8 min",
     points: [[429, 843], [374, 890], [369, 966], [304, 1010], [304, 1088], [242, 1133], [214, 1200]],
     sectors: [
@@ -114,7 +115,7 @@ export const tracks: Track[] = [
     ],
     reports: [],
     riders: 542,
-    record: { name: "Ana F.", time: 402.5 },
+    record: null,
     zone: "Monte Frio",
   },
   {
@@ -354,13 +355,15 @@ const riders = [
  * o teu tempo é a tua melhor descida guardada nessa pista.
  */
 export function leaderboard(track: Track, scope: LeaderScope): LeaderRow[] {
+  if (!track.record) return [];
+  const record = track.record;
   const r = seeded(track.id.length * 97 + track.riders);
   const whens = ["hoje", "ontem", "sáb.", "há 4 dias", "há 1 semana", "há 2 semanas", "em outubro"];
   const others = riders
-    .filter((p) => p.name !== track.record.name)
-    .map((p, i) => ({ ...p, time: track.record.time * (1.02 + r() * 0.22), when: whens[Math.floor(r() * whens.length)], i }));
+    .filter((p) => p.name !== record.name)
+    .map((p, i) => ({ ...p, time: record.time * (1.02 + r() * 0.22), when: whens[Math.floor(r() * whens.length)], i }));
   const all: Omit<LeaderRow, "pos">[] = [
-    { name: track.record.name, time: track.record.time, friend: riders.find((p) => p.name === track.record.name)?.friend, when: "em outubro" },
+    { name: record.name, time: record.time, friend: riders.find((p) => p.name === record.name)?.friend, when: "em outubro" },
     ...others,
   ];
   const mine = rides.filter((x) => x.trackId === track.id && x.trackTime !== null).map((x) => x.trackTime as number);

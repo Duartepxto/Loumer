@@ -19,9 +19,7 @@ import { ExploreScreen } from "../screens/Explore";
 import { HomeScreen } from "../screens/Home";
 import { ProfileScreen } from "../screens/Profile";
 import { RecordScreen } from "../screens/Record";
-import { RideScreen } from "../screens/Ride";
-import { SetupScreen } from "../screens/Setup";
-import { TrackScreen } from "../screens/Track";
+import { routes } from "./routes";
 import { TabBar } from "./TabBar";
 import { useNav, type Rect, type Route, type StackEntry, type TabName } from "./nav";
 
@@ -36,14 +34,8 @@ const screens: Record<TabName, () => ReactNode> = {
 };
 
 function routeScreen(route: Route) {
-  switch (route.name) {
-    case "ride":
-      return <RideScreen id={route.id} />;
-    case "track":
-      return <TrackScreen id={route.id} />;
-    case "setup":
-      return <SetupScreen />;
-  }
+  const make = routes[route.name];
+  return make ? make(route) : null;
 }
 
 /** Mola das transições de página: firme, quase sem ressalto, para a geometria não passar do sítio. */
