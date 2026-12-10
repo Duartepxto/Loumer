@@ -3,33 +3,54 @@ import { StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, { FadeIn, useAnimatedProps, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Circle, G, Line, Path, Text as SvgText } from "react-native-svg";
 import { clock, num, rideById, trackById, type Ride } from "../data/demo";
+import type { Pt } from "../data/geo";
+import { sectorColor, timeColor } from "../theme/sectors";
 import { useNav } from "../nav/nav";
 import { designEase } from "../theme/motion";
 import { color } from "../theme/tokens";
-import { Seg } from "../ui/Design";
+import { Seg, ToggleRow } from "../ui/Design";
 import { DifficultyMark } from "../ui/DifficultyMark";
 import { Demo, H2, Ico, Page, Rise, Round, T, styles as kit } from "../ui/Kit";
 import { Lou } from "../ui/Lou";
 import { MapTiles } from "../ui/MapTiles";
 import { useTopInset } from "../ui/Screen";
+import { glassStyle } from "../ui/LiquidGlass";
 import { Tap } from "../ui/Tap";
 import { DrawPath, regionFor } from "../ui/Trace";
 
-const HERO = 400;
-/** Cor por velocidade: cinzento-escuro lento, claro médio, amarelo rápido. */
-const speedTint = ["#C8CFC6", color.accent, "#58655B", "#C8CFC6", color.accent];
+const HERO = 380;
 
 const sign = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${num(Math.abs(v))}`;
 
-/** Mapa do topo: o percurso pinta-se por velocidade, troço a troço, com o fantasma por perto. */
-function Hero({ ride, width }: { ride: Ride; width: number }) {
+/**
+ * Ligação até à partida (demonstração): o caminho que fizeste antes da pista,
+ * para mostrar a diferença entre "só a pista" e "volta toda".
+ */
+function approachFor(pts: Pt[]): Pt[] {
+  const a = pts[0];
+  const b = pts[Math.min(6, pts.length - 1)];
+  const len = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+  const dx = (a[0] - b[0]) / len;
+  const dy = (a[1] - b[1]) / len;
+  const out: Pt[] = [];
+  for (let k = 14; k >= 1; k--) {
+    const w = Math.sin(k * 0.9) * 6;
+    out.push([a[0] + dx * k * 9 - dy * w, a[1] + dy * k * 9 + dx * w]);
+  }
+  out.push(a);
+  return out;
+}
+
+/** Mapa do topo: cada setor com a sua cor, marcas onde muda de setor e o fantasma por perto. */
+function Hero({ ride, width, sectors, full }: { ride: Ride; width: number; sectors: number; full: boolean }) {
   const pts = ride.points;
-  const region = useMemo(() => regionFor(pts, width / HERO, 0.22), [pts, width]);
+  const approach = useMemo(() => approachFor(pts), [pts]);
+  const all = useMemo(() => [...approach, ...pts], [approach, pts]);
+  const region = useMemo(() => regionFor(full ? all : pts, width / HERO, 0.22), [full, all, pts, width]);
   const k = region.w / width;
-  const n = speedTint.length;
-  const chunks = speedTint.map((_, i) => {
-    const a = Math.floor((i * (pts.length - 1)) / n);
-    const b = Math.floor(((i + 1) * (pts.length - 1)) / n);
+  const chunks = Array.from({ length: sectors }, (_, i) => {
+    const a = Math.floor((i * (pts.length - 1)) / sectors);
+    const b = Math.floor(((i + 1) * (pts.length - 1)) / sectors);
     return pts.slice(a, Math.max(b, a + 1) + 1);
   });
   const mid = pts[Math.floor(pts.length * 0.55)];
@@ -37,22 +58,31 @@ function Hero({ ride, width }: { ride: Ride; width: number }) {
   return (
     <View style={{ height: HERO, backgroundColor: color.mapBg, overflow: "hidden" }}>
       <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} veil={0.55} />
-      <Svg width={width} height={HERO} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={StyleSheet.absoluteFill} accessibilityLabel="Percurso colorido pela velocidade">
+      <Svg key={full ? "full" : "track"} width={width} height={HERO} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={StyleSheet.absoluteFill} accessibilityLabel="Percurso com cada setor na sua cor">
+        {full && <DrawPath points={approach} tint="#8C978E" width={4 * k} delay={0} ms={600} />}
         <DrawPath points={pts} tint={color.bg} width={12 * k} animate={false} />
         {chunks.map((c, i) => (
-          <DrawPath key={i} points={c} tint={speedTint[i]} width={6 * k} delay={200 + i * 450} ms={500} />
+          <DrawPath key={i} points={c} tint={sectorColor(i)} width={6 * k} delay={(full ? 500 : 200) + i * 380} ms={420} />
+        ))}
+        {chunks.slice(1).map((c, i) => (
+          <Circle key={`m${i}`} cx={c[0][0]} cy={c[0][1]} r={5 * k} fill={color.bg} stroke={sectorColor(i + 1)} strokeWidth={2.5 * k} />
         ))}
         <Circle cx={ghost[0]} cy={ghost[1]} r={9 * k} fill="none" stroke={color.text} strokeWidth={2.5 * k} strokeDasharray={`${3 * k} ${3 * k}`} />
         <Circle cx={mid[0]} cy={mid[1]} r={7 * k} fill={color.accent} stroke={color.bg} strokeWidth={3 * k} />
       </Svg>
       <View style={styles.legend}>
-        <T s={12} c={color.support}>Lento</T>
-        <View style={{ flexDirection: "row", gap: 3 }}>
-          {["#58655B", "#C8CFC6", color.accent].map((c) => (
-            <View key={c} style={{ width: 18, height: 5, borderRadius: 3, backgroundColor: c }} />
-          ))}
-        </View>
-        <T s={12} c={color.support}>Rápido</T>
+        {chunks.map((_, i) => (
+          <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            <View style={{ width: 14, height: 5, borderRadius: 3, backgroundColor: sectorColor(i) }} />
+            <T s={12} w="600" c={color.support}>S{i + 1}</T>
+          </View>
+        ))}
+        {full && (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: "#8C978E" }} />
+            <T s={12} c={color.text2}>ligação</T>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -118,25 +148,37 @@ function AnimatedFill({ d, fill, opacity }: { d: string; fill: string; opacity: 
   return <AnimG d={d} fill={fill} animatedProps={props} />;
 }
 
+type Compare = "best" | "rival" | "record";
+
 export function RideScreen({ id }: { id: string }) {
   const ride = rideById(id);
   const { push, pop } = useNav();
   const { width } = useWindowDimensions();
   const top = useTopInset();
   const track = ride.trackId ? trackById(ride.trackId) : null;
-  const [ghost, setGhost] = useState<"best" | "rival">("best");
-  const mine = ghost === "best";
+  const [cmp, setCmp] = useState<Compare>("best");
+  const [full, setFull] = useState(false);
+  const [onlyTrack, setOnlyTrack] = useState(false);
+  const mine = cmp === "best";
+  const n = track?.sectors.length ?? 4;
   const best = ride.sectorBest.reduce((a, b) => a + b, 0);
-  const deltas = ride.sectorTimes.map((t, i) => Math.round((t - ride.sectorBest[i]) * 10) / 10);
-  const maxGain = Math.max(0.1, ...deltas.map((d) => Math.abs(d)));
+  // Tempos por setor do Tiago e do recorde (demonstração): repartidos como os teus melhores.
+  const scaled = (total: number) => ride.sectorBest.map((t) => Math.round(((t * total) / best) * 10) / 10);
+  const other = cmp === "best" ? ride.sectorBest : cmp === "rival" ? scaled(204.9) : scaled(track?.record?.time ?? 201.4);
+  const otherName = cmp === "best" ? "O teu melhor" : cmp === "rival" ? "Tiago F." : `Recorde · ${track?.record?.name.split(" ")[0] ?? ""}`;
+  const otherTotal = other.reduce((a, b) => a + b, 0);
+  const mineTotal = ride.sectorTimes.reduce((a, b) => a + b, 0);
   const fastest = ride.speed.indexOf(Math.max(...ride.speed));
-  const fastSector = Math.min(3, Math.floor((fastest / ride.speed.length) * (track?.sectors.length ?? 4))) + 1;
-  const delta = ride.deltaBest ?? 0;
+  const fastSector = Math.min(n - 1, Math.floor((fastest / ride.speed.length) * n)) + 1;
+  const showFull = full && !onlyTrack;
+  const time = showFull ? ride.totalTime : ride.trackTime ?? ride.totalTime;
+  const total = Math.round((mineTotal - otherTotal) * 10) / 10;
+  const deltas = ride.sectorTimes.map((t, i) => t - (ride.sectorBest[i] ?? t));
 
   return (
     <View style={kit.fill}>
       <Page back={false} padTop={false}>
-        <Hero ride={ride} width={width} />
+        <Hero ride={ride} width={width} sectors={n} full={showFull} />
         <Rise i={2} style={{ paddingHorizontal: 16, paddingTop: 20 }}>
           <View style={styles.inline}>
             {track && <DifficultyMark level={track.difficulty} size={12} />}
@@ -146,68 +188,127 @@ export function RideScreen({ id }: { id: string }) {
               <Demo />
             </View>
           </View>
+          {track && !onlyTrack && (
+            <Seg
+              value={full ? "full" : "track"}
+              onChange={(v) => setFull(v === "full")}
+              bg={color.surface}
+              style={{ marginTop: 14 }}
+              options={[
+                { value: "track", label: "Só a pista" },
+                { value: "full", label: "Volta toda" },
+              ]}
+            />
+          )}
           <View style={styles.timeRow}>
-            <T s={64} lh={64} w="800" ls={-0.05} num style={{ marginLeft: -2 }}>{clock(ride.trackTime ?? ride.totalTime, ride.trackTime !== null)}</T>
-            {track && (
-              <View style={{ alignItems: "flex-end", paddingBottom: 6 }}>
-                <T s={20} w="800" num c={mine ? (delta <= 0 ? color.accent : color.support) : color.support}>
-                  {mine ? `${sign(delta)} s` : "+13,6 s"}
-                </T>
-                <T s={12} c={color.text2}>vs. {mine ? "o teu melhor" : "Tiago"}</T>
+            <View>
+              <T s={12} c={color.text2}>{showFull ? "Volta toda" : track ? `${track.name} · tempo na pista` : "Tempo"}</T>
+              <Animated.View key={showFull ? "f" : "t"} entering={FadeIn.duration(300)}>
+                <T s={64} lh={66} w="800" ls={-0.05} num style={{ marginLeft: -2 }}>{clock(time, !showFull && ride.trackTime !== null)}</T>
+              </Animated.View>
+            </View>
+            {track && !showFull && (
+              <View style={{ alignItems: "flex-end", paddingBottom: 8 }}>
+                <T s={20} w="800" num c={total < 0 ? timeColor.pb : color.support}>{`${sign(total)} s`}</T>
+                <T s={12} c={color.text2}>vs. {otherName.toLowerCase().startsWith("o teu") ? "o teu melhor" : otherName}</T>
               </View>
             )}
           </View>
           <View style={[styles.inline, { gap: 12, marginTop: 18 }]}>
-            {[
-              [`${Math.round(ride.avgSpeed)} km/h`, "Média"],
-              [`${Math.round(ride.maxSpeed)} km/h`, `Máxima · S${fastSector}`],
-              ["6", "Saltos"],
-            ].map(([v, l]) => (
+            {(showFull
+              ? [
+                  [`${num(ride.distanceKm)} km`, "Distância"],
+                  [`${Math.round(ride.movingTime / 60)} min`, "Em movimento"],
+                  [`${Math.round(ride.maxSpeed)} km/h`, "Máxima"],
+                ]
+              : [
+                  [`${Math.round(ride.avgSpeed)} km/h`, "Média"],
+                  [`${Math.round(ride.maxSpeed)} km/h`, `Máxima · S${fastSector}`],
+                  ["14", "Curvas"],
+                ]
+            ).map(([v, l]) => (
               <View key={l} style={{ flex: 1, gap: 2 }}>
                 <T s={17} w="600" num>{v}</T>
                 <T s={12} c={color.text2}>{l}</T>
               </View>
             ))}
           </View>
+          {track && (
+            <View style={styles.pause}>
+              <Ico n="clock" size={14} c={color.text2} />
+              <T s={13} c={color.support} style={{ flex: 1 }}>Paraste 42 s no S3. Esse tempo não conta para os setores.</T>
+            </View>
+          )}
+          {track && (
+            <View style={{ marginTop: 6 }}>
+              <ToggleRow label="Guardar só a pista (apaga a ligação)" on={onlyTrack} onChange={setOnlyTrack} last />
+            </View>
+          )}
         </Rise>
 
         {track && (
           <>
-            <View style={[kit.pad, { paddingTop: 32 }]}>
-              <H2 right={<T s={13} c={color.text2}>ao longo da descida</T>}>Fantasma</H2>
+            <View style={[kit.pad, { paddingTop: 30 }]}>
+              <H2>Comparar</H2>
               <Seg
-                value={ghost}
-                onChange={setGhost}
+                value={cmp}
+                onChange={setCmp}
                 bg={color.surface}
                 style={{ marginTop: 14 }}
                 options={[
-                  { value: "best", label: `O teu melhor · ${clock(best, true)}` },
-                  { value: "rival", label: "Tiago F. · 3:24,9" },
+                  { value: "best", label: "O teu melhor" },
+                  { value: "rival", label: "Tiago F." },
+                  ...(track.record ? [{ value: "record" as Compare, label: "Recorde" }] : []),
                 ]}
               />
-              <GhostChart width={width - 32} mine={mine} />
+            </View>
+
+            <View style={[kit.pad, { paddingTop: 22 }]}>
+              <View style={styles.headRow}>
+                <T s={12} w="600" c={color.text2} style={{ flex: 1 }}>Setor</T>
+                <T s={12} w="600" c={color.text2} right style={{ width: 74 }}>Tu</T>
+                <T s={12} w="600" c={color.text2} right style={{ width: 78 }} numberOfLines={1}>{cmp === "best" ? "Melhor" : otherName.split(" ")[0]}</T>
+                <T s={12} w="600" c={color.text2} right style={{ width: 56 }}>Dif.</T>
+              </View>
+              {track.sectors.map((sct, i) => {
+                const me = ride.sectorTimes[i] ?? 0;
+                const ot = other[i] ?? 0;
+                const pb = ride.sectorBest[i] ?? 0;
+                const d = Math.round((me - ot) * 10) / 10;
+                // Roxo: o mais rápido dos dois (contra ti próprio, o melhor das tuas voltas).
+                // Verde: bateste o teu melhor neste setor, mas não foste o mais rápido.
+                const meBest = me <= ot;
+                const meTint = meBest ? timeColor.best : me < pb ? timeColor.pb : color.text;
+                const otTint = !meBest ? timeColor.best : color.text2;
+                return (
+                  <Animated.View key={`${cmp}${sct.name}`} entering={FadeIn.delay(120 + i * 60)} style={[styles.secRow, kit.lineTop, i === track.sectors.length - 1 && kit.lineBottom]}>
+                    <View style={{ width: 4, height: 30, borderRadius: 2, backgroundColor: sectorColor(i), marginRight: 10 }} />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <T s={15} w="600">S{i + 1}</T>
+                      <T s={12} c={color.text2} numberOfLines={1}>{sct.name}</T>
+                    </View>
+                    <T s={16} w="700" num right c={meTint} style={{ width: 74 }}>{clock(me, true)}</T>
+                    <T s={15} w="600" num right c={otTint} style={{ width: 78 }}>{clock(ot, true)}</T>
+                    <T s={14} w="700" num right c={d < 0 ? timeColor.pb : "#A8B2AA"} style={{ width: 56 }}>{sign(d)}</T>
+                  </Animated.View>
+                );
+              })}
+              <View style={styles.key}>
+                <View style={styles.keyItem}>
+                  <View style={[styles.dot, { backgroundColor: timeColor.best }]} />
+                  <T s={12} c={color.text2}>{cmp === "best" ? "O melhor das tuas voltas" : "O mais rápido dos dois"}</T>
+                </View>
+                <View style={styles.keyItem}>
+                  <View style={[styles.dot, { backgroundColor: timeColor.pb }]} />
+                  <T s={12} c={color.text2}>O teu melhor pessoal</T>
+                </View>
+              </View>
             </View>
 
             <View style={[kit.pad, { paddingTop: 30 }]}>
-              <H2>Setores</H2>
-              <View style={{ marginTop: 12 }}>
-                {track.sectors.map((s, i) => {
-                  const d = deltas[i] ?? 0;
-                  const good = d < 0;
-                  return (
-                    <Animated.View key={s.name} entering={FadeIn.delay(300 + i * 60)} style={[styles.secRow, kit.lineTop, i === track.sectors.length - 1 && kit.lineBottom]}>
-                      <View style={{ flex: 1, gap: 6 }}>
-                        <T s={15} w="600">S{i + 1} · {s.name}</T>
-                        <View style={styles.track}>
-                          <View style={{ width: `${Math.max(12, (Math.abs(d) / maxGain) * 100)}%`, height: 4, borderRadius: 2, backgroundColor: good ? color.accent : "#58655B" }} />
-                        </View>
-                      </View>
-                      <T s={16} w="600" num right style={{ width: 72 }}>{clock(ride.sectorTimes[i] ?? 0, true)}</T>
-                      <T s={15} w="700" num right c={good ? color.accent : "#A8B2AA"} style={{ width: 64 }}>{sign(d)}</T>
-                    </Animated.View>
-                  );
-                })}
-              </View>
+              <H2 right={<T s={13} c={color.text2}>ao longo da descida</T>}>Fantasma</H2>
+              <T s={13} c={color.text2} style={{ marginTop: 4 }}>Contra {mine ? "o teu melhor" : otherName}</T>
+              <GhostChart width={width - 32} mine={mine} />
             </View>
           </>
         )}
@@ -235,9 +336,13 @@ export function RideScreen({ id }: { id: string }) {
 const styles = StyleSheet.create({
   inline: { flexDirection: "row", alignItems: "center", gap: 8 },
   timeRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 6 },
-  legend: { position: "absolute", left: 16, bottom: 14, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: color.bg, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 12 },
-  secRow: { flexDirection: "row", alignItems: "center", height: 62 },
-  track: { width: 120, height: 4, borderRadius: 2, backgroundColor: color.hairline },
+  legend: { position: "absolute", left: 16, bottom: 14, flexDirection: "row", alignItems: "center", gap: 12, ...glassStyle(0.6), borderRadius: 12, paddingVertical: 8, paddingHorizontal: 12 },
+  secRow: { flexDirection: "row", alignItems: "center", height: 60 },
+  headRow: { flexDirection: "row", alignItems: "center", paddingLeft: 14, paddingBottom: 8 },
+  pause: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 18, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: color.surface },
+  key: { flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 12 },
+  keyItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
   ask: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 28, marginHorizontal: 16, paddingVertical: 14 },
   lou: { width: 40, height: 40, borderRadius: 20, backgroundColor: color.surface, alignItems: "center", justifyContent: "center" },
 });
