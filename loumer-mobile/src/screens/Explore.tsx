@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { glassStyle } from "../ui/LiquidGlass";
+import { LiquidGlass } from "../ui/LiquidGlass";
 import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -52,7 +52,8 @@ function TrackCard({ track, onClose }: { track: Track; onClose: () => void }) {
     ? `${report.kind === "tree" ? "Árvore caída" : report.kind === "mud" ? "Lama" : "Pedras soltas"} no setor ${report.sector + 1} · ${report.ago}`
     : null;
   return (
-    <Animated.View key={track.id} entering={FadeInDown.duration(460).easing(designEase)} exiting={FadeOut.duration(180)} style={styles.card}>
+    <Animated.View key={track.id} entering={FadeInDown.duration(460).easing(designEase)} exiting={FadeOut.duration(180)}>
+      <LiquidGlass radius={28} tint="rgba(22,29,24,0.38)" style={styles.card}>
       <View style={styles.grabber} />
       <View style={styles.cardHead}>
         <View style={{ flex: 1, gap: 4 }}>
@@ -99,7 +100,7 @@ function TrackCard({ track, onClose }: { track: Track; onClose: () => void }) {
           kind="secondary"
           height={52}
           onPress={() => openDirections(track.points[0][0], track.points[0][1])}
-          style={{ flex: 1 }}
+          style={{ flex: 1, backgroundColor: "rgba(238,240,232,0.10)" }}
           icon={
             <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={color.text} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
               <Path d="M12 2 22 12 12 22 2 12z" />
@@ -108,6 +109,7 @@ function TrackCard({ track, onClose }: { track: Track; onClose: () => void }) {
           }
         />
       </View>
+      </LiquidGlass>
     </Animated.View>
   );
 }
@@ -181,7 +183,7 @@ export function ExploreScreen() {
 
       {/* Pesquisa e filtros. */}
       <Animated.View entering={rise(0)} style={[styles.searchRow, { top: top + 10 }]}>
-        <View style={styles.search}>
+        <LiquidGlass radius={24} tint="rgba(22,29,24,0.38)" style={styles.search}>
           <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={color.text2} strokeWidth={2} strokeLinecap="round">
             <Circle cx={11} cy={11} r={7} />
             <Path d="M20 20l-4-4" />
@@ -195,13 +197,15 @@ export function ExploreScreen() {
             returnKeyType="search"
             accessibilityLabel="Procurar pistas, zonas ou riders"
           />
-        </View>
-        <Tap onPress={() => setFilters(true)} scaleTo={0.94} accessibilityLabel="Filtros" style={styles.round48}>
-          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color.text} strokeWidth={1.8} strokeLinecap="round">
-            <Path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-            <Circle cx={16} cy={7} r={2} />
-            <Circle cx={10} cy={17} r={2} />
-          </Svg>
+        </LiquidGlass>
+        <Tap onPress={() => setFilters(true)} scaleTo={0.94} accessibilityLabel="Filtros">
+          <LiquidGlass radius={24} tint="rgba(22,29,24,0.38)" style={styles.round48}>
+            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color.text} strokeWidth={1.8} strokeLinecap="round">
+              <Path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+              <Circle cx={16} cy={7} r={2} />
+              <Circle cx={10} cy={17} r={2} />
+            </Svg>
+          </LiquidGlass>
         </Tap>
       </Animated.View>
 
@@ -236,9 +240,11 @@ export function ExploreScreen() {
         accessibilityLabel="Centrar na minha posição"
         style={[styles.round44, { top: Math.min(height * 0.45, 376) }]}
       >
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill={centred ? color.text : "none"} stroke={color.text} strokeWidth={1.6} strokeLinejoin="round">
-          <Path d="M21 3 3 10.5l7.5 3 3 7.5z" />
-        </Svg>
+        <LiquidGlass radius={22} tint="rgba(22,29,24,0.38)" style={styles.round44In}>
+          <Svg width={20} height={20} viewBox="0 0 24 24" fill={centred ? color.text : "none"} stroke={color.text} strokeWidth={1.6} strokeLinejoin="round">
+            <Path d="M21 3 3 10.5l7.5 3 3 7.5z" />
+          </Svg>
+        </LiquidGlass>
       </Tap>
 
       {/* Ficha da pista ou, fechada, uma pílula para a voltar a abrir. */}
@@ -249,9 +255,11 @@ export function ExploreScreen() {
           current &&
           visible.some((t) => t.id === current.id) && (
             <Animated.View entering={FadeInDown.delay(150).duration(400).easing(designEase)} exiting={FadeOut.duration(120)} style={{ alignItems: "center" }}>
-              <Tap onPress={() => select(current.id)} scaleTo={0.96} style={styles.reopen} accessibilityLabel={`Abrir ${current.name}`}>
-                <DifficultyMark level={current.difficulty} />
-                <Txt style={styles.reopenText}>{current.name}</Txt>
+              <Tap onPress={() => select(current.id)} scaleTo={0.96} accessibilityLabel={`Abrir ${current.name}`}>
+                <LiquidGlass radius={22} tint="rgba(22,29,24,0.38)" style={styles.reopen}>
+                  <DifficultyMark level={current.difficulty} />
+                  <Txt style={styles.reopenText}>{current.name}</Txt>
+                </LiquidGlass>
               </Tap>
             </Animated.View>
           )
@@ -299,22 +307,23 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.mapBg },
   inline: { flexDirection: "row", alignItems: "center", gap: 8 },
   searchRow: { position: "absolute", left: layout.gutter, right: layout.gutter, flexDirection: "row", gap: 8 },
-  search: { flex: 1, height: 48, borderRadius: 24, ...glassStyle(), flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
+  search: { flex: 1, height: 48, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
   input: { flex: 1, minWidth: 0, height: 48, color: color.text, fontSize: 16, fontFamily: "Inter_500Medium", outlineStyle: "none" } as object,
-  round48: { width: 48, height: 48, borderRadius: 24, ...glassStyle(), alignItems: "center", justifyContent: "center" },
+  round48: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
   chipsWrap: { position: "absolute", left: 0, right: 0 },
   chips: { flexDirection: "row", gap: 8, paddingHorizontal: layout.gutter },
   countRow: { position: "absolute", left: layout.gutter, right: layout.gutter, flexDirection: "row", justifyContent: "space-between" },
   count: { fontSize: 12, lineHeight: 15, fontWeight: "600", color: color.support, textShadowColor: color.bg, textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } },
   demo: { fontSize: 10, lineHeight: 15, letterSpacing: 0.6, color: color.text2 },
-  round44: { position: "absolute", right: layout.gutter, width: 44, height: 44, borderRadius: 22, ...glassStyle(), alignItems: "center", justifyContent: "center" },
+  round44: { position: "absolute", right: layout.gutter, width: 44, height: 44 },
+  round44In: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   cardWrap: { position: "absolute", left: 8, right: 8 },
-  card: { borderRadius: 28, ...glassStyle(0.72), paddingTop: 8, paddingHorizontal: 18, paddingBottom: 18 },
+  card: { paddingTop: 8, paddingHorizontal: 18, paddingBottom: 18 },
   grabber: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: "#333E36", marginBottom: 12 },
   cardHead: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
   cardTitle: { fontSize: 22, lineHeight: 27, fontWeight: "700", letterSpacing: -0.44, flexShrink: 1 },
   cardSub: { fontSize: 14, lineHeight: 18, color: color.text2 },
-  close: { width: 32, height: 32, borderRadius: 16, backgroundColor: color.surface3, alignItems: "center", justifyContent: "center" },
+  close: { width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(238,240,232,0.10)", alignItems: "center", justifyContent: "center" },
   stats: { flexDirection: "row", gap: 8, marginTop: 18 },
   stat: { flex: 1, gap: 2 },
   statValue: { fontSize: 19, lineHeight: 23, fontWeight: "700", letterSpacing: -0.38 },
@@ -322,7 +331,7 @@ const styles = StyleSheet.create({
   report: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: color.surface3 },
   reportText: { fontSize: 14, lineHeight: 18, color: color.support, flex: 1 },
   actions: { flexDirection: "row", gap: 10, marginTop: 16 },
-  reopen: { height: 44, paddingHorizontal: 18, borderRadius: 22, ...glassStyle(), flexDirection: "row", alignItems: "center", gap: 8 },
+  reopen: { height: 44, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", gap: 8 },
   reopenText: { fontSize: 15, lineHeight: 19, fontWeight: "600" },
   sheetHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sheetTitle: { fontSize: 22, lineHeight: 27, fontWeight: "800", letterSpacing: -0.44 },
