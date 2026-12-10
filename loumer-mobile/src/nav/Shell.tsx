@@ -21,7 +21,7 @@ import { ProfileScreen } from "../screens/Profile";
 import { RecordScreen } from "../screens/Record";
 import { routes } from "./routes";
 import { TabBar } from "./TabBar";
-import { useNav, type Rect, type Route, type StackEntry, type TabName } from "./nav";
+import { useHideTabBar, useNav, type Rect, type Route, type StackEntry, type TabName } from "./nav";
 
 const order: TabName[] = ["home", "explore", "record", "activity", "profile"];
 
@@ -94,6 +94,8 @@ function ZoomLayer({
   first: boolean;
 }) {
   const { remove, pop } = useNav();
+  // Por cima de tudo: a barra de baixo sai enquanto o ecrã está aberto.
+  useHideTabBar(!entry.closing);
   const p = useSharedValue(0);
   const drag = useSharedValue(0);
   const dragX = useSharedValue(0);
@@ -222,6 +224,56 @@ function SlideLayer({ entry, size, cover, first }: { entry: StackEntry; size: { 
   );
 }
 
+/**
+ * Ecrã que sobe de baixo (folhas grandes: partilhar, reportar, pagar...).
+ * Entra a subir 64 px e a aparecer; sai a descer. Arrastar para baixo fecha.
+ */
+function ModalLayer({ entry, size, cover, first }: { entry: StackEntry; size: { w: number; h: number }; cover: SharedValue<number>; first: boolean }) {
+  const { remove, pop } = useNav();
+  // Por cima de tudo: a barra de baixo sai enquanto o ecrã está aberto.
+  useHideTabBar(!entry.closing);
+  const p = useSharedValue(0);
+  const drag = useSharedValue(0);
+  useEffect(() => {
+    p.value = withTiming(1, { duration: 500, easing: ease.standard });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (entry.closing) {
+      p.value = withTiming(0, { duration: 300, easing: ease.standard }, (done) => {
+        if (done) runOnJS(remove)(entry.key);
+      });
+    }
+  }, [entry.closing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useAnimatedReaction(
+    () => p.value * (1 - drag.value / size.h),
+    (v) => {
+      if (first) cover.value = v;
+    },
+  );
+  const style = useAnimatedStyle(() => ({
+    opacity: interpolate(p.value, [0, 0.6], [0, 1], Extrapolation.CLAMP),
+    transform: [{ translateY: (1 - p.value) * (entry.closing ? size.h * 0.4 : 64) + drag.value }],
+  }));
+  const down = Gesture.Pan()
+    .activeOffsetY(14)
+    .failOffsetX([-14, 14])
+    .onChange((e) => {
+      drag.value = Math.max(0, drag.value + e.changeY);
+    })
+    .onEnd((e) => {
+      if (drag.value > 160 || e.velocityY > 900) runOnJS(pop)();
+      else drag.value = withSpring(0, pageSpring);
+    });
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, styles.layer, style]}>
+      {routeScreen(entry.route)}
+      <GestureDetector gesture={down}>
+        <View style={styles.grab} />
+      </GestureDetector>
+    </Animated.View>
+  );
+}
+
 export function Shell() {
   const { tab, stack, pop, setTab, rootRef } = useNav();
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -285,7 +337,9 @@ export function Shell() {
       </Animated.View>
       {size &&
         stack.map((entry, i) =>
-          entry.origin ? (
+          entry.route.modal ? (
+            <ModalLayer key={entry.key} entry={entry} size={size} cover={cover} first={i === 0} />
+          ) : entry.origin ? (
             <ZoomLayer key={entry.key} entry={entry} origin={entry.origin} size={size} cover={cover} first={i === 0} />
           ) : (
             <SlideLayer key={entry.key} entry={entry} size={size} cover={cover} first={i === 0} />
@@ -316,5 +370,6 @@ const styles = StyleSheet.create({
   },
   zoomContent: { position: "absolute", left: 0, top: 0, transformOrigin: "left top" },
   edge: { position: "absolute", left: 0, top: 0, bottom: 0, width: 22 },
+  grab: { position: "absolute", left: 80, right: 80, top: 0, height: 40 },
   dim: { backgroundColor: "#000" },
 });

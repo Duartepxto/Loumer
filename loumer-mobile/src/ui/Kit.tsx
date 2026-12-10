@@ -152,6 +152,21 @@ export function Back({ bg = color.surface, onPress }: { bg?: string; onPress?: (
   return <Round n="back" label="Voltar" bg={bg} onPress={onPress ?? pop} iconSize={20} />;
 }
 
+/** Topo dos ecrãs que sobem de baixo: fechar à esquerda, DEMO à direita, algo no meio. */
+export function ModalTop({ middle, onClose }: { middle?: ReactNode; onClose?: () => void }) {
+  const { pop } = useNav();
+  const top = useTopInset();
+  return (
+    <View pointerEvents="box-none" style={{ position: "absolute", left: 8, right: 16, top: top + 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", zIndex: 5 }}>
+      <Tap onPress={onClose ?? pop} scaleTo={0.9} accessibilityLabel="Fechar" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+        <Ico n="close" size={16} sw={2.4} />
+      </Tap>
+      {middle}
+      <Demo />
+    </View>
+  );
+}
+
 /** Etiqueta "DEMO" pequena, para os dados de demonstração estarem sempre identificados. */
 export function Demo({ c = color.text2 }: { c?: string }) {
   return (
@@ -328,6 +343,9 @@ export function Toast({ text, top = 110 }: { text: string; top?: number }) {
     </Animated.View>
   );
 }
+
+/** Imagem a encher o pai. Na web, `absoluteFill` sozinho deixa a imagem no tamanho original. */
+export const fillImg = { position: "absolute", left: 0, top: 0, width: "100%", height: "100%" } as const;
 
 export const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.bg },

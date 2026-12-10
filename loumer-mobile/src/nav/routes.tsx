@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { AchievementScreen } from "../screens/Achievement";
+import { AddBikeScreen } from "../screens/AddBike";
+import { GarageScreen } from "../screens/Garage";
 import { RideScreen } from "../screens/Ride";
 import { SetupScreen } from "../screens/Setup";
 import { TrackScreen } from "../screens/Track";
@@ -9,4 +12,7 @@ export const routes: Partial<Record<ScreenName, (r: Route) => ReactNode>> = {
   ride: (r) => <RideScreen id={r.id ?? "r1"} />,
   track: (r) => <TrackScreen id={r.id ?? "linha-do-vale"} />,
   setup: () => <SetupScreen />,
+  garage: () => <GarageScreen />,
+  addBike: () => <AddBikeScreen />,
+  achievement: () => <AchievementScreen />,
 };
