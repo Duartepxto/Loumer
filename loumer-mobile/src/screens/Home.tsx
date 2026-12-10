@@ -34,7 +34,6 @@ const HERO_H = 392;
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 /** Título do Início: o tempo de agora, simples (céu e graus). */
-const groundDot = { Seco: color.success, Húmido: color.accent, Lama: color.mud } as const;
 
 const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -137,21 +136,10 @@ export function HomeScreen() {
               <Txt style={styles.headline} accessibilityRole="header">Sol, {today.tempC}°</Txt>
             </Animated.View>
             <Animated.View entering={rise(3)}>
-              <Txt tabular style={styles.weather}>
-                {today.dryDays} dias sem chuva · vento {today.windKmh} km/h
-              </Txt>
-            </Animated.View>
-            <Animated.View entering={rise(4)}>
-              <Tap onPress={() => push({ name: "weather" })} scaleTo={0.98} style={styles.zones} accessibilityLabel="Condições por zona">
-                {today.zones.map((z) => (
-                  <View key={z.name} style={styles.zone}>
-                    <Txt style={styles.zoneName}>{z.name}</Txt>
-                    <View style={styles.zoneState}>
-                      <View style={[styles.zoneDot, { backgroundColor: groundDot[z.ground] }]} />
-                      <Txt style={styles.zoneValue}>{z.ground}</Txt>
-                    </View>
-                  </View>
-                ))}
+              <Tap onPress={() => push({ name: "weather" })} scaleTo={0.98} hitSlop={8} accessibilityLabel="Abrir a previsão">
+                <Txt tabular style={styles.weather}>
+                  {today.dryDays} dias sem chuva · vento {today.windKmh} km/h  <Txt style={[styles.weather, { color: color.accent, fontWeight: "600" }]}>Previsão ›</Txt>
+                </Txt>
               </Tap>
             </Animated.View>
           </View>
@@ -254,12 +242,6 @@ const styles = StyleSheet.create({
   place: { fontSize: 13, lineHeight: 17, fontWeight: "600", color: color.support },
   headline: { fontSize: 38, lineHeight: 39, fontWeight: "800", letterSpacing: -1.33 },
   weather: { fontSize: 15, lineHeight: 20, color: "#D9DED5" },
-  zones: { flexDirection: "row", gap: 12, marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: "rgba(238,240,232,0.14)" },
-  zone: { flex: 1, gap: 3 },
-  zoneName: { fontSize: 12, lineHeight: 15, color: "#A8B2AA" },
-  zoneState: { flexDirection: "row", alignItems: "center", gap: 6 },
-  zoneDot: { width: 7, height: 7, borderRadius: 4 },
-  zoneValue: { fontSize: 15, lineHeight: 19, fontWeight: "600" },
 
   last: { paddingTop: 22, paddingHorizontal: layout.gutter, borderTopWidth: 8, borderTopColor: "#101511" },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
