@@ -229,7 +229,7 @@ export function OfflineMapsScreen() {
   const total = Object.values(used).reduce((a, b) => a + b, 0);
   const bar = useAnimatedStyle(() => ({ width: withTiming(`${Math.max(1, (total / 512) * 100)}%`, { duration: 600, easing: designEase }) }));
   return (
-    <Page backBg="transparent" tabBar={false} right={<Demo />}>
+    <Page backBg="transparent" right={<Demo />}>
       <View style={{ paddingHorizontal: 16 }}>
         <Animated.View entering={rise(0)}>
           <T s={34} w="800" ls={-0.035}>Mapas offline</T>

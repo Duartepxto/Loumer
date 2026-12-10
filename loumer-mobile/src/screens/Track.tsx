@@ -159,7 +159,7 @@ function NoTimes({ track }: { track: Track }) {
           <T s={16} w="600">Como chegar à partida</T>
         </Tap>
       </Rise>
-    } tabBar={false}>
+    }>
       <View style={kit.pad}>
         <Rise style={styles.inline}>
           <DifficultyMark level={track.difficulty} size={12} />

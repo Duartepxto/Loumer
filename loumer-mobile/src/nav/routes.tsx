@@ -9,6 +9,7 @@ import { PaymentPendingScreen, PaymentScreen } from "../screens/Payment";
 import { PlansScreen, ProScreen } from "../screens/Pro";
 import { PaymentsScreen, SubscriptionScreen } from "../screens/Subscription";
 import { OfflineMapsScreen, SettingsScreen } from "../screens/Settings";
+import { EditProfileScreen, FriendsScreen, RiderScreen } from "../screens/People";
 import { RideScreen } from "../screens/Ride";
 import { SetupScreen } from "../screens/Setup";
 import { TrackScreen } from "../screens/Track";
@@ -33,4 +34,7 @@ export const routes: Partial<Record<ScreenName, (r: Route) => ReactNode>> = {
   payments: () => <PaymentsScreen />,
   settings: () => <SettingsScreen />,
   offlineMaps: () => <OfflineMapsScreen />,
+  editProfile: () => <EditProfileScreen />,
+  friends: () => <FriendsScreen />,
+  rider: () => <RiderScreen />,
 };

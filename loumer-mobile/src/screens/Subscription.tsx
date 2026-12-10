@@ -18,7 +18,7 @@ export function SubscriptionScreen() {
   const stCol = cancelled ? color.accent : color.success;
   return (
     <>
-      <Page backBg="transparent" tabBar={false} right={<Demo />}>
+      <Page backBg="transparent" right={<Demo />}>
         <View style={{ paddingHorizontal: 16 }}>
           <Animated.View entering={rise(0)}>
             <T s={34} w="800" ls={-0.035}>Subscrição</T>
@@ -156,7 +156,7 @@ export function PaymentsScreen() {
     );
   };
   return (
-    <Page backBg="transparent" tabBar={false} right={<Demo />}>
+    <Page backBg="transparent" right={<Demo />}>
       <View style={{ paddingHorizontal: 16 }}>
         <Animated.View entering={rise(0)}>
           <T s={34} w="800" ls={-0.035}>Pagamentos</T>

@@ -170,7 +170,7 @@ export function PlansScreen() {
   const a = per === "A";
   const save = useAnimatedStyle(() => ({ opacity: withTiming(a ? 1 : 0.25, { duration: 300 }) }));
   return (
-    <Page backBg="transparent" tabBar={false} right={<Demo />}>
+    <Page backBg="transparent" right={<Demo />}>
       <View style={{ paddingHorizontal: 16 }}>
         <Animated.View entering={rise(0)}>
           <T s={34} w="800" ls={-0.035}>Planos</T>

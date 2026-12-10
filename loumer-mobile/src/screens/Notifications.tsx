@@ -59,7 +59,7 @@ export function NotificationsScreen() {
     );
   };
   return (
-    <Page backBg="transparent" tabBar={false} right={<Demo />}>
+    <Page backBg="transparent" right={<Demo />}>
       <View style={{ paddingHorizontal: 16 }}>
         <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
           <Animated.View entering={rise(0)}>

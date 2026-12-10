@@ -53,7 +53,7 @@ function Range({ left, width, tint, delay }: { left: number; width: number; tint
 export function WeatherScreen() {
   const temp = useCountUp(11, { duration: 900, delay: 200 });
   return (
-    <Page backBg="transparent" tabBar={false} right={<Demo />}>
+    <Page backBg="transparent" right={<Demo />}>
       <View style={{ paddingHorizontal: 16 }}>
         <Animated.View entering={rise(0)}>
           <T s={13} w="600" c={color.text2}>Braga · domingo, 14 dez · 11:20</T>

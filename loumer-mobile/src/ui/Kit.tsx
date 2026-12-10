@@ -303,6 +303,9 @@ export function Page({
   contentStyle?: StyleProp<ViewStyle>;
 }) {
   const top = useTopInset();
+  // Se a barra de baixo está escondida, não é preciso deixar espaço para ela.
+  const { barHidden } = useNav();
+  tabBar = tabBar && barHidden === 0;
   const barH = top + 10 + 44;
   return (
     <View style={styles.fill}>
