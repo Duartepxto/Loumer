@@ -9,24 +9,61 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Circle, Path } from "react-native-svg";
 import { clock } from "../data/demo";
 import { useRecording } from "../state/recording";
-import { spring } from "../theme/motion";
 import { haptic } from "../theme/haptics";
-import { color, layout, radius } from "../theme/tokens";
-import { Glass } from "../ui/Glass";
-import { Icon, type IconName } from "../ui/Icon";
+import { color, layout } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { Txt } from "../ui/Txt";
 import { useNav, type TabName } from "./nav";
 
-const items: { tab: TabName; label: string; icon: IconName }[] = [
-  { tab: "home", label: "Início", icon: "home" },
-  { tab: "explore", label: "Explorar", icon: "explore" },
-  { tab: "record", label: "Gravar", icon: "record" },
-  { tab: "activity", label: "Atividade", icon: "activity" },
-  { tab: "profile", label: "Perfil", icon: "profile" },
+/** Ícones da barra, desenhados para ela (traço 1,8). */
+function TabIcon({ tab, tint }: { tab: TabName; tint: string }) {
+  const p = { fill: "none", stroke: tint, strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24">
+      {tab === "home" && (
+        <>
+          <Path d="M3 11.5 12 4l9 7.5" {...p} />
+          <Path d="M5.5 10v9.5h13V10" {...p} />
+        </>
+      )}
+      {tab === "explore" && (
+        <>
+          <Path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" {...p} />
+          <Path d="M9 4v13.5M15 6.5V20" {...p} />
+        </>
+      )}
+      {tab === "record" && (
+        <>
+          <Circle cx={12} cy={12} r={9.5} {...p} />
+          <Circle cx={12} cy={12} r={5} fill={color.accent} />
+        </>
+      )}
+      {tab === "activity" && <Path d="M3 12h4l3-7 4 14 3-7h4" {...p} />}
+      {tab === "profile" && (
+        <>
+          <Circle cx={12} cy={8} r={4} {...p} />
+          <Path d="M4 20.5c1.5-4 4.5-6 8-6s6.5 2 8 6" {...p} />
+        </>
+      )}
+    </Svg>
+  );
+}
+
+const items: { tab: TabName; label: string }[] = [
+  { tab: "home", label: "Início" },
+  { tab: "explore", label: "Explorar" },
+  { tab: "record", label: "Gravar" },
+  { tab: "activity", label: "Atividade" },
+  { tab: "profile", label: "Perfil" },
 ];
+
+const ITEM_W = 64;
+const ITEM_H = 52;
+/** Mola sem ressalto: a pílula chega e para, nunca passa do sítio. */
+const slide = { duration: 460, dampingRatio: 1, overshootClamping: true } as const;
 
 function LiveDot({ paused }: { paused: boolean }) {
   const pulse = useSharedValue(1);
@@ -36,106 +73,68 @@ function LiveDot({ paused }: { paused: boolean }) {
       : withRepeat(withSequence(withTiming(0.35, { duration: 700 }), withTiming(1, { duration: 700 })), -1);
   }, [paused, pulse]);
   const style = useAnimatedStyle(() => ({ opacity: pulse.value }));
-  return (
-    <Animated.View
-      style={[styles.live, { backgroundColor: paused ? color.warning : color.danger }, style]}
-    />
-  );
-}
-
-function Item({
-  item,
-  active,
-  onPress,
-}: {
-  item: (typeof items)[number];
-  active: boolean;
-  onPress: () => void;
-}) {
-  const rec = useRecording();
-  const live = item.tab === "record" && (rec.phase === "recording" || rec.phase === "paused");
-  const lift = useSharedValue(active ? 1 : 0);
-  useEffect(() => {
-    lift.value = withSpring(active ? 1 : 0, spring.snappy);
-  }, [active, lift]);
-  const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + lift.value * 0.06 }] }));
-  const tint = active ? color.text : color.text2;
-  const label = live ? (rec.phase === "paused" ? "Pausa" : clock(rec.elapsed)) : item.label;
-  return (
-    <Tap
-      onPress={onPress}
-      feedback="none"
-      scaleTo={0.88}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: active }}
-      accessibilityLabel={live ? `Gravar, ${rec.phase === "paused" ? "em pausa" : "a gravar"} ${label}` : item.label}
-      style={styles.item}
-    >
-      <Animated.View style={iconStyle}>
-        <Icon
-          name={item.icon}
-          size={23}
-          tint={live ? (rec.phase === "paused" ? color.warning : color.danger) : active && item.tab === "record" ? color.accent : tint}
-          strokeWidth={active ? 2.1 : 1.8}
-        />
-        {live && <LiveDot paused={rec.phase === "paused"} />}
-      </Animated.View>
-      <Txt
-        variant="caption"
-        tabular={live}
-        style={{ color: live ? (rec.phase === "paused" ? color.warning : color.danger) : tint, fontSize: 10.5, fontWeight: active ? "700" : "600" }}
-        numberOfLines={1}
-      >
-        {label}
-      </Txt>
-    </Tap>
-  );
+  return <Animated.View style={[styles.live, { backgroundColor: paused ? color.text2 : color.accent }, style]} />;
 }
 
 /**
- * Pílula flutuante com cinco destinos. Uma bolha desliza para o separador ativo.
- * Fica sempre visível, incluindo durante a gravação, e mostra o tempo a decorrer.
+ * Barra de baixo: pílula escura com cinco destinos. Uma pílula mais clara
+ * desliza para o separador ativo; o ativo fica amarelo.
+ * Durante a gravação o separador Gravar mostra o tempo.
  */
 export function TabBar() {
   const { tab, setTab, stack, popToRoot } = useNav();
+  const rec = useRecording();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const barWidth = Math.min(width - 28, 400);
-  const inner = barWidth - 12;
-  const itemW = inner / items.length;
+  const barWidth = Math.min(width - 32, 400);
+  const step = (barWidth - 16 - ITEM_W) / (items.length - 1);
   const index = items.findIndex((i) => i.tab === tab);
-  const x = useSharedValue(index * itemW);
+  const x = useSharedValue(index * step);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!ready) {
-      x.value = index * itemW;
+      x.value = index * step;
       setReady(true);
-    } else x.value = withSpring(index * itemW, spring.snappy);
-  }, [index, itemW]); // eslint-disable-line react-hooks/exhaustive-deps
-  const bubble = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+    } else x.value = withSpring(index * step, slide);
+  }, [index, step]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const live = rec.phase === "recording" || rec.phase === "paused";
 
   return (
-    <View
-      pointerEvents="box-none"
-      style={[styles.wrap, { bottom: Math.max(insets.bottom, 8) + layout.tabBarBottom - 8 }]}
-    >
-      <Glass style={[styles.bar, { width: barWidth }]} intensity={55} strong>
-        <View style={styles.inner} accessibilityRole="tablist">
-          <Animated.View style={[styles.bubble, { width: itemW }, bubble]} />
-          {items.map((item) => (
-            <Item
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) + layout.tabBarBottom - 18 }]}>
+      <View style={[styles.bar, { width: barWidth }]} accessibilityRole="tablist">
+        <Animated.View style={[styles.pill, pill]} />
+        {items.map((item) => {
+          const active = item.tab === tab;
+          const isLive = live && item.tab === "record";
+          const tint = active ? color.accent : color.text2;
+          const label = isLive ? (rec.phase === "paused" ? "Pausa" : clock(rec.elapsed)) : item.label;
+          return (
+            <Tap
               key={item.tab}
-              item={item}
-              active={item.tab === tab}
               onPress={() => {
                 haptic.select();
-                if (item.tab === tab && stack.length) popToRoot();
+                if (active && stack.length) popToRoot();
                 else setTab(item.tab);
               }}
-            />
-          ))}
-        </View>
-      </Glass>
+              feedback="none"
+              scaleTo={0.96}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={item.label}
+              style={styles.item}
+            >
+              <View>
+                <TabIcon tab={item.tab} tint={tint} />
+                {isLive && <LiveDot paused={rec.phase === "paused"} />}
+              </View>
+              <Txt tabular={isLive} numberOfLines={1} style={{ fontSize: 10, lineHeight: 12, fontWeight: "600", color: tint }}>
+                {label}
+              </Txt>
+            </Tap>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -144,31 +143,14 @@ const styles = StyleSheet.create({
   wrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   bar: {
     height: layout.tabBarHeight,
-    borderRadius: radius.pill,
-    shadowColor: "#000",
-    shadowOpacity: 0.45,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 16,
+    borderRadius: 32,
+    paddingHorizontal: 8,
+    backgroundColor: color.tabBar,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
-  inner: { flex: 1, flexDirection: "row", padding: 6 },
-  bubble: {
-    position: "absolute",
-    top: 6,
-    bottom: 6,
-    left: 6,
-    borderRadius: radius.pill,
-    backgroundColor: "rgba(255,255,255,0.1)",
-  },
-  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3 },
-  live: {
-    position: "absolute",
-    top: -2,
-    right: -4,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: color.bg,
-  },
+  pill: { position: "absolute", left: 8, top: 6, width: ITEM_W, height: ITEM_H, borderRadius: 26, backgroundColor: color.tabPill },
+  item: { width: ITEM_W, height: ITEM_H, alignItems: "center", justifyContent: "center", gap: 4 },
+  live: { position: "absolute", top: -1, right: -3, width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: color.tabBar },
 });

@@ -1,256 +1,283 @@
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   Extrapolation,
-  FadeInDown,
+  FadeIn,
+  ReduceMotion,
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
-  type SharedValue,
+  withDelay,
+  withTiming,
 } from "react-native-reanimated";
-import { clock, num, rides, today, tracks, user, week } from "../data/demo";
-import { useZoomOpen } from "../nav/useZoomOpen";
+import { clock, num, rides, today, trackById, week } from "../data/demo";
 import { useNav } from "../nav/nav";
-import { stagger } from "../theme/motion";
-import { color, layout, radius, space } from "../theme/tokens";
-import { RideDelta, Stat, TrackCard, Wordmark } from "../ui/Cards";
-import { TrackTile } from "../ui/Trace";
-import { Bars } from "../ui/Chart";
-import { DemoTag, SectionHeader } from "../ui/Controls";
-import { Glass } from "../ui/Glass";
+import { designEase, rise } from "../theme/motion";
+import { color, layout } from "../theme/tokens";
+import { Wordmark } from "../ui/Brand";
+import { useCountUp } from "../ui/CountUp";
+import { DifficultyMark } from "../ui/DifficultyMark";
 import { Icon } from "../ui/Icon";
+import { Lou } from "../ui/Lou";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 import { Txt } from "../ui/Txt";
+import Svg, { Path } from "react-native-svg";
 
-/** Título do Início: o estado dos trilhos, que é o que se quer saber antes de sair de casa. */
-const groundLine = { seco: "Trilhos secos hoje.", húmido: "Trilhos húmidos hoje.", lama: "Dia de lama nos trilhos." } as const;
+const HERO_H = 468;
 
-function greeting() {
-  const h = new Date().getHours();
-  return h < 6 ? "Boa noite" : h < 13 ? "Bom dia" : h < 20 ? "Boa tarde" : "Boa noite";
+/** 1480 → "1 480" (espaço como separador de milhares, como em Portugal). */
+const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+/** Título do Início: o estado dos trilhos é o que se quer saber antes de sair de casa. */
+const groundLine = { seco: "Trilhos secos hoje", húmido: "Trilhos húmidos hoje", lama: "Dia de lama nos trilhos" } as const;
+const groundDot = { Seco: color.success, Húmido: color.accent, Lama: color.mud } as const;
+
+const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+function todayLabel() {
+  const d = new Date();
+  return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
-/** Última descida em grande: mapa a toda a largura, tempo e diferença por cima. Abre com zoom. */
-function LatestRide() {
-  const { width } = useWindowDimensions();
-  const { ref, open } = useZoomOpen();
-  const ride = rides[0];
-  const h = 250;
+/** Barra de um dia da semana: cresce de baixo quando o ecrã abre. */
+function DayBar({ value, max, active, index }: { value: number; max: number; active: boolean; index: number }) {
+  const grow = useSharedValue(0);
+  useEffect(() => {
+    grow.value = withDelay(500 + index * 30, withTiming(1, { duration: 700, easing: designEase, reduceMotion: ReduceMotion.System }));
+  }, [grow, index]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scaleY: grow.value }] }));
+  const empty = value === 0;
   return (
-    <Tap ref={ref} onPress={() => open({ name: "ride", id: ride.id })} scaleTo={0.985} accessibilityLabel={`Última descida, ${ride.title}`}>
-      <TrackTile points={ride.points} width={Math.min(width, 440)} height={h} tint={color.accent} />
-      <LinearGradient
-        colors={[color.bg, "rgba(10,13,15,0)", "rgba(10,13,15,0)", color.bg]}
-        locations={[0, 0.18, 0.5, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-      <View style={styles.latestText} pointerEvents="none">
-        <Txt variant="caption" tone="text2">{ride.when.toUpperCase()}</Txt>
-        <Txt variant="title2">{ride.title}</Txt>
-        <View style={styles.latestTime}>
-          <Txt variant="displaySm" tabular>{clock(ride.trackTime ?? ride.totalTime, ride.trackTime !== null)}</Txt>
-          <RideDelta ride={ride} />
-        </View>
-      </View>
-    </Tap>
+    <Animated.View
+      style={[
+        styles.bar,
+        { height: empty ? 4 : Math.max(22, (value / max) * 70), borderRadius: empty ? 2 : 4 },
+        { backgroundColor: active ? color.accent : empty ? color.surface2 : "#28322B" },
+        style,
+      ]}
+    />
   );
 }
-
-/**
- * Carrossel com profundidade: o cartão do centro fica à frente e os dos lados
- * recuam, encolhem e rodam um pouco, como numa roda. Tudo ligado ao dedo.
- */
-function DepthCarousel({ width }: { width: number }) {
-  const x = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((e) => {
-    x.value = e.contentOffset.x;
-  });
-  const step = width + 14;
-  return (
-    <Animated.ScrollView
-      horizontal
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      showsHorizontalScrollIndicator={false}
-      snapToInterval={step}
-      decelerationRate="fast"
-      contentContainerStyle={styles.carousel}
-    >
-      {tracks.slice(1).map((t, i) => (
-        <DepthItem key={t.id} index={i} step={step} x={x}>
-          <TrackCard track={t} width={width} />
-        </DepthItem>
-      ))}
-    </Animated.ScrollView>
-  );
-}
-
-function DepthItem({ index, step, x, children }: { index: number; step: number; x: SharedValue<number>; children: React.ReactNode }) {
-  const style = useAnimatedStyle(() => {
-    const d = (index * step - x.value) / step;
-    return {
-      opacity: interpolate(Math.abs(d), [0, 1.5], [1, 0.55], Extrapolation.CLAMP),
-      transform: [
-        { perspective: 900 },
-        { translateY: interpolate(Math.abs(d), [0, 1], [0, 14], Extrapolation.CLAMP) },
-        { rotateY: `${interpolate(d, [-1.5, 0, 1.5], [10, 0, -10], Extrapolation.CLAMP)}deg` },
-        { scale: interpolate(Math.abs(d), [0, 1], [1, 0.9], Extrapolation.CLAMP) },
-      ],
-    };
-  });
-  return <Animated.View style={style}>{children}</Animated.View>;
-}
-
-const enter = (i: number) => FadeInDown.delay(180 + i * stagger * 2).duration(420);
 
 export function HomeScreen() {
-  const { setTab, setFocusTrack } = useNav();
-  const { height, width } = useWindowDimensions();
+  const { setTab, push } = useNav();
   const top = useTopInset();
-  const heroH = Math.min(460, Math.max(380, height * 0.5));
+  const ride = rides[0];
+  const track = trackById(ride.trackId ?? "");
+  const time = useCountUp(ride.trackTime ?? 0);
+  const runs = useCountUp(week.descents);
+  const maxDay = Math.max(...week.rides);
+  const busiest = week.rides.indexOf(maxDay);
+
+  // A fotografia entra a assentar (escala 1,08 → 1) e acompanha o scroll mais devagar.
+  const settle = useSharedValue(0);
+  useEffect(() => {
+    settle.value = withTiming(1, { duration: 1600, easing: designEase, reduceMotion: ReduceMotion.System });
+  }, [settle]);
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.value = e.contentOffset.y;
   });
-
   const photo = useAnimatedStyle(() => ({
+    opacity: 0.4 + settle.value * 0.6,
     transform: [
-      { translateY: interpolate(scrollY.value, [-200, 0, heroH], [-100, 0, heroH * 0.45], Extrapolation.CLAMP) },
-      { scale: interpolate(scrollY.value, [-200, 0], [1.4, 1.04], Extrapolation.CLAMP) },
+      { translateY: interpolate(scrollY.value, [-200, 0, HERO_H], [-100, 0, HERO_H * 0.4], Extrapolation.CLAMP) },
+      { scale: interpolate(scrollY.value, [-200, 0], [1.3, 1], Extrapolation.CLAMP) * (1.08 - settle.value * 0.08) },
     ],
   }));
-  const heroContent = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [0, heroH * 0.45], [1, 0], Extrapolation.CLAMP),
-    transform: [{ translateY: interpolate(scrollY.value, [0, heroH], [0, -40], Extrapolation.CLAMP) }],
-  }));
-  const compact = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [heroH - 160, heroH - 100], [0, 1], Extrapolation.CLAMP),
-  }));
-
-  const cardW = Math.min(240, width * 0.62);
 
   return (
     <View style={styles.fill}>
-      <Animated.ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: layout.bottomInset + 16 }}
-      >
-        {/* Abertura: fotografia a toda a largura, ações por cima. */}
-        <View style={{ height: heroH, overflow: "hidden" }}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: layout.bottomInset + 16 }}>
+        {/* Abertura: serra com nevoeiro, estado dos trilhos e das três zonas. */}
+        <View style={{ height: HERO_H, overflow: "hidden" }}>
           <Animated.Image
-            source={require("../../assets/home-hero.jpg")}
+            source={require("../../assets/design/inicio-serra.jpg")}
             resizeMode="cover"
             style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }, photo]}
-            accessibilityLabel="Rider a descer um trilho de terra na floresta"
+            accessibilityLabel="Serra coberta de pinhal com nevoeiro no vale, de manhã"
           />
           <LinearGradient
-            colors={["rgba(10,13,15,0.75)", "rgba(10,13,15,0)"]}
-            style={[StyleSheet.absoluteFill, { height: 180 }]}
-            pointerEvents="none"
-          />
-          <LinearGradient
-            colors={["rgba(10,13,15,0)", "rgba(10,13,15,0.55)", color.bg]}
-            locations={[0.3, 0.68, 1]}
+            colors={["rgba(11,15,12,0.55)", "rgba(11,15,12,0)", "rgba(11,15,12,0)", "rgba(11,15,12,0.85)", color.bg]}
+            locations={[0, 0.22, 0.45, 0.82, 1]}
             style={StyleSheet.absoluteFill}
             pointerEvents="none"
           />
-          <View style={[styles.heroTop, { paddingTop: top + 10 }]}>
-            <Wordmark />
-            <DemoTag label="Demonstração" />
-          </View>
-          <Animated.View style={[styles.heroBottom, heroContent]}>
-            <Animated.View entering={FadeInDown.delay(60).duration(500)}>
-              <Txt variant="callout" tone="text2">
-                {greeting()}, {user.name}
+
+          <Animated.View entering={FadeIn.duration(500)} style={[styles.heroTop, { top: top + 10 }]}>
+            <View style={styles.brand}>
+              <Wordmark size={28} />
+              <Txt style={styles.demo}>DEMO</Txt>
+            </View>
+            <View style={styles.heroActions}>
+              <Tap style={styles.iconHit} scaleTo={0.92} accessibilityLabel="Falar com o Lou">
+                <View style={styles.louWrap}>
+                  <Lou size={34} />
+                </View>
+              </Tap>
+              <Tap style={styles.iconHit} scaleTo={0.92} accessibilityLabel="Notificações, 1 nova">
+                <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color.text} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                  <Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+                  <Path d="M10 20.5a2 2 0 0 0 4 0" />
+                </Svg>
+                <View style={styles.unread} />
+              </Tap>
+            </View>
+          </Animated.View>
+
+          <View style={styles.heroBottom}>
+            <Animated.View entering={rise(1)}>
+              <Txt style={styles.place}>Braga · {todayLabel()}</Txt>
+            </Animated.View>
+            <Animated.View entering={rise(2)}>
+              <Txt style={styles.headline} accessibilityRole="header">{groundLine[today.ground]}</Txt>
+            </Animated.View>
+            <Animated.View entering={rise(3)}>
+              <Txt tabular style={styles.weather}>
+                {today.dryDays} dias sem chuva · {today.tempC}° · vento {today.windKmh} km/h
               </Txt>
             </Animated.View>
-            <Animated.View entering={FadeInDown.delay(120).duration(500)}>
-              <Txt variant="largeTitle" style={styles.headline} accessibilityRole="header">
-                {groundLine[today.ground]}
-              </Txt>
-              <Txt variant="callout" tone="text2" style={{ marginTop: 4 }}>
-                {today.dryDays > 0 ? `Sem chuva há ${today.dryDays} dias` : "Choveu hoje"} · {today.tempC}° · {today.wind.toLowerCase()}
-              </Txt>
-            </Animated.View>
-            <Animated.View entering={FadeInDown.delay(200).duration(500)} style={styles.conditions}>
-              <Tap onPress={() => { setFocusTrack(tracks[0].id); setTab("explore"); }} scaleTo={0.95} accessibilityLabel={`${today.reports} relatos recentes, ver no mapa`}>
-                <Glass style={styles.condition}>
-                  <View style={[styles.dot, { backgroundColor: color.warning }]} />
-                  <Txt variant="footnote">{today.reports} relatos recentes</Txt>
-                  <Icon name="chevronRight" size={12} tint={color.text2} strokeWidth={2.4} />
-                </Glass>
+            <Animated.View entering={rise(4)}>
+              <Tap scaleTo={0.98} style={styles.zones} accessibilityLabel="Condições por zona">
+                {today.zones.map((z) => (
+                  <View key={z.name} style={styles.zone}>
+                    <Txt style={styles.zoneName}>{z.name}</Txt>
+                    <View style={styles.zoneState}>
+                      <View style={[styles.zoneDot, { backgroundColor: groundDot[z.ground] }]} />
+                      <Txt style={styles.zoneValue}>{z.ground}</Txt>
+                    </View>
+                  </View>
+                ))}
               </Tap>
             </Animated.View>
-          </Animated.View>
+          </View>
         </View>
 
-        {/* Última descida: o traçado a toda a largura, sem caixa, com o tempo por cima. */}
-        <Animated.View entering={enter(0)} style={{ marginTop: space.md }}>
-          <View style={[styles.sectionPad, { marginBottom: space.sm }]}>
-            <SectionHeader title="Última descida" action="Atividade" onAction={() => setTab("activity")} />
-          </View>
-          <LatestRide />
+        {/* Última descida: o tempo é o herói. */}
+        <Animated.View entering={rise(5)}>
+          <Tap onPress={() => push({ name: "ride", id: ride.id })} scaleTo={0.98} style={styles.last} accessibilityLabel={`Última descida, ${track.name}, ${clock(ride.trackTime ?? 0, true)}`}>
+            <View style={styles.rowBetween}>
+              <Txt style={styles.label}>Última descida</Txt>
+              <Txt tabular style={styles.label2}>{ride.when.replace(" · ", ", ")}</Txt>
+            </View>
+            <View style={styles.trackLine}>
+              <DifficultyMark level={track.difficulty} />
+              <Txt style={styles.trackName}>{track.name}</Txt>
+              <Txt style={styles.trackMeta}>Sameiro · {track.discipline === "Downhill" ? "DH" : "Enduro"}</Txt>
+            </View>
+            <View style={styles.timeRow}>
+              <Txt tabular style={styles.bigTime}>{clock(time, true)}</Txt>
+              {ride.deltaBest !== null && (
+                <View style={styles.delta}>
+                  <Txt tabular style={[styles.deltaValue, { color: ride.deltaBest <= 0 ? color.accent : color.text2 }]}>
+                    {ride.deltaBest <= 0 ? "−" : "+"}{num(Math.abs(ride.deltaBest))} s
+                  </Txt>
+                  <Txt style={styles.label2Small}>melhor pessoal</Txt>
+                </View>
+              )}
+            </View>
+            <View style={styles.trio}>
+              {[
+                [`${num(track.lengthKm)} km`, "Distância"],
+                [`−${track.dropM} m`, "Desnível"],
+                [`${Math.round(ride.maxSpeed)} km/h`, "Máxima"],
+              ].map(([v, l]) => (
+                <View key={l} style={styles.trioItem}>
+                  <Txt tabular style={styles.trioValue}>{v}</Txt>
+                  <Txt style={styles.label2Small}>{l}</Txt>
+                </View>
+              ))}
+            </View>
+            <View style={styles.more}>
+              <Txt style={styles.moreText}>Ver análise e setores</Txt>
+              <Icon name="chevronRight" size={16} tint={color.text2} strokeWidth={2} />
+            </View>
+          </Tap>
         </Animated.View>
 
-        {/* A semana: números grandes diretamente no fundo, divididos por linhas finas. */}
-        <Animated.View entering={enter(1)} style={[styles.sectionPad, { marginTop: space.xxl, gap: space.lg }]}>
-          <SectionHeader title="Esta semana" />
-          <View style={styles.weekStats}>
-            <Stat label="Descidas" value={`${week.descents}`} />
-            <View style={styles.vline} />
-            <Stat label="Desnível" value={num(week.dropM / 1000)} unit="km" />
-            <View style={styles.vline} />
-            <Stat label="Na pista" value={`${week.minutes}`} unit="min" />
+        {/* A semana: número grande, barras por dia e totais numa linha. */}
+        <Animated.View entering={rise(7)} style={styles.week}>
+          <View style={styles.rowBetween}>
+            <Txt style={styles.label}>Esta semana</Txt>
+            <Tap onPress={() => setTab("activity")} hitSlop={12} scaleTo={0.94} accessibilityLabel="Ver histórico">
+              <Txt style={[styles.label, { color: color.accent }]}>Histórico</Txt>
+            </Tap>
           </View>
-          <Bars values={week.rides} labels={week.days} highlight={5} height={64} />
-        </Animated.View>
-
-        <Animated.View entering={enter(2)} style={[styles.sectionPad, { marginTop: space.xxl }]}>
-          <SectionHeader title="Pistas para descobrir" action="Mapa" onAction={() => setTab("explore")} />
-        </Animated.View>
-        <Animated.View entering={enter(3)}>
-          <DepthCarousel width={cardW} />
+          <View style={styles.weekHead}>
+            <Txt tabular style={styles.weekNum}>{Math.round(runs)}</Txt>
+            <Txt style={styles.trackName}>descidas</Txt>
+            <Txt tabular style={[styles.label2, { marginLeft: "auto" }]}>+{week.vsLast} vs. semana passada</Txt>
+          </View>
+          <View style={styles.bars}>
+            {week.rides.map((v, i) => (
+              <View key={i} style={styles.barCol}>
+                <View style={styles.barSlot}>
+                  <DayBar value={v} max={maxDay} active={i === busiest} index={i} />
+                </View>
+                <Txt style={[styles.day, i === busiest && { color: color.text, fontWeight: "700" }]}>{week.days[i]}</Txt>
+              </View>
+            ))}
+          </View>
+          <Txt tabular style={styles.totals}>
+            <Txt tabular style={styles.totalsStrong}>{num(week.km)}</Txt> km{"    "}
+            <Txt tabular style={styles.totalsStrong}>−{thousands(week.dropM)}</Txt> m{"    "}
+            <Txt tabular style={styles.totalsStrong}>{clock(week.descending)}</Txt> a descer
+          </Txt>
         </Animated.View>
       </Animated.ScrollView>
-
-      <Animated.View pointerEvents="none" style={[styles.compact, { height: top + 52 }, compact]}>
-        <Glass style={[StyleSheet.absoluteFill, { borderWidth: 0, borderBottomWidth: StyleSheet.hairlineWidth }]} intensity={50} />
-        <View style={[styles.compactRow, { paddingTop: top }]}>
-          <Wordmark />
-        </View>
-      </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.bg },
-  heroTop: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: layout.gutter,
-  },
-  heroBottom: { position: "absolute", left: 0, right: 0, bottom: space.lg, paddingHorizontal: layout.gutter, gap: 10 },
-  headline: { fontSize: 38, lineHeight: 42, letterSpacing: -1.2, maxWidth: 340 },
-  conditions: { flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 10 },
-  condition: { flexDirection: "row", alignItems: "center", gap: 6, height: 30, paddingHorizontal: 12, borderRadius: radius.pill },
-  dot: { width: 7, height: 7, borderRadius: 4 },
-  sectionPad: { paddingHorizontal: layout.gutter },
-  latestText: { position: "absolute", left: layout.gutter, right: layout.gutter, bottom: 6, gap: 2 },
-  latestTime: { flexDirection: "row", alignItems: "center", gap: 12, flexWrap: "wrap" },
-  weekStats: { flexDirection: "row", alignItems: "stretch", gap: space.md },
-  vline: { width: StyleSheet.hairlineWidth, backgroundColor: color.hairlineStrong },
-  carousel: { paddingHorizontal: layout.gutter, gap: 14, paddingTop: space.md, paddingBottom: space.lg },
-  compact: { position: "absolute", top: 0, left: 0, right: 0 },
-  compactRow: { flex: 1, justifyContent: "center", paddingHorizontal: layout.gutter },
+  heroTop: { position: "absolute", left: layout.gutter, right: layout.gutter - 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  brand: { flexDirection: "row", alignItems: "center", gap: 10 },
+  demo: { fontSize: 10, lineHeight: 12, fontWeight: "600", letterSpacing: 0.6, color: "rgba(238,240,232,0.6)" },
+  heroActions: { flexDirection: "row", alignItems: "center", gap: 4 },
+  iconHit: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  louWrap: { width: 34, height: 34, borderRadius: 17, backgroundColor: "#1A211C", overflow: "hidden" },
+  unread: { position: "absolute", top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: color.accent },
+  heroBottom: { position: "absolute", left: layout.gutter, right: layout.gutter, bottom: 22, gap: 6 },
+  place: { fontSize: 13, lineHeight: 17, fontWeight: "600", color: color.support },
+  headline: { fontSize: 38, lineHeight: 39, fontWeight: "800", letterSpacing: -1.33 },
+  weather: { fontSize: 15, lineHeight: 20, color: "#D9DED5" },
+  zones: { flexDirection: "row", gap: 12, marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: "rgba(238,240,232,0.14)" },
+  zone: { flex: 1, gap: 3 },
+  zoneName: { fontSize: 12, lineHeight: 15, color: "#A8B2AA" },
+  zoneState: { flexDirection: "row", alignItems: "center", gap: 6 },
+  zoneDot: { width: 7, height: 7, borderRadius: 4 },
+  zoneValue: { fontSize: 15, lineHeight: 19, fontWeight: "600" },
+
+  last: { paddingTop: 22, paddingHorizontal: layout.gutter },
+  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+  label: { fontSize: 13, lineHeight: 17, fontWeight: "600", color: color.text2 },
+  label2: { fontSize: 13, lineHeight: 17, color: color.text2 },
+  label2Small: { fontSize: 12, lineHeight: 15, color: color.text2 },
+  trackLine: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14 },
+  trackName: { fontSize: 17, lineHeight: 22, fontWeight: "600" },
+  trackMeta: { fontSize: 15, lineHeight: 20, color: color.text2 },
+  timeRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 4 },
+  bigTime: { fontSize: 80, lineHeight: 80, fontWeight: "800", letterSpacing: -4 },
+  delta: { alignItems: "flex-end", gap: 2, paddingBottom: 8 },
+  deltaValue: { fontSize: 22, lineHeight: 26, fontWeight: "700", letterSpacing: -0.44 },
+  trio: { flexDirection: "row", gap: 12, marginTop: 18 },
+  trioItem: { flex: 1, gap: 2 },
+  trioValue: { fontSize: 17, lineHeight: 22, fontWeight: "600" },
+  more: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 52, marginTop: 14, borderTopWidth: 1, borderTopColor: color.hairline },
+  moreText: { fontSize: 15, lineHeight: 20, fontWeight: "600" },
+
+  week: { paddingTop: 18, paddingHorizontal: layout.gutter, borderTopWidth: 8, borderTopColor: "#101511" },
+  weekHead: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 10 },
+  weekNum: { fontSize: 40, lineHeight: 42, fontWeight: "800", letterSpacing: -1.6 },
+  bars: { flexDirection: "row", gap: 10, height: 92, marginTop: 18, alignItems: "flex-end" },
+  barCol: { flex: 1, alignItems: "center", gap: 6 },
+  barSlot: { width: "100%", height: 70, justifyContent: "flex-end" },
+  bar: { width: "100%", transformOrigin: "bottom" },
+  day: { fontSize: 11, lineHeight: 14, color: color.text2 },
+  totals: { marginTop: 16, fontSize: 15, lineHeight: 20, color: color.support },
+  totalsStrong: { fontSize: 15, lineHeight: 20, fontWeight: "600", color: color.text },
 });

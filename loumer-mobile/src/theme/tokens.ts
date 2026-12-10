@@ -1,4 +1,4 @@
-import { Platform, type TextStyle } from "react-native";
+import { type TextStyle } from "react-native";
 
 /**
  * Tokens do Loumer. Todas as cores, tamanhos e raios saem daqui.
@@ -6,38 +6,48 @@ import { Platform, type TextStyle } from "react-native";
  * Verde, âmbar e vermelho são reservados para estado (sucesso, aviso, erro).
  */
 export const color = {
-  bg: "#0A0D0F",
-  bgRaised: "#101417",
-  surface: "#161B1E",
-  surface2: "#1D2327",
-  surface3: "#273036",
-  hairline: "rgba(255,255,255,0.07)",
-  hairlineStrong: "rgba(255,255,255,0.13)",
+  // Pinhal: fundo quase preto com um toque de verde.
+  bg: "#0B0F0C",
+  bgRaised: "#101511",
+  surface: "#141A16",
+  surface2: "#1C231E",
+  surface3: "#222B25",
+  hairline: "#1C231E",
+  hairlineStrong: "rgba(238,240,232,0.14)",
 
-  text: "#F3F5F6",
-  text2: "#A3ACB3",
-  text3: "#717A81",
+  // Osso, apoio, líquen.
+  text: "#EEF0E8",
+  support: "#C8CFC6",
+  text2: "#8C978E",
+  text3: "#6B766E",
 
-  accent: "#FF7F5C",
-  accentSoft: "rgba(255,127,92,0.15)",
-  onAccent: "#1C0E09",
+  // Baliza: o único destaque. Texto por cima dele é o fundo.
+  accent: "#F2D13A",
+  accentSoft: "rgba(242,209,58,0.14)",
+  onAccent: "#0B0F0C",
 
-  success: "#45D483",
-  successSoft: "rgba(69,212,131,0.15)",
-  warning: "#FFC24D",
-  warningSoft: "rgba(255,194,77,0.15)",
-  danger: "#FF5F57",
-  dangerSoft: "rgba(255,95,87,0.15)",
+  success: "#3DDC84",
+  successSoft: "rgba(61,220,132,0.14)",
+  warning: "#F2D13A",
+  warningSoft: "rgba(242,209,58,0.14)",
+  danger: "#FF5A5A",
+  dangerSoft: "rgba(255,90,90,0.14)",
+  gps: "#4EA8FF",
+  mud: "#C77B3B",
 
-  glass: "rgba(20,25,28,0.72)",
-  glassStrong: "rgba(16,20,23,0.9)",
+  tabBar: "#161D18",
+  tabPill: "#232D26",
+  muted2: "#48544B",
+
+  glass: "rgba(20,26,22,0.92)",
+  glassStrong: "rgba(16,21,17,0.96)",
   scrim: "rgba(0,0,0,0.6)",
 
-  mapBg: "#0D1214",
-  mapContour: "rgba(160,190,185,0.10)",
-  mapContourIndex: "rgba(160,190,185,0.2)",
+  mapBg: "#0E130F",
+  mapContour: "rgba(160,190,165,0.10)",
+  mapContourIndex: "rgba(160,190,165,0.2)",
   mapWater: "#1B2E38",
-  mapRoad: "rgba(220,225,228,0.16)",
+  mapRoad: "rgba(220,225,218,0.16)",
 } as const;
 
 /**
@@ -48,10 +58,10 @@ export const color = {
 export type Difficulty = "verde" | "azul" | "vermelha" | "preta" | "pro";
 
 export const difficulty: Record<Difficulty, { label: string; short: string; color: string; rank: number }> = {
-  verde: { label: "Fácil", short: "Verde", color: "#45D483", rank: 1 },
-  azul: { label: "Intermédia", short: "Azul", color: "#5AA9FF", rank: 2 },
-  vermelha: { label: "Difícil", short: "Vermelha", color: "#FF5F57", rank: 3 },
-  preta: { label: "Muito difícil", short: "Preta", color: "#E6E9EB", rank: 4 },
+  verde: { label: "Fácil", short: "Verde", color: "#3DDC84", rank: 1 },
+  azul: { label: "Intermédia", short: "Azul", color: "#4EA8FF", rank: 2 },
+  vermelha: { label: "Difícil", short: "Vermelha", color: "#FF5A5A", rank: 3 },
+  preta: { label: "Muito difícil", short: "Preta", color: "#EEF0E8", rank: 4 },
   pro: { label: "Só profissionais", short: "Pro", color: "#B98CFF", rank: 5 },
 };
 
@@ -84,8 +94,8 @@ export const elevation = {
   low: { boxShadow: "0px 6px 16px -8px rgba(0,0,0,0.7)" },
   mid: { boxShadow: "0px 18px 36px -18px rgba(0,0,0,0.85), 0px 2px 6px 0px rgba(0,0,0,0.3)" },
   high: { boxShadow: "0px 30px 60px -24px rgba(0,0,0,0.9), 0px 4px 12px 0px rgba(0,0,0,0.35)" },
-  /** Brilho coral para a ação principal. */
-  glow: { boxShadow: "0px 14px 34px -12px rgba(255,127,92,0.55)" },
+  /** Sem brilho colorido: a ação principal destaca-se pela cor, não pela sombra. */
+  glow: {},
 } as const;
 
 export const rim = {
@@ -96,24 +106,45 @@ export const rim = {
 
 /** Margem lateral dos ecrãs e espaço reservado para a pílula flutuante. */
 export const layout = {
-  gutter: 20,
+  gutter: 16,
   tabBarHeight: 64,
-  tabBarBottom: 14,
+  tabBarBottom: 30,
   /** Espaço a deixar no fim de qualquer conteúdo com scroll. */
-  bottomInset: 64 + 14 + 28,
+  bottomInset: 64 + 30 + 24,
 };
 
-const family = Platform.select({
-  web: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  default: undefined,
-});
+/**
+ * Inter, carregada com expo-font. Cada peso é um ficheiro com nome próprio
+ * (no Android o peso não se escolhe com fontWeight numa letra carregada).
+ */
+const interByWeight: Record<string, string> = {
+  "400": "Inter_400Regular",
+  "500": "Inter_500Medium",
+  "600": "Inter_600SemiBold",
+  "700": "Inter_700Bold",
+  "800": "Inter_800ExtraBold",
+  "900": "Inter_900Black",
+};
+const interItalic: Record<string, string> = {
+  "700": "Inter_700Bold_Italic",
+  "800": "Inter_800ExtraBold_Italic",
+  "900": "Inter_900Black_Italic",
+};
+
+/** Nome da letra Inter certa para um peso e estilo. */
+export function interFamily(weight: TextStyle["fontWeight"] = "400", italic = false): string {
+  const w = weight === "bold" ? "700" : weight === "normal" ? "400" : String(weight);
+  const key = Number(w) < 450 ? "400" : String(Math.round(Number(w) / 100) * 100);
+  if (italic) return interItalic[key] ?? interItalic[Number(key) >= 800 ? "900" : "700"];
+  return interByWeight[key] ?? "Inter_400Regular";
+}
 
 const t = (
   fontSize: number,
   lineHeight: number,
   fontWeight: TextStyle["fontWeight"],
   letterSpacing = 0,
-): TextStyle => ({ fontSize, lineHeight, fontWeight, letterSpacing, fontFamily: family });
+): TextStyle => ({ fontSize, lineHeight, fontWeight, letterSpacing });
 
 /** Escala tipográfica ao estilo das guias da Apple, com números grandes para dados. */
 export const type = {

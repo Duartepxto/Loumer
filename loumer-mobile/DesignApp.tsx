@@ -1,6 +1,18 @@
 import { useCallback, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_700Bold_Italic,
+  Inter_800ExtraBold,
+  Inter_800ExtraBold_Italic,
+  Inter_900Black,
+  Inter_900Black_Italic,
+  useFonts,
+} from "@expo-google-fonts/inter";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavProvider } from "./src/nav/nav";
@@ -16,6 +28,19 @@ import { Splash } from "./src/ui/Splash";
 export default function DesignApp() {
   const [splash, setSplash] = useState(true);
   const hideSplash = useCallback(() => setSplash(false), []);
+  // A Inter vem com a app (não precisa de rede). Até estar pronta mostra-se só o fundo.
+  const [fontsReady, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_700Bold_Italic,
+    Inter_800ExtraBold,
+    Inter_800ExtraBold_Italic,
+    Inter_900Black,
+    Inter_900Black_Italic,
+  });
+  if (!fontsReady && !fontError) return <View style={styles.root} />;
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>

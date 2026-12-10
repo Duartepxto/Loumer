@@ -1,4 +1,4 @@
-import { Easing, ReduceMotion } from "react-native-reanimated";
+import { Easing, FadeInDown, ReduceMotion } from "react-native-reanimated";
 
 /**
  * Tabela única de movimento. Cada animação da app usa uma destas molas ou durações,
@@ -37,3 +37,13 @@ export const timing = (ms: number = duration.base) => ({
   easing: ease.out,
   reduceMotion: ReduceMotion.System,
 });
+
+/** Curva única do design: começa decidida e pousa sem passar do sítio. */
+export const designEase = Easing.bezier(0.2, 0, 0, 1);
+
+/** Entrada em cascata do design: sobe e aparece em 600 ms, mais 60 ms por linha. */
+export const rise = (i: number, base = 0) =>
+  FadeInDown.duration(600)
+    .delay(base + i * 60)
+    .easing(designEase)
+    .reduceMotion(ReduceMotion.System);

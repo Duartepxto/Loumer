@@ -234,23 +234,26 @@ function ride(
 }
 
 export const rides: Ride[] = [
-  ride("r1", "linha-do-vale", "Hoje · 10:12", "Esta semana", 218.6, 146, [41.2, 63.8, 58.1, 55.5], [41.9, 62.2, 59.0, 57.5], 58.4, 3),
+  ride("r1", "linha-do-vale", "Ontem · 17:42", "Esta semana", 218.5, 146, [41.2, 63.8, 58.1, 55.4], [41.9, 62.2, 59.0, 57.4], 46, 3),
   ride("r2", "pedra-solta", "Ontem · 18:42", "Esta semana", 189.9, 98, [58.8, 74.6, 56.5], [57.1, 70.2, 55.0], 54.1, 7),
   ride("r3", null, "Sáb. · 09:30", "Esta semana", null, 2460, [], [], 61.4, 11, "passeio", "Volta do Sameiro"),
-  ride("r4", "linha-do-vale", "Sáb. · 11:05", "Esta semana", 222.4, 121, [42.1, 61.2, 59.0, 60.1], [41.9, 62.2, 59.0, 57.5], 56.9, 13),
+  ride("r4", "linha-do-vale", "Sáb. · 11:05", "Esta semana", 222.4, 121, [42.1, 61.2, 59.0, 60.1], [41.9, 62.2, 59.0, 57.4], 56.9, 13),
   ride("r5", "curvas-do-pinhal", "Qua. 26 nov.", "Semana passada", 149.1, 204, [41.6, 63.6, 43.9], [40.5, 62.9, 43.2], 49.7, 17),
   ride("r6", "raizes-do-bom-jesus", "Seg. 24 nov.", "Semana passada", 120.7, 88, [44.5, 48.2, 28.0], [43.4, 47.2, 27.8], 47.2, 19),
-  ride("r7", "linha-do-vale", "16 nov.", "Novembro", 229.8, 133, [43.0, 64.9, 60.2, 61.7], [41.9, 62.2, 59.0, 57.5], 55.0, 23),
+  ride("r7", "linha-do-vale", "16 nov.", "Novembro", 229.8, 133, [43.0, 64.9, 60.2, 61.7], [41.9, 62.2, 59.0, 57.4], 55.0, 23),
 ];
 
 export const rideById = (id: string) => rides.find((r) => r.id === id) ?? rides[0];
 
 export const week = {
   days: ["S", "T", "Q", "Q", "S", "S", "D"],
-  rides: [0, 0, 2, 0, 1, 4, 2],
-  descents: 9,
-  dropM: 3120,
-  minutes: 47,
+  rides: [1, 0, 2, 0, 1, 3, 0],
+  descents: 7,
+  vsLast: 2,
+  km: 12.4,
+  dropM: 1480,
+  /** Tempo a descer, em segundos. */
+  descending: 1491,
 };
 
 /** Estado dos trilhos hoje (demonstração: não vem de nenhuma estação nem de relatos reais). */
@@ -259,8 +262,15 @@ export const today = {
   tempC: 11,
   ground: "seco" as "seco" | "húmido" | "lama",
   dryDays: 3,
-  wind: "Vento fraco",
+  wind: "Vento 8 km/h",
+  windKmh: 8,
   reports: 2,
+  /** Estado de cada zona (demonstração). */
+  zones: [
+    { name: "Sameiro", ground: "Seco" as const },
+    { name: "Bom Jesus", ground: "Seco" as const },
+    { name: "Monte Frio", ground: "Húmido" as const },
+  ],
 };
 
 /* ---------- Perfil e garagem ---------- */
