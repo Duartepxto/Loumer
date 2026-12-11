@@ -125,7 +125,7 @@ export function AddBikeScreen() {
           </Animated.View>
         </View>
       )}
-      <ModalTop middle={s < 2 ? <Dots step={s} /> : undefined} />
+      <ModalTop demo={false} middle={s < 2 ? <Dots step={s} /> : undefined} />
     </View>
   );
 }

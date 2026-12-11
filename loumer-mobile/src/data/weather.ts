@@ -24,6 +24,8 @@ export type Forecast = {
   dewPoint: number;
   rain72h: number;
   nextRainDay: string | null;
+  /** Nome do céu de agora (à noite diz "Limpo" em vez de "Sol"). */
+  skyLabel: string;
   sunrise: string;
   sunset: string;
   hours: Hour[];
@@ -46,6 +48,12 @@ export function skyFor(code: number): Sky {
 }
 
 export const skyName: Record<Sky, string> = { sun: "Sol", part: "Sol e nuvens", cloud: "Nublado", rain: "Chuva" };
+
+/** Nome do céu com a hora em conta: à noite não há "Sol". */
+export function skyLabel(sky: Sky, day: boolean) {
+  if (day) return skyName[sky];
+  return sky === "sun" ? "Limpo" : sky === "part" ? "Pouco nublado" : skyName[sky];
+}
 
 const hhmm = (iso: string) => iso.slice(11, 16);
 
@@ -74,15 +82,17 @@ function shape(raw: Raw, place: string): Forecast {
   const next = raw.daily.time.slice(di + 1, di + 7).findIndex((_, k) => (raw.daily.precipitation_probability_max[di + 1 + k] ?? 0) >= 50);
   const nextRainDay = next >= 0 ? WEEK_LONG[new Date(`${raw.daily.time[di + 1 + next]}T12:00:00`).getDay()] : null;
   const sky = skyFor(c.weather_code);
+  const label = skyLabel(sky, hours[0]?.day ?? true);
   const win = bestWindow(hours);
   const maxRain = Math.max(0, ...hours.map((h) => h.rain));
   const summary = win
-    ? `${skyName[sky]} agora. Melhor janela com luz: ${win}.`
+    ? `${label} agora. Melhor janela com luz: ${win}.`
     : maxRain < 20
-      ? `${skyName[sky]} agora. Sem chuva nas próximas 12 horas.`
-      : `${skyName[sky]} agora. Chuva provável nas próximas horas.`;
+      ? `${label} agora. Sem chuva nas próximas 12 horas.`
+      : `${label} agora. Chuva provável nas próximas horas.`;
   return {
     place,
+    skyLabel: label,
     temp: Math.round(c.temperature_2m),
     feels: Math.round(c.apparent_temperature),
     sky,
@@ -120,6 +130,16 @@ export function bestWindow(hours: Hour[]): string | null {
   return `${when}, ${hours[a].label === "Agora" ? "agora" : hours[a].label}–${hours[b].label}`;
 }
 
+/** Nome da cidade onde estás (o telemóvel traduz a posição). Sem resposta, diz "Perto de ti". */
+async function cityName(lat: number, lon: number) {
+  try {
+    const [a] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lon });
+    return a?.city || a?.subregion || a?.district || a?.region || "Perto de ti";
+  } catch {
+    return "Perto de ti";
+  }
+}
+
 /** Posição para a previsão: a tua, se já autorizaste a localização; senão Braga. Nunca pede permissão aqui. */
 async function where() {
   if (Platform.OS === "web") return BRAGA;
@@ -128,7 +148,8 @@ async function where() {
     if (!perm.granted) return BRAGA;
     const pos = await Location.getLastKnownPositionAsync();
     if (!pos) return BRAGA;
-    return { lat: pos.coords.latitude, lon: pos.coords.longitude, name: "Aqui" };
+    const { latitude: lat, longitude: lon } = pos.coords;
+    return { lat, lon, name: await cityName(lat, lon) };
   } catch {
     return BRAGA;
   }

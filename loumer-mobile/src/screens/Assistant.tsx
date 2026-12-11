@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from "react-native";
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import Animated, { FadeIn, ZoomIn, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import { useHideTabBar, useNav, type Route } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
@@ -58,7 +58,6 @@ export function AssistantScreen() {
   const [firstTyping, setFirstTyping] = useState(true);
   const [asked, setAsked] = useState<number[]>([]);
   const [typing, setTyping] = useState(-1);
-  const [text, setText] = useState("");
   const scroll = useRef<ScrollViewInstance>(null);
   useEffect(() => {
     const t = setTimeout(() => setFirstTyping(false), 1200);
@@ -168,14 +167,8 @@ export function AssistantScreen() {
             ),
           )}
         </View>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={styles.input}>
-            <TextInput value={text} onChangeText={setText} placeholder="Pergunta ao Lou" placeholderTextColor={color.text2} selectionColor={color.accent} style={styles.field} />
-          </View>
-          <Tap disabled={!text.trim()} onPress={() => setText("")} scaleTo={0.9} accessibilityLabel="Enviar" style={[styles.send, text.trim() ? { backgroundColor: color.accent } : null]}>
-            <Ico n="send" size={18} c={text.trim() ? color.onAccent : "#58655B"} />
-          </Tap>
-        </View>
+        {/* Sem IA ainda: não há caixa para escrever, só as perguntas que a app sabe responder. */}
+        <T s={12} c={color.text2}>Perguntas escritas chegam com o Lou a sério (IA). Por agora, escolhe uma destas.</T>
       </View>
     </View>
   );

@@ -14,7 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { clock, num, rides, today, trackById, tracks, week } from "../data/demo";
 import { defaultTitle, useRideDetails } from "../state/rideDetails";
-import { skyName, useForecast } from "../data/weather";
+import { useForecast } from "../data/weather";
 import { useMyRides } from "../state/myRides";
 import { weekStart, whenLabel, type MyRide } from "../state/myRidesShared";
 import { useNav } from "../nav/nav";
@@ -202,7 +202,7 @@ export function HomeScreen() {
               <Txt style={styles.place}>{forecast?.place ?? "Braga"} · {todayLabel()}</Txt>
             </Animated.View>
             <Animated.View entering={rise(2)}>
-              <Txt style={styles.headline} accessibilityRole="header">{forecast ? `${skyName[forecast.sky]}, ${forecast.temp}°` : `Sol, ${today.tempC}°`}</Txt>
+              <Txt style={styles.headline} accessibilityRole="header">{forecast ? `${forecast.skyLabel}, ${forecast.temp}°` : `Sol, ${today.tempC}°`}</Txt>
             </Animated.View>
             <Animated.View entering={rise(3)}>
               <Tap onPress={() => push({ name: "weather" })} scaleTo={0.98} hitSlop={8} accessibilityLabel="Abrir a previsão">

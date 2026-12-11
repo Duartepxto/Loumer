@@ -1,6 +1,7 @@
 import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, { ZoomIn } from "react-native-reanimated";
+import { useState } from "react";
+import Animated, { FadeIn, FadeOut, ZoomIn } from "react-native-reanimated";
 import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
@@ -86,15 +87,25 @@ export function ProfileScreen() {
   const pbs = rides.filter((r) => r.pr && r.deltaBest !== null).length;
   // Conquistas a partir do que fizeste; as que faltam ficam apagadas.
   const badges = [
-    { m: <Medal fill={color.accent} label="1" />, l: "Primeira descida", off: descents < 1 },
-    { m: <Medal fill={color.text} label="10" textSize={18} />, l: "10 descidas", off: descents < 10 },
-    { m: <Medal fill={timeColor.pb} label="PB" textSize={17} />, l: "Melhor pessoal", off: pbs < 1 },
-    { m: <Medal label="7" textSize={18} />, l: "7 dias seguidos", off: best < 7 },
+    { fill: color.accent, label: "1", size: undefined, l: "Primeira descida", off: descents < 1 },
+    { fill: color.text, label: "10", size: 18, l: "10 descidas", off: descents < 10 },
+    { fill: timeColor.pb, label: "PB", size: 17, l: "Melhor pessoal", off: pbs < 1 },
+    { fill: color.accent, label: "7", size: 18, l: "7 dias seguidos", off: best < 7 },
   ];
+  // Depois de descer um pouco, faixa escura por trás dos botões do topo.
+  const [scrolled, setScrolled] = useState(false);
   const cell = (width - 32 - 13 * 5) / 14;
   return (
     <View style={kit.fill}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: layout.bottomInset + 20 }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={32}
+        onScroll={(e) => {
+          const v = e.nativeEvent.contentOffset.y > 200;
+          if (v !== scrolled) setScrolled(v);
+        }}
+        contentContainerStyle={{ paddingBottom: layout.bottomInset + 20 }}
+      >
         <View style={{ height: 270 }}>
           <Image source={require("../../assets/design/perfil-serra.jpg")} style={fillImg} resizeMode="cover" accessibilityLabel="Serra ao anoitecer, hora azul" />
           <LinearGradient
@@ -190,7 +201,10 @@ export function ProfileScreen() {
           <View style={[styles.inline, { marginTop: 16, alignItems: "flex-start" }]}>
             {badges.map((b, i) => (
               <View key={b.l} style={styles.medal}>
-                <Animated.View entering={ZoomIn.delay(700 + i * 70).duration(400).easing(designEase)}>{b.m}</Animated.View>
+                <Animated.View entering={ZoomIn.delay(700 + i * 70).duration(400).easing(designEase)}>
+                  {/* Por ganhar: só o contorno. */}
+                  <Medal fill={b.off ? undefined : b.fill} label={b.label} textSize={b.size} />
+                </Animated.View>
                 <T s={12} lh={15} center c={b.off ? color.text2 : color.text}>{b.l}</T>
               </View>
             ))}
@@ -198,6 +212,11 @@ export function ProfileScreen() {
         </Animated.View>
       </ScrollView>
 
+      {scrolled && (
+        <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(180)} pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: top + 82 }}>
+          <LinearGradient colors={[color.bg, color.bg, "rgba(11,15,12,0)"]} locations={[0, 0.7, 1]} style={StyleSheet.absoluteFill} />
+        </Animated.View>
+      )}
       <View pointerEvents="box-none" style={[styles.topBtns, { top: top + 10 }]}>
         <Round n="users" label="Amigos" onPress={() => push({ name: "friends" })} />
         <Round n="gear" label="Definições" onPress={() => push({ name: "settings" })} />

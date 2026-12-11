@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LiquidGlass } from "../ui/LiquidGlass";
-import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import { Platform, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -129,6 +129,13 @@ export function ExploreScreen() {
   const map = useRef<MapHandle>(null);
   const here = usePosition();
   me = here;
+  const wantLocate = useRef(false);
+  useEffect(() => {
+    if (!wantLocate.current || here.demo) return;
+    wantLocate.current = false;
+    setCentred(true);
+    map.current?.locate();
+  }, [here.demo, here.x, here.y]);
 
   const [chip, setChip] = useState<Chip>("all");
   const [query, setQuery] = useState("");
@@ -193,7 +200,7 @@ export function ExploreScreen() {
         width={width}
         height={height}
         viewport={{ top: top + 150, bottom: showCard ? cardBottom + cardH : cardBottom + 50 }}
-        me={here}
+        me={here.demo && Platform.OS !== "web" ? undefined : here}
       />
 
       {/* Pesquisa e filtros. */}
@@ -248,7 +255,13 @@ export function ExploreScreen() {
       <Tap
         onPress={async () => {
           // No telemóvel, o primeiro toque pede a permissão de localização.
-          if (here.demo && !here.outside) await askPosition();
+          // No browser não há GPS: centra na posição de demonstração.
+          if (here.demo && Platform.OS !== "web") {
+            // A primeira posição chega uns instantes depois; o efeito abaixo centra quando chegar.
+            wantLocate.current = true;
+            await askPosition();
+            return;
+          }
           setCentred(true);
           map.current?.locate();
         }}
