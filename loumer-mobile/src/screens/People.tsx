@@ -62,9 +62,6 @@ export function EditProfileScreen() {
       <View style={[styles.form, { top: top + 72 }]}>
         <Animated.View entering={rise(0)} style={{ alignItems: "center", gap: 10 }}>
           <Avatar ini={ini || "?"} size={92} me />
-          <Tap scaleTo={0.95} style={{ paddingVertical: 6, paddingHorizontal: 10 }}>
-            <T s={15} w="600" c={color.accent}>Mudar foto</T>
-          </Tap>
         </Animated.View>
         <Animated.View entering={rise(1)} style={{ gap: 6, marginTop: 14 }}>
           <T s={13} w="600" c={color.text2}>Nome</T>

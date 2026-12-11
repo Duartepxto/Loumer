@@ -164,14 +164,15 @@ export function Back({ bg = color.surface, onPress }: { bg?: string; onPress?: (
 }
 
 /** Topo dos ecrãs que sobem de baixo: fechar à esquerda, DEMO à direita, algo no meio. */
-export function ModalTop({ middle, onClose }: { middle?: ReactNode; onClose?: () => void }) {
+/** `demo`: mostra a etiqueta Exemplo (só quando o ecrã mostra dados de demonstração). */
+export function ModalTop({ middle, onClose, demo = true }: { middle?: ReactNode; onClose?: () => void; demo?: boolean }) {
   const { pop } = useNav();
   const top = useTopInset();
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 8, right: 16, top: top + 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", zIndex: 5 }}>
       <Round n="close" label="Fechar" iconSize={16} onPress={onClose ?? pop} />
       {middle}
-      <Demo />
+      {demo ? <Demo /> : <View />}
     </View>
   );
 }

@@ -12,6 +12,7 @@ import { clock, num, rides, trackById, tracks } from "../data/demo";
 import type { Pt } from "../data/geo";
 import { timeColor } from "../theme/sectors";
 import { rideTrail, useMyRides } from "../state/myRides";
+import { METERS_PER_UNIT } from "../data/terrain";
 import { whenLabel } from "../state/myRidesShared";
 import { defaultTitle, useRideDetails } from "../state/rideDetails";
 import { addReport, type Ground } from "../state/reports";
@@ -134,6 +135,8 @@ function Route({ points, under, top }: { points: Pt[]; under: string; top: strin
     const xs = points.map((q) => q[0]);
     const ys = points.map((q) => q[1]);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    // Menos de 40 m de percurso é só o GPS a variar parado: ampliado, parecia um caminho.
+    if (Math.max(x1 - x0, y1 - y0) * METERS_PER_UNIT < 40) return "";
     const k = Math.min(220 / (x1 - x0 || 1), 170 / (y1 - y0 || 1));
     const ox = (264 - (x1 - x0) * k) / 2;
     const oy = (200 - (y1 - y0) * k) / 2;
@@ -214,7 +217,7 @@ export function ShareScreen({ id }: { id?: string }) {
   };
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
-      <ModalTop />
+      <ModalTop demo={card.example} />
       <View style={{ position: "absolute", left: 0, right: 0, top: top + 56, alignItems: "center" }}>
         <Animated.View entering={rise(0)} style={[styles.card, { backgroundColor: plain ? color.accent : color.surface }]}>
           {bg !== "liso" && (

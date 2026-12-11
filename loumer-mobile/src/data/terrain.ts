@@ -44,23 +44,28 @@ export function fromLatLon(lat: number, lon: number) {
  *  - satélite: fotografia aérea, com as estradas e os nomes dos lugares por cima.
  */
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
-const esri = (layer: string) => (tx: number, ty: number) => `${ESRI}/${layer}/MapServer/tile/${TILE_Z}/${ty}/${tx}`;
+const esri = (layer: string) => (tx: number, ty: number, z: number = TILE_Z) => `${ESRI}/${layer}/MapServer/tile/${z}/${ty}/${tx}`;
 export const mapLayers = {
-  ruas: { base: esri("Canvas/World_Dark_Gray_Base"), over: [esri("Canvas/World_Dark_Gray_Reference")], veil: true, attribution: "Mapa © Esri, HERE, Garmin, OpenStreetMap" },
-  satelite: { base: esri("World_Imagery"), over: [esri("Reference/World_Transportation"), esri("Reference/World_Boundaries_and_Places")], veil: false, attribution: "Imagens © Esri, Maxar, Earthstar Geographics" },
+  ruas: { base: esri("Canvas/World_Dark_Gray_Base"), over: [esri("Canvas/World_Dark_Gray_Reference")], veil: true, maxZ: 16, attribution: "Mapa © Esri, HERE, Garmin, OpenStreetMap" },
+  satelite: { base: esri("World_Imagery"), over: [esri("Reference/World_Transportation"), esri("Reference/World_Boundaries_and_Places")], veil: false, maxZ: 18, attribution: "Imagens © Esri, Maxar, Earthstar Geographics" },
 };
 export const ATTRIBUTION = mapLayers.ruas.attribution;
 
 /** Tiles que cobrem uma região da folha, com a posição de cada um em unidades da folha. */
-export function tilesFor(x0: number, y0: number, w: number, h: number) {
-  const tx0 = Math.floor((x0 + ORIGIN.x) / TILE);
-  const ty0 = Math.floor((y0 + ORIGIN.y) / TILE);
-  const tx1 = Math.floor((x0 + w + ORIGIN.x) / TILE);
-  const ty1 = Math.floor((y0 + h + ORIGIN.y) / TILE);
-  const out: { key: string; tx: number; ty: number; x: number; y: number }[] = [];
+export function tilesFor(x0: number, y0: number, w: number, h: number, dz = 0) {
+  // Com dz > 0 os tiles são de um zoom maior (mais detalhe): cada um cobre menos unidades.
+  const size = TILE / 2 ** dz;
+  const ox = ORIGIN.x / size;
+  const oy = ORIGIN.y / size;
+  const tx0 = Math.floor(x0 / size + ox);
+  const ty0 = Math.floor(y0 / size + oy);
+  const tx1 = Math.floor((x0 + w) / size + ox);
+  const ty1 = Math.floor((y0 + h) / size + oy);
+  const z = TILE_Z + dz;
+  const out: { key: string; tx: number; ty: number; x: number; y: number; z: number; size: number }[] = [];
   for (let ty = ty0; ty <= ty1; ty++) {
     for (let tx = tx0; tx <= tx1; tx++) {
-      out.push({ key: `${tx}/${ty}`, tx, ty, x: tx * TILE - ORIGIN.x, y: ty * TILE - ORIGIN.y });
+      out.push({ key: `${z}/${tx}/${ty}`, tx, ty, x: tx * size - ORIGIN.x, y: ty * size - ORIGIN.y, z, size });
     }
   }
   return out;

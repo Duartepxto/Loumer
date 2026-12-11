@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
-import { Image, Platform, StyleSheet, View } from "react-native";
-import { TILE, mapLayers, tilesFor } from "../data/terrain";
+import { Image, PixelRatio, Platform, StyleSheet, View } from "react-native";
+import { TILE_Z, mapLayers, tilesFor } from "../data/terrain";
 import { useMapStyle } from "../state/mapStyle";
 import { color } from "../theme/tokens";
 import { Txt } from "./Txt";
@@ -29,20 +29,27 @@ export const MapTiles = memo(function MapTiles({
   scale: number;
   veil?: number;
 }) {
-  const tiles = useMemo(() => tilesFor(x, y, w, h), [x, y, w, h]);
   const layer = mapLayers[useMapStyle()];
-  const size = TILE * scale;
+  // Mais detalhe quando o mapa está ampliado (mapas pequenos das páginas), até um máximo
+  // de imagens por mapa, para não pesar. O mapa grande do Explorar fica no zoom base.
+  const tiles = useMemo(() => {
+    const want = Math.floor(Math.log2(Math.max(1, scale * PixelRatio.get())));
+    let dz = Math.max(0, Math.min(want, layer.maxZ - TILE_Z));
+    let list = tilesFor(x, y, w, h, dz);
+    while (dz > 0 && list.length > 40) list = tilesFor(x, y, w, h, --dz);
+    return list;
+  }, [x, y, w, h, scale, layer.maxZ]);
   // Meio píxel a mais esconde as frestas entre tiles quando o mapa é escalado.
-  const at = (t: { x: number; y: number }) => ({ position: "absolute" as const, left: (t.x - x) * scale, top: (t.y - y) * scale, width: size + 0.5, height: size + 0.5 });
+  const at = (t: { x: number; y: number; size: number }) => ({ position: "absolute" as const, left: (t.x - x) * scale, top: (t.y - y) * scale, width: t.size * scale + 0.5, height: t.size * scale + 0.5 });
   return (
     <View style={[StyleSheet.absoluteFill, styles.wrap]} pointerEvents="none">
       {tiles.map((t) => (
-        <Image key={`b${t.key}`} source={{ uri: layer.base(t.tx, t.ty), headers }} style={at(t)} fadeDuration={150} />
+        <Image key={`b${t.key}`} source={{ uri: layer.base(t.tx, t.ty, t.z), headers }} style={at(t)} fadeDuration={150} />
       ))}
       {layer.veil && <View style={[StyleSheet.absoluteFill, { backgroundColor: color.bg, opacity: veil }]} />}
       {/* Estradas e nomes por cima, para se lerem bem. */}
       {layer.over.map((url, k) =>
-        tiles.map((t) => <Image key={`o${k}${t.key}`} source={{ uri: url(t.tx, t.ty), headers }} style={at(t)} fadeDuration={150} />),
+        tiles.map((t) => <Image key={`o${k}${t.key}`} source={{ uri: url(t.tx, t.ty, t.z), headers }} style={at(t)} fadeDuration={150} />),
       )}
     </View>
   );

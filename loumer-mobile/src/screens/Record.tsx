@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { glassStyle } from "../ui/LiquidGlass";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -14,7 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { tracks } from "../data/demo";
-import { smoothPath } from "../data/geo";
+import { smoothPath, type Pt } from "../data/geo";
 import { usePosition } from "../state/position";
 import { useHideTabBar, useNav } from "../nav/nav";
 import { useRecording } from "../state/recording";
@@ -150,16 +150,28 @@ function Live({ onFinish }: { onFinish: () => void }) {
 
   const mapW = width - 32;
   const mapH = 250;
-  // No telemóvel o mapa segue o teu percurso; na simulação mostra a pista de exemplo.
+  // No telemóvel o mapa segue-te: antes do primeiro ponto, centra na posição do GPS;
+  // depois, enquadra o percurso. Na simulação (browser) mostra a pista de exemplo.
+  const pos = usePosition();
   const realTrail = rec.trail.length > 1 ? rec.trail : rec.trail.length === 1 ? [rec.trail[0], rec.trail[0]] : null;
-  const region = useMemo(
-    () => (rec.real && realTrail ? regionFor(realTrail, mapW / mapH, 0.3) : regionFor(route.points, mapW / mapH, 0.18)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mapW, rec.real, Math.floor(rec.trail.length / 10)],
-  );
+  const live: Pt | null = realTrail ? realTrail[realTrail.length - 1] : rec.real && !pos.demo ? [pos.x, pos.y] : null;
+  const regionRef = useRef<ReturnType<typeof regionFor> | null>(null);
+  const region = (() => {
+    const prev = regionRef.current;
+    const pts = realTrail ?? (live ? [live, live] : null);
+    if (!rec.real || !pts) return (regionRef.current = regionFor(route.points, mapW / mapH, 0.18));
+    // Recalcula ao fim de 10 pontos novos ou se a posição ficar perto da borda (ou fora) do mapa.
+    const near = (r: { x: number; y: number; w: number; h: number }, p: Pt) =>
+      p[0] > r.x + r.w * 0.12 && p[0] < r.x + r.w * 0.88 && p[1] > r.y + r.h * 0.12 && p[1] < r.y + r.h * 0.88;
+    const bucket = Math.floor(rec.trail.length / 10);
+    if (prev && live && near(prev, live) && (prev as { b?: number }).b === bucket) return prev;
+    const r = Object.assign(regionFor(pts, mapW / mapH, 0.3), { b: bucket });
+    regionRef.current = r;
+    return r;
+  })();
   const k = region.w / mapW;
-  const trail = realTrail ?? [route.points[0], route.points[0]];
-  const here = trail[trail.length - 1];
+  const trail = realTrail ?? [];
+  const here = live ?? route.points[0];
   const hx = ((here[0] - region.x) / region.w) * mapW;
   const hy = ((here[1] - region.y) / region.h) * mapH;
 
@@ -204,8 +216,8 @@ function Live({ onFinish }: { onFinish: () => void }) {
         </View>
         <Svg width={mapW} height={mapH} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={StyleSheet.absoluteFill} accessibilityLabel="Percurso gravado até agora">
           {!rec.real && <Path d={smoothPath(route.points)} stroke={color.text} strokeWidth={3 * k} strokeDasharray={`${1 * k} ${7 * k}`} strokeLinecap="round" fill="none" opacity={0.6} />}
-          <Path d={smoothPath(trail)} stroke={color.bg} strokeWidth={10 * k} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <Path d={smoothPath(trail)} stroke={color.accent} strokeWidth={5 * k} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          {trail.length > 1 && <Path d={smoothPath(trail)} stroke={color.bg} strokeWidth={10 * k} strokeLinecap="round" strokeLinejoin="round" fill="none" />}
+          {trail.length > 1 && <Path d={smoothPath(trail)} stroke={color.accent} strokeWidth={5 * k} strokeLinecap="round" strokeLinejoin="round" fill="none" />}
         </Svg>
         <View style={[styles.center, { left: hx - 7, top: hy - 7 }]} pointerEvents="none">
           <Pulse size={20} tint={color.accent} ms={1800} />

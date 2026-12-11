@@ -14,7 +14,6 @@ import { EditProfileScreen, FriendsScreen, RiderScreen } from "../screens/People
 import { ReportScreen, ShareScreen } from "../screens/Social";
 import { ActivityEmptyScreen } from "../screens/Activity";
 import { EmailLoginScreen, EntryScreen, GpsPermissionScreen, NoGpsScreen, NoNetworkScreen } from "../screens/Onboarding";
-import { BikeBuilderScreen } from "../screens/BikeBuilder";
 import { RideScreen } from "../screens/Ride";
 import { MyRideScreen } from "../screens/MyRide";
 import { EditRideScreen } from "../screens/SaveRide";
@@ -50,7 +49,11 @@ export const routes: Partial<Record<ScreenName, (r: Route) => ReactNode>> = {
   report: (r) => <ReportScreen id={r.id} />,
   share: (r) => <ShareScreen id={r.id} />,
   activityEmpty: () => <ActivityEmptyScreen />,
-  bikeBuilder: () => <BikeBuilderScreen />,
+  // O motor 3D (three) é pesado: só carrega se este ecrã abrir, não no arranque da app.
+  bikeBuilder: () => {
+    const { BikeBuilderScreen } = require("../screens/BikeBuilder") as typeof import("../screens/BikeBuilder");
+    return <BikeBuilderScreen />;
+  },
   entry: () => <EntryScreen />,
   emailLogin: () => <EmailLoginScreen />,
   gpsPermission: () => <GpsPermissionScreen />,
