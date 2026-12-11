@@ -5,10 +5,38 @@ import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
 import { Medal } from "../ui/Art";
-import { Demo, H2, ProTag, Round, T, styles as kit } from "../ui/Kit";
+import { H2, ProTag, Round, T, styles as kit } from "../ui/Kit";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 import { fillImg } from "../ui/Kit";
+import { friends, rides } from "../data/demo";
+import { initialsOf, useProfile } from "../state/profile";
+import { useGarage } from "../state/garage";
+import { useMyRides } from "../state/myRides";
+import { timeColor } from "../theme/sectors";
+
+const DAY = 86400000;
+const day0 = (ts: number) => {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+};
+
+/** Dias seguidos a rolar até hoje (ou até ontem, se hoje ainda não andaste) e a melhor série. */
+function streaks(days: Set<number>) {
+  const today = day0(Date.now());
+  let cur = 0;
+  for (let d = days.has(today) ? today : today - DAY; days.has(d); d -= DAY) cur++;
+  let best = 0;
+  let run = 0;
+  let prev = 0;
+  for (const d of [...days].sort((a, b) => a - b)) {
+    run = prev && d - prev <= DAY * 1.5 ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  return { cur, best };
+}
 
 /** Barra de desgaste de uma peça da bike. */
 /** Foto da bike num pequeno estúdio escuro: luz de cima, chão e sombra, como na Garagem. */
@@ -42,7 +70,27 @@ export function ProfileScreen() {
   const { push } = useNav();
   const top = useTopInset();
   const { width } = useWindowDimensions();
-  const streak = Array.from({ length: 14 }, (_, i) => (i === 0 ? "off" : i === 13 ? "today" : "on"));
+  const me = useProfile();
+  const garage = useGarage();
+  const mine = useMyRides();
+  // Os dias em que andaste: as tuas gravações e as descidas de exemplo.
+  const days = new Set([...mine.map((r) => day0(r.started)), ...rides.map((r) => day0(r.started))]);
+  const { cur, best } = streaks(days);
+  const today = day0(Date.now());
+  const streak = Array.from({ length: 14 }, (_, i) => {
+    const d = today - (13 - i) * DAY;
+    return days.has(d) ? "on" : i === 13 ? "today" : "off";
+  });
+  const descents = mine.filter((r) => r.mode === "descida").length + rides.length;
+  const dropKm = (mine.reduce((a, r) => a + r.dropM, 0) + rides.reduce((a, r) => a + r.dropM, 0)) / 1000;
+  const pbs = rides.filter((r) => r.pr && r.deltaBest !== null).length;
+  // Conquistas a partir do que fizeste; as que faltam ficam apagadas.
+  const badges = [
+    { m: <Medal fill={color.accent} label="1" />, l: "Primeira descida", off: descents < 1 },
+    { m: <Medal fill={color.text} label="10" textSize={18} />, l: "10 descidas", off: descents < 10 },
+    { m: <Medal fill={timeColor.pb} label="PB" textSize={17} />, l: "Melhor pessoal", off: pbs < 1 },
+    { m: <Medal label="7" textSize={18} />, l: "7 dias seguidos", off: best < 7 },
+  ];
   const cell = (width - 32 - 13 * 5) / 14;
   return (
     <View style={kit.fill}>
@@ -58,24 +106,18 @@ export function ProfileScreen() {
 
         <Animated.View entering={rise(0)} style={[kit.pad, { marginTop: -64 }]}>
           <Animated.View entering={ZoomIn.duration(500).easing(designEase)} style={styles.avatar}>
-            <T s={34} w="900" italic ls={-0.04} c={color.onAccent}>DP</T>
+            <T s={34} w="900" italic ls={-0.04} c={color.onAccent}>{initialsOf(me.name)}</T>
           </Animated.View>
           <View style={[styles.inline, { gap: 10, marginTop: 12 }]}>
-            <T s={28} w="800" ls={-0.03} accessibilityRole="header">Diogo Pires</T>
+            <T s={28} w="800" ls={-0.03} accessibilityRole="header">{me.name}</T>
             <Tap onPress={() => push({ name: "subscription" })} scaleTo={0.9} hitSlop={10} accessibilityLabel="A tua subscrição Pro">
               <ProTag />
             </Tap>
-            <View style={{ marginLeft: "auto" }}>
-              <Demo />
-            </View>
           </View>
-          <T s={15} c={color.text2} style={{ marginTop: 4 }}>Braga · DH e enduro desde 2021</T>
+          <T s={15} c={color.text2} style={{ marginTop: 4 }}>{[me.zone, me.disciplines.join(" e "), me.bio].filter(Boolean).join(" · ")}</T>
           <View style={[styles.inline, { gap: 18, marginTop: 10 }]}>
             <Tap onPress={() => push({ name: "friends" })} scaleTo={0.96} feedback="select" style={{ paddingVertical: 6 }}>
-              <T s={15} num><T s={15} w="700">148</T> <T s={15} c={color.text2}>a seguir</T></T>
-            </Tap>
-            <Tap onPress={() => push({ name: "friends", id: "seguidores" })} scaleTo={0.96} feedback="select" style={{ paddingVertical: 6 }}>
-              <T s={15} num><T s={15} w="700">212</T> <T s={15} c={color.text2}>seguidores</T></T>
+              <T s={15} num><T s={15} w="700">{friends.length}</T> <T s={15} c={color.text2}>amigos</T></T>
             </Tap>
             <Tap onPress={() => push({ name: "editProfile", modal: true })} scaleTo={0.94} style={styles.edit}>
               <T s={14} w="600">Editar</T>
@@ -84,9 +126,9 @@ export function ProfileScreen() {
         </Animated.View>
 
         <Animated.View entering={rise(2)} style={styles.stats}>
-          {[["412", "", "Descidas"], ["86", " km", "Desnível a descer"], ["23", "", "Recordes pessoais"]].map(([v, u, l], i) => (
+          {[[String(descents), "", "Descidas"], [dropKm.toFixed(1).replace(".", ","), " km", "Desnível a descer"], [String(pbs), "", "Melhores pessoais"]].map(([v, u, l], i) => (
             <View key={l} style={{ flex: 1, gap: 2 }}>
-              <T s={30} w="800" ls={-0.04} num c={i === 2 ? color.accent : color.text}>
+              <T s={30} w="800" ls={-0.04} num c={i === 2 ? timeColor.pb : color.text}>
                 {v}
                 {u ? <T s={16} w="600" c={color.text2}>{u}</T> : null}
               </T>
@@ -96,12 +138,12 @@ export function ProfileScreen() {
         </Animated.View>
 
         <Animated.View entering={rise(3)} style={[kit.pad, { paddingTop: 28 }]}>
-          <H2 right={<T s={13} c={color.text2}>Melhor: 19 dias</T>}>Série</H2>
+          <H2 right={<T s={13} c={color.text2}>Melhor: {best} {best === 1 ? "dia" : "dias"}</T>}>Série</H2>
           <View style={[styles.inline, { alignItems: "baseline", marginTop: 10 }]}>
-            <T s={52} lh={52} w="800" ls={-0.05} num>12</T>
-            <T s={17} w="600">dias seguidos a rolar</T>
+            <T s={52} lh={52} w="800" ls={-0.05} num>{cur}</T>
+            <T s={17} w="600">{cur === 1 ? "dia seguido a rolar" : "dias seguidos a rolar"}</T>
           </View>
-          <View style={[styles.inline, { gap: 5, marginTop: 16 }]} accessibilityLabel="Últimos 14 dias: 12 ativos seguidos, hoje ainda por fazer">
+          <View style={[styles.inline, { gap: 5, marginTop: 16 }]} accessibilityLabel={`Últimos 14 dias: ${streak.filter((x) => x === "on").length} com voltas`}>
             {streak.map((s, i) =>
               s === "today" ? (
                 <View key={i} style={{ width: cell, height: 26, borderRadius: 5, borderWidth: 1.5, borderStyle: "dashed", borderColor: color.muted2 }} />
@@ -125,44 +167,35 @@ export function ProfileScreen() {
             </Tap>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={296} decelerationRate="fast" contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingTop: 14 }}>
-            <Tap onPress={() => push({ name: "garage" })} scaleTo={0.98} style={{ width: 284 }}>
-              <View style={styles.studio}>
-                <MiniStudio src={require("../../assets/design/v10-verde.png")} />
-              </View>
-              <View style={styles.bikeHead}>
-                <T s={17} w="700">Bisonte</T>
-                <T s={13} num c={color.text2}>Downhill · 29" · 1 214 km</T>
-              </View>
-              <View style={{ gap: 10, marginTop: 12 }}>
-                <Wear label="Suspensão" value="revisão em 6 h" pct={88} warn />
-                <Wear label="Pastilhas" value="70 %" pct={70} />
-              </View>
-            </Tap>
-            <Tap onPress={() => push({ name: "garage", id: "lince" })} scaleTo={0.98} style={{ width: 284 }}>
-              <View style={styles.studio}>
-                <MiniStudio src={require("../../assets/design/v10-preta.png")} />
-              </View>
-              <View style={styles.bikeHead}>
-                <T s={17} w="700">Lince</T>
-                <T s={13} num c={color.text2}>Downhill · 27,5" · 486 km</T>
-              </View>
-            </Tap>
+            {garage.map((b, i) => (
+              <Tap key={b.id} onPress={() => push({ name: "garage", id: b.id })} scaleTo={0.98} style={{ width: 284 }}>
+                <View style={styles.studio}>
+                  <MiniStudio src={i % 2 ? require("../../assets/design/v10-verde.png") : require("../../assets/design/v10-preta.png")} />
+                </View>
+                <View style={styles.bikeHead}>
+                  <T s={17} w="700" numberOfLines={1} style={{ flexShrink: 1 }}>{b.name}</T>
+                  <T s={13} num c={color.text2}>{b.kind} · {b.wheel}</T>
+                </View>
+                <T s={13} num c={color.text2} style={{ marginTop: 6 }}>{b.setup.frontPsi}/{b.setup.rearPsi} psi · SAG {b.setup.forkSag}/{b.setup.shockSag} %</T>
+              </Tap>
+            ))}
+            {garage.length === 0 && (
+              <Tap onPress={() => push({ name: "addBike", modal: true })} scaleTo={0.98} style={[styles.studio, styles.addBike]}>
+                <T s={17} w="700">Adiciona a tua bike</T>
+                <T s={13} lh={18} c={color.text2} center>Nome, rodas, pressões e suspensão. Fica guardada no telemóvel.</T>
+              </Tap>
+            )}
           </ScrollView>
         </Animated.View>
 
         <Animated.View entering={rise(5)} style={[kit.pad, { paddingTop: 32 }]}>
-          <H2 right={<T s={13} num c={color.text2}>14 de 40</T>}>Conquistas</H2>
+          <H2 right={<T s={13} num c={color.text2}>{badges.filter((b) => !b.off).length} de {badges.length}</T>}>Conquistas</H2>
           <View style={[styles.inline, { marginTop: 16, alignItems: "flex-start" }]}>
-            {[
-              { m: <Medal fill={color.accent} label="400" />, l: "400 descidas" },
-              { m: <Medal fill={color.text} label="3:40" textSize={17} />, l: "Sub 3:40 no Vale", go: true },
-              { m: <Medal fill="#B98CFF" pro />, l: "Primeira pro" },
-              { m: <Medal label="30" textSize={18} />, l: "30 dias seguidos", off: true },
-            ].map((b, i) => (
-              <Tap key={b.l} onPress={() => push({ name: "achievement", id: String(i), modal: true })} scaleTo={0.94} style={styles.medal}>
+            {badges.map((b, i) => (
+              <View key={b.l} style={styles.medal}>
                 <Animated.View entering={ZoomIn.delay(700 + i * 70).duration(400).easing(designEase)}>{b.m}</Animated.View>
                 <T s={12} lh={15} center c={b.off ? color.text2 : color.text}>{b.l}</T>
-              </Tap>
+              </View>
             ))}
           </View>
         </Animated.View>
@@ -184,5 +217,6 @@ const styles = StyleSheet.create({
   studio: { height: 150, borderRadius: 20, overflow: "hidden", backgroundColor: "#050605" },
   bikeHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 12 },
   medal: { flex: 1, alignItems: "center", gap: 8 },
+  addBike: { width: 284, alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 24, borderWidth: 1.5, borderStyle: "dashed", borderColor: "#2B352E", backgroundColor: "transparent" },
   topBtns: { position: "absolute", right: 16, flexDirection: "row", gap: 8 },
 });

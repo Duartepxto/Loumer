@@ -234,7 +234,7 @@ export function ExploreScreen() {
         <Txt tabular style={styles.count}>
           {visible.length} {visible.length === 1 ? "pista" : "pistas"} · {ZONES} zonas
         </Txt>
-        <Txt style={styles.demo}>DEMO</Txt>
+        <Txt style={styles.demo}>EXEMPLO</Txt>
       </View>
 
       <Tap

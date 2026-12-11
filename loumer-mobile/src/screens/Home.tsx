@@ -65,7 +65,7 @@ function LastMine({ r }: { r: MyRide }) {
       <Tap onPress={() => push({ name: "myRide", id: String(r.id) })} scaleTo={0.98} style={styles.last} accessibilityLabel={`Última gravação, ${clock(r.seconds)}`}>
         <View style={styles.rowBetween}>
           <Txt style={styles.label}>{r.mode === "descida" ? "Última descida" : "Último passeio"}</Txt>
-          <Txt tabular style={styles.label2}>{whenLabel(r.started)}{r.demo ? " · Demo" : ""}</Txt>
+          <Txt tabular style={styles.label2}>{whenLabel(r.started)}{r.demo ? " · Exemplo" : ""}</Txt>
         </View>
         <View style={styles.timeRow}>
           <Txt tabular style={styles.bigTime}>{clock(time)}</Txt>
@@ -172,7 +172,7 @@ export function HomeScreen() {
           <Animated.View entering={FadeIn.duration(500)} style={[styles.heroTop, { top: top + 10 }]}>
             <View style={styles.brand}>
               <Wordmark size={28} />
-              <Txt style={styles.demo}>DEMO</Txt>
+              <Txt style={styles.demo}>EXEMPLO</Txt>
             </View>
             <View style={styles.heroActions}>
               <Tap onPress={() => push({ name: "assistant" })} style={styles.iconHit} scaleTo={0.92} accessibilityLabel="Falar com o Lou">

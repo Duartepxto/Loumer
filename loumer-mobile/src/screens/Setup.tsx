@@ -6,16 +6,18 @@ import { rise } from "../theme/motion";
 import { color } from "../theme/tokens";
 import { saveSetup, useSetup, type BikeSetup } from "../state/setup";
 import { BigButton } from "../ui/Design";
-import { Demo, Page, T, Toast } from "../ui/Kit";
+import { Page, T, Toast } from "../ui/Kit";
+import { bikeById, useGarage } from "../state/garage";
 import { SetupFields, changes } from "../ui/SetupFields";
 
-const names: Record<string, string> = { bisonte: "Bisonte", lince: "Lince" };
 
 /**
  * Setup de uma bike: pressão de cada pneu e afinação da forqueta e do amortecedor (ar ou mola).
  * Ao mexer, aparece "Guardar setup" em baixo; a Garagem mostra logo os valores novos.
  */
-export function SetupScreen({ id = "bisonte" }: { id?: string }) {
+export function SetupScreen({ id = "" }: { id?: string }) {
+  useGarage();
+  const bike = bikeById(id);
   const saved = useSetup(id);
   const [draft, setDraft] = useState<BikeSetup>(saved);
   const [toast, setToast] = useState(false);
@@ -33,7 +35,6 @@ export function SetupScreen({ id = "bisonte" }: { id?: string }) {
     <View style={{ flex: 1 }}>
       <Page
         title="Setup"
-        right={<Demo />}
         footer={
           dirty > 0 ? (
             <Animated.View entering={FadeInDown.duration(260)} exiting={FadeOutDown.duration(200)} style={{ gap: 8 }}>
@@ -48,7 +49,7 @@ export function SetupScreen({ id = "bisonte" }: { id?: string }) {
       >
         <View style={{ paddingHorizontal: 16 }}>
           <Animated.View entering={rise(0)}>
-            <T s={34} w="800" italic ls={-0.04}>{names[id] ?? "A tua bike"}</T>
+            <T s={34} w="800" italic ls={-0.04}>{bike?.name ?? "A tua bike"}</T>
             <T s={14} c={color.support} style={{ marginTop: 4 }}>Pressões e afinação da suspensão. Fica guardado com a bike.</T>
           </Animated.View>
           <SetupFields value={draft} before={saved} onChange={setDraft} />

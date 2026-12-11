@@ -42,7 +42,7 @@ export const routes: Partial<Record<ScreenName, (r: Route) => ReactNode>> = {
   offlineMaps: () => <OfflineMapsScreen />,
   editProfile: () => <EditProfileScreen />,
   friends: () => <FriendsScreen />,
-  rider: () => <RiderScreen />,
+  rider: (r) => <RiderScreen id={r.id} />,
   report: () => <ReportScreen />,
   share: () => <ShareScreen />,
   activityEmpty: () => <ActivityEmptyScreen />,

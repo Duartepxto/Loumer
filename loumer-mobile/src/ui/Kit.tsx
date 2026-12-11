@@ -179,7 +179,7 @@ export function ModalTop({ middle, onClose }: { middle?: ReactNode; onClose?: ()
 export function Demo({ c = color.text2 }: { c?: string }) {
   return (
     <T s={10} w="600" ls={0.06} upper c={c}>
-      Demo
+      Exemplo
     </T>
   );
 }

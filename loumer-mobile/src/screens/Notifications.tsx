@@ -7,18 +7,40 @@ import { color } from "../theme/tokens";
 import { Demo, Page, T } from "../ui/Kit";
 import { Lou } from "../ui/Lou";
 import { Tap } from "../ui/Tap";
+import { clock, friendById, friendRuns, num, rides, trackById, whenShort } from "../data/demo";
+import { useGarage } from "../state/garage";
 
 type Note = { id: string; ini: string; title: string; sub: string; to: Route; yellow?: boolean };
-const today: Note[] = [
-  { id: "a", ini: "IC", title: "A Inês bateu o teu tempo na Linha do Vale por 1,2 s.", sub: "há 20 min · Classificação", to: { name: "rider", id: "ines" } },
-  { id: "b", ini: "Lou", title: "Trilhos secos no Sameiro até quarta. Boa altura para atacar o S3.", sub: "há 2 h · Condições", to: { name: "weather" }, yellow: true },
-  { id: "c", ini: "BI", title: "Revisão da forqueta da Bisonte daqui a 6 h de uso.", sub: "há 5 h · Garagem", to: { name: "garage" } },
-];
-const week: Note[] = [
-  { id: "d", ini: "38", title: "Subiste 6 lugares na Linha do Vale.", sub: "sábado · Classificação", to: { name: "track", id: "linha-do-vale" } },
-  { id: "e", ini: "PRO", title: "O teu teste Pro acaba daqui a 2 dias.", sub: "sexta · Subscrição", to: { name: "subscription" }, yellow: true },
-  { id: "f", ini: "MS", title: "O Marco reportou lama no S2 da Pedra Solta.", sub: "quarta · Condições", to: { name: "track", id: "pedra-solta" } },
-];
+const DAY = 86400000;
+const ago = (ts: number) => {
+  const h = Math.round((Date.now() - ts) / 3600000);
+  return h < 24 ? `há ${Math.max(1, h)} h` : whenShort(ts).split(" · ")[0].toLowerCase();
+};
+
+/** Notificações a partir dos exemplos: amigos mais rápidos do que tu numa pista e a garagem. */
+function notes(hasBike: boolean): { today: Note[]; week: Note[] } {
+  const out: (Note & { at: number })[] = [];
+  for (const r of friendRuns) {
+    const mine = rides.filter((x) => x.trackId === r.trackId && x.trackTime !== null).map((x) => x.trackTime as number);
+    if (!mine.length || Date.now() - r.started > 7 * DAY) continue;
+    const best = Math.min(...mine);
+    const f = friendById(r.who);
+    const t = trackById(r.trackId);
+    if (!f) continue;
+    out.push({
+      id: `${r.who}-${r.started}`,
+      ini: f.ini,
+      at: r.started,
+      title: r.time < best ? `${f.name.split(" ")[0]} está ${num(best - r.time)} s à tua frente na ${t.name}.` : `${f.name.split(" ")[0]} desceu a ${t.name} em ${clock(r.time, true)}. Estás à frente.`,
+      sub: `${ago(r.started)} · Classificação`,
+      to: { name: "track", id: t.id },
+    });
+  }
+  if (!hasBike) out.push({ id: "bike", ini: "Lou", at: Date.now() - 3600000, title: "Adiciona a tua bike para guardares as pressões e a suspensão com cada volta.", sub: "Garagem", to: { name: "addBike", modal: true }, yellow: true });
+  out.sort((a, b) => b.at - a.at);
+  const cut = Date.now() - DAY;
+  return { today: out.filter((n) => n.at >= cut), week: out.filter((n) => n.at < cut) };
+}
 
 /** Ponto amarelo de "não lida": encolhe e desaparece quando se lê. */
 function Dot({ on }: { on: boolean }) {
@@ -33,6 +55,8 @@ function Dot({ on }: { on: boolean }) {
 export function NotificationsScreen() {
   const { push } = useNav();
   const [read, setRead] = useState<Record<string, boolean>>({});
+  const garage = useGarage();
+  const { today, week } = notes(garage.length > 0);
   const unread = [...today, ...week].some((n) => !read[n.id]);
   const item = (n: Note, i: number, base: number) => {
     const r = !!read[n.id];
@@ -65,18 +89,23 @@ export function NotificationsScreen() {
           <Animated.View entering={rise(0)}>
             <T s={34} w="800" ls={-0.035}>Notificações</T>
           </Animated.View>
-          <Tap onPress={() => setRead({ a: true, b: true, c: true, d: true, e: true, f: true })} disabled={!unread} hitSlop={10} scaleTo={0.94}>
+          <Tap onPress={() => setRead(Object.fromEntries([...today, ...week].map((n) => [n.id, true])))} disabled={!unread} hitSlop={10} scaleTo={0.94}>
             <T s={14} w="600" c={unread ? color.accent : "#58655B"} style={{ paddingVertical: 8 }}>Marcar como lidas</T>
           </Tap>
         </View>
-        <Animated.View entering={rise(1)}>
-          <T s={13} w="600" c={color.text2} style={{ marginTop: 22 }}>Hoje</T>
-        </Animated.View>
+        {today.length > 0 && (
+          <Animated.View entering={rise(1)}>
+            <T s={13} w="600" c={color.text2} style={{ marginTop: 22 }}>Hoje</T>
+          </Animated.View>
+        )}
         {today.map((n, i) => item(n, i, 100))}
-        <Animated.View entering={rise(0, 300)}>
-          <T s={13} w="600" c={color.text2} style={{ marginTop: 24 }}>Esta semana</T>
-        </Animated.View>
+        {week.length > 0 && (
+          <Animated.View entering={rise(0, 300)}>
+            <T s={13} w="600" c={color.text2} style={{ marginTop: 24 }}>Esta semana</T>
+          </Animated.View>
+        )}
         {week.map((n, i) => item(n, i, 350))}
+        {today.length + week.length === 0 && <T s={15} c={color.text2} style={{ marginTop: 24 }}>Nada de novo.</T>}
       </View>
     </Page>
   );

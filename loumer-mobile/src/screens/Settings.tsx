@@ -10,6 +10,7 @@ import { danger } from "../ui/Morph";
 import { DoneCheck, ProgressRing, useFakeDownload } from "../ui/Progress";
 import { Sheet } from "../ui/Sheet";
 import { Tap } from "../ui/Tap";
+import { initialsOf, useProfile } from "../state/profile";
 
 function Sec({ children, right, i }: { children: string; right?: ReactNode; i: number }) {
   return (
@@ -41,6 +42,7 @@ const Chev = () => <Ico n="chevron" size={14} c={color.text2} />;
 /** Definições: conta, unidades, privacidade, notificações, mapas e dados. */
 export function SettingsScreen() {
   const { push } = useNav();
+  const me = useProfile();
   const [t, setT] = useState({ pub: true, hide: true, cond: true, beat: true, lou: false });
   const flip = (k: keyof typeof t) => (v: boolean) => setT({ ...t, [k]: v });
   const [u, setU] = useState<"km" | "mi">("km");
@@ -58,10 +60,10 @@ export function SettingsScreen() {
           <Animated.View entering={rise(1)}>
             <Row h={68} onPress={() => push({ name: "editProfile", modal: true })} right={<Chev />}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                <Avatar ini="DP" size={44} me />
+                <Avatar ini={initialsOf(me.name)} size={44} me />
                 <View style={{ gap: 2 }}>
-                  <T s={16} w="600">Diogo Pires</T>
-                  <T s={13} c={color.text2}>diogo@exemplo.pt</T>
+                  <T s={16} w="600">{me.name}</T>
+                  <T s={13} c={color.text2}>Sem conta · guardado neste telemóvel</T>
                 </View>
               </View>
             </Row>

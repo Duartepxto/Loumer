@@ -5,7 +5,8 @@ import { useHideTabBar, useNav, type Route } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
 import { TrackTile } from "../ui/Trace";
-import { trackById } from "../data/demo";
+import { clock, friendById, friendRuns, num, rides, trackById } from "../data/demo";
+import { useGarage, type GarageBike } from "../state/garage";
 import { Back, Demo, Ico, T } from "../ui/Kit";
 import { Lou } from "../ui/Lou";
 import { useTopInset } from "../ui/Screen";
@@ -38,19 +39,23 @@ function Mine({ children, delay = 0 }: { children: ReactNode; delay?: number }) 
   );
 }
 
-const extra: { q: string; a: string; link: string; to: Route }[] = [
-  { q: "Como está o Monte Frio?", a: "Húmido. O solo está a 52 % e o pinhal faz sombra, por isso seca devagar. Amanhã à tarde deve estar bom.", link: "Ver meteorologia", to: { name: "weather" } },
-  { q: "Pressão dos pneus", a: "Para a Bisonte no seco: 23 psi à frente e 25 atrás. Com raízes húmidas, tira 1 psi a cada um.", link: "Abrir a Bisonte", to: { name: "garage" } },
-];
+/** Perguntas rápidas. A segunda usa a bike da tua garagem, se já a criaste. */
+function extras(bike: GarageBike | undefined): { q: string; a: string; link: string; to: Route }[] {
+  return [
+    { q: "Como estão os trilhos?", a: "Vê a previsão hora a hora e a melhor janela sem chuva. O estado do piso em cada pista chega com os relatos de quem lá desce.", link: "Ver meteorologia", to: { name: "weather" } },
+    bike
+      ? { q: "Pressão dos pneus", a: `A ${bike.name} tem ${bike.setup.frontPsi} psi à frente e ${bike.setup.rearPsi} atrás. Com raízes húmidas, muita gente tira 1 psi a cada um.`, link: `Abrir a ${bike.name}`, to: { name: "garage", id: bike.id } }
+      : { q: "Pressão dos pneus", a: "Ainda não tens nenhuma bike na garagem. Adiciona-a com as pressões e a suspensão, e eu passo a saber.", link: "Adicionar bike", to: { name: "addBike", modal: true } },
+  ];
+}
 
-/** Conversa com o Lou. As respostas são de demonstração, escritas à mão. */
+/** Conversa com o Lou. Por agora as respostas são escritas por nós a partir dos teus dados (sem IA). */
 export function AssistantScreen() {
   const { push } = useNav();
   // A caixa de escrever ocupa o fundo: a barra de baixo sai.
   useHideTabBar(true);
   const top = useTopInset();
   const [firstTyping, setFirstTyping] = useState(true);
-  const [rem, setRem] = useState<"ask" | "yes" | "no">("ask");
   const [asked, setAsked] = useState<number[]>([]);
   const [typing, setTyping] = useState(-1);
   const [text, setText] = useState("");
@@ -67,7 +72,18 @@ export function AssistantScreen() {
     setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 80);
     setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 1400);
   };
-  const vale = trackById("linha-do-vale");
+  const garage = useGarage();
+  const extra = extras(garage[0]);
+  // A tua última descida de exemplo, o setor onde mais perdes e o amigo mais rápido nessa pista.
+  const ride = rides[0];
+  const vale = trackById(ride.trackId ?? "");
+  const rival = friendRuns.filter((r) => r.trackId === vale.id).sort((a, b) => a.time - b.time)[0];
+  const rivalName = rival ? (friendById(rival.who)?.name.split(" ")[0] ?? "") : "";
+  const gaps = ride.sectorTimes.map((t, i) => t - (rival?.sectors[i] ?? ride.sectorBest[i]));
+  const worst = gaps.indexOf(Math.max(...gaps));
+  const sName = vale.sectors[worst]?.name ?? "";
+  const mineS = ride.sectorTimes[worst];
+  const theirS = rival?.sectors[worst] ?? ride.sectorBest[worst];
   const headH = top + 56;
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
@@ -84,42 +100,26 @@ export function AssistantScreen() {
       </View>
 
       <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 24, gap: 18 }} showsVerticalScrollIndicator={false}>
-        <Mine delay={100}>Onde perco tempo no S2?</Mine>
+        <Mine delay={100}>Onde perco mais tempo na {vale.name}?</Mine>
         {firstTyping ? (
           <Typing />
         ) : (
           <Animated.View entering={rise(0)} style={styles.answer}>
             <T s={16} lh={23}>
-              Travas cedo à entrada da Pedreira. Chegas a <T s={16} w="700" num>31 km/h</T>, o Tiago chega a <T s={16} w="700" num>35</T>. São <T s={16} w="700" num c={color.accent}>0,3 s</T> perdidos nos primeiros 80 m.
+              No S{worst + 1} ({sName}). Fazes <T s={16} w="700" num>{clock(mineS, true)}</T>{rival ? <>, {rivalName} faz <T s={16} w="700" num>{clock(theirS, true)}</T></> : <>, o teu melhor é <T s={16} w="700" num>{clock(theirS, true)}</T></>}. São <T s={16} w="700" num c={color.accent}>{num(mineS - theirS)} s</T> só nesse setor.
             </T>
             <View style={styles.quote}>
-              {[["Tu", 78, "#58655B", "31 km/h"], ["Tiago", 88, color.accent, "35 km/h"]].map(([n, w, c, v]) => (
-                <View key={n as string} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+              {([["Tu", mineS, "#58655B"], [rival ? rivalName : "Melhor", theirS, color.accent]] as [string, number, string][]).map(([n, v, c]) => (
+                <View key={n} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                   <T s={13} c={color.text2} style={{ width: 44 }}>{n}</T>
                   <View style={{ flex: 1 }}>
-                    <Animated.View entering={FadeIn.delay(200).duration(500)} style={{ height: 6, borderRadius: 3, backgroundColor: c as string, width: `${w}%` }} />
+                    <Animated.View entering={FadeIn.delay(200).duration(500)} style={{ height: 6, borderRadius: 3, backgroundColor: c, width: `${Math.round((Math.min(mineS, theirS) / v) * 92)}%` }} />
                   </View>
-                  <T s={13} w="600" num right style={{ width: 56 }}>{v}</T>
+                  <T s={13} w="600" num right style={{ width: 56 }}>{clock(v, true)}</T>
                 </View>
               ))}
             </View>
-            <T s={16} lh={23}>Solta o travão até à pedra grande e trava só aí. Amanhã está seco até às 11h. Lembro-te às 9h?</T>
-            {rem === "ask" && (
-              <View style={{ flexDirection: "row", gap: 8 }}>
-                <Tap onPress={() => setRem("yes")} scaleTo={0.95} feedback="medium" style={[styles.chip, { borderColor: color.accent }]}>
-                  <T s={14} w="600" c={color.accent}>Sim, às 9h</T>
-                </Tap>
-                <Tap onPress={() => setRem("no")} scaleTo={0.95} style={[styles.chip, { borderColor: "#2B352E" }]}>
-                  <T s={14} w="600" c={color.support}>Agora não</T>
-                </Tap>
-              </View>
-            )}
-            {rem === "yes" && (
-              <Animated.View entering={ZoomIn.duration(300).easing(designEase)} accessibilityLiveRegion="polite" style={styles.set}>
-                <Ico n="check" size={14} c={color.onAccent} sw={2.6} />
-                <T s={14} w="700" c={color.onAccent}>Lembro-te amanhã às 9h</T>
-              </Animated.View>
-            )}
+            <T s={16} lh={23}>Na próxima, foca-te nesse setor e depois compara no fantasma da análise.</T>
           </Animated.View>
         )}
         {!firstTyping && (
@@ -130,8 +130,8 @@ export function AssistantScreen() {
               <Tap onPress={() => push({ name: "track", id: vale.id })} scaleTo={0.98} style={styles.link}>
                 <TrackTile points={vale.points} width={36} height={36} radius={8} pins={false} delay={1400} />
                 <View style={{ flex: 1 }}>
-                  <T s={15} w="600">Linha do Vale</T>
-                  <T s={12} num c={color.text2}>foca no S2 · 2 × 3:40 + subidas · 58 min</T>
+                  <T s={15} w="600">{vale.name}</T>
+                  <T s={12} num c={color.text2}>foca no S{worst + 1} · 2 descidas de {clock(ride.trackTime ?? 0)} + subidas</T>
                 </View>
                 <Ico n="chevron" size={14} c={color.text2} />
               </Tap>

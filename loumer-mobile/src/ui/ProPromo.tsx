@@ -32,7 +32,7 @@ export function ProPromo() {
           <View style={styles.badge}>
             <T s={11} w="800" italic ls={0.04} c={color.accent}>LOUMER PRO</T>
           </View>
-          <T s={10} w="700" ls={0.06} c="rgba(11,15,12,0.55)">DEMO</T>
+          <T s={10} w="700" ls={0.06} c="rgba(11,15,12,0.55)">EXEMPLO</T>
         </View>
         <T s={34} w="800" ls={-0.04} lh={36} c={color.onAccent} style={{ marginTop: 14 }}>
           14 dias de Pro{"\n"}por 0 €

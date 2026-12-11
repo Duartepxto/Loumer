@@ -158,7 +158,7 @@ export function WeatherScreen() {
             )}
           </Animated.View>
 
-          <T s={12} c="#58655B" center style={{ marginTop: 24 }}>{f ? "Previsão Open-Meteo" : "Previsão Open-Meteo · Demo"}</T>
+          <T s={12} c="#58655B" center style={{ marginTop: 24 }}>{f ? "Previsão Open-Meteo" : "Previsão Open-Meteo · Exemplo (sem rede)"}</T>
           <T s={11} c="#4A564D" center style={{ marginTop: 6 }}>Chuva no vidro: "Heartfelt", de Martijn Steinrucken (BigWings), CC BY-NC-SA 3.0</T>
         </View>
     </Page>

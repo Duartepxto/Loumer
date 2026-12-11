@@ -4,7 +4,8 @@ import Animated, { FadeIn, FadeOut, ZoomIn, useAnimatedStyle, useSharedValue, wi
 import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
-import { defaultSetup, saveSetup, type BikeSetup } from "../state/setup";
+import { defaultSetup, type BikeSetup } from "../state/setup";
+import { addBike } from "../state/garage";
 import { BigButton, Pill } from "../ui/Design";
 import { Ico, ModalTop, T } from "../ui/Kit";
 import { useTopInset } from "../ui/Screen";
@@ -34,7 +35,7 @@ const wheels = ['29"', 'Mullet 29/27,5"', '27,5"'] as const;
 
 /**
  * Adicionar uma bike, sem foto: 1) nome, modelo, tipo e rodas; 2) o setup (pneus e suspensão).
- * No fim fica na garagem. Por agora é demonstração: não fica guardada depois de fechar a app.
+ * No fim fica guardada na garagem do telemóvel.
  */
 export function AddBikeScreen() {
   const { pop } = useNav();
@@ -47,7 +48,7 @@ export function AddBikeScreen() {
   const [setup, setSetup] = useState<BikeSetup>(defaultSetup);
 
   const finish = () => {
-    saveSetup((name || "nova").toLowerCase(), setup);
+    addBike({ name, model: model.trim(), kind: kinds[kind], wheel: wheels[wheel], setup });
     setS(2);
   };
 
@@ -62,7 +63,7 @@ export function AddBikeScreen() {
           </Animated.View>
           <Animated.View entering={rise(1)} style={{ gap: 6, marginTop: 28 }}>
             <T s={13} w="600" c={color.text2}>Nome</T>
-            <TextInput value={name} onChangeText={setName} placeholder="Ex.: Bisonte" placeholderTextColor="#4A554D" accessibilityLabel="Nome da bike" style={styles.input} selectionColor={color.accent} />
+            <TextInput value={name} onChangeText={setName} placeholder="Ex.: A Preta" placeholderTextColor="#4A554D" accessibilityLabel="Nome da bike" style={styles.input} selectionColor={color.accent} />
           </Animated.View>
           <Animated.View entering={rise(2)} style={{ gap: 6, marginTop: 22 }}>
             <T s={13} w="600" c={color.text2}>Marca e modelo</T>

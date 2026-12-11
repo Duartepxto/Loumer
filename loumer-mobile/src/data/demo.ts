@@ -1,7 +1,9 @@
 /**
- * Dados de demonstração. Nenhum destes valores foi medido: pistas, descidas,
- * relatos e setup são exemplos para validar o design. A interface marca-os como demonstração.
- * O mapa por baixo é real (montes de Braga); os traçados das pistas são inventados.
+ * Exemplos da app (inventados, e marcados na interface com a etiqueta "Exemplo"):
+ * 2 pistas nos montes de Braga, as tuas 3 descidas e 2 amigos com descidas próprias.
+ * Recordes, classificações e melhores tempos são calculados a partir destas descidas, nada é solto.
+ * O mapa por baixo é real; os traçados das pistas são inventados.
+ * Tudo o que gravares com o telemóvel é real e não leva etiqueta.
  */
 import type { Difficulty } from "../theme/tokens";
 import { densify, seeded, type Pt } from "./geo";
@@ -54,12 +56,9 @@ export const tracks: Track[] = [
       { name: "Raízes", from: 4, to: 6, features: ["Raízes", "Drop"] },
       { name: "Salto final", from: 6, to: 8, features: ["Saltos", "Rápido"] },
     ],
-    reports: [
-      { kind: "tree", text: "Dá para passar pela esquerda", sector: 2, ago: "há 2 h", fresh: true, by: "Ana R." },
-      { kind: "mud", text: "Lama na zona das raízes depois da chuva.", sector: 2, ago: "há 5 dias", fresh: false, by: "João P." },
-    ],
-    riders: 214,
-    record: { name: "Rui Machado", time: 201.4 },
+    reports: [],
+    riders: 0,
+    record: null,
     zone: "Sameiro",
   },
   {
@@ -76,66 +75,10 @@ export const tracks: Track[] = [
       { name: "Bermas", from: 2, to: 5, features: ["Rápido", "Saltos"] },
       { name: "Descida ao ribeiro", from: 5, to: 7, features: ["Raízes"] },
     ],
-    reports: [{ kind: "ok", text: "Piso seco e bermas em bom estado.", sector: 1, ago: "ontem", fresh: true, by: "Marta L." }],
-    riders: 388,
-    record: { name: "Inês R.", time: 140.8 },
-    zone: "Sameiro",
-  },
-  {
-    id: "pedra-solta",
-    name: "Pedra Solta",
-    difficulty: "vermelha",
-    discipline: "Downhill",
-    lengthKm: 1.3,
-    dropM: 190,
-    expected: "3–4 min",
-    points: [[471, 857], [503, 901], [560, 916], [564, 976], [614, 1006], [619, 1067], [664, 1100]],
-    sectors: [
-      { name: "Lajes", from: 0, to: 2, features: ["Pedras", "Drop"] },
-      { name: "Canal", from: 2, to: 4, features: ["Técnico", "Pedras"] },
-      { name: "Saída", from: 4, to: 6, features: ["Rápido"] },
-    ],
-    reports: [{ kind: "rock", text: "Pedras soltas no canal. Atenção à linha da direita.", sector: 1, ago: "há 12 dias", fresh: false, by: "Rui C." }],
-    riders: 97,
-    record: { name: "Tiago S.", time: 178.2 },
-    zone: "Monte Frio",
-  },
-  {
-    id: "trilho-dos-moinhos",
-    name: "Trilho dos Moinhos",
-    difficulty: "verde",
-    discipline: "Enduro",
-    lengthKm: 2.4,
-    dropM: 160,
-    expected: "6–8 min",
-    points: [[429, 843], [374, 890], [369, 966], [304, 1010], [304, 1088], [242, 1133], [214, 1200]],
-    sectors: [
-      { name: "Moinho de cima", from: 0, to: 3, features: ["Curvas apertadas"] },
-      { name: "Ribeira", from: 3, to: 6, features: ["Rápido"] },
-    ],
     reports: [],
-    riders: 542,
+    riders: 0,
     record: null,
-    zone: "Monte Frio",
-  },
-  {
-    id: "raizes-do-bom-jesus",
-    name: "Raízes do Bom Jesus",
-    difficulty: "pro",
-    discipline: "Enduro",
-    lengthKm: 0.8,
-    dropM: 160,
-    expected: "2 min",
-    points: [[500, 157], [468, 183], [455, 225], [408, 221], [383, 259], [343, 271]],
-    sectors: [
-      { name: "Raizame", from: 0, to: 2, features: ["Raízes", "Técnico"] },
-      { name: "Escadas", from: 2, to: 4, features: ["Drop", "Pedras"] },
-      { name: "Pinhal baixo", from: 4, to: 5, features: ["Rápido"] },
-    ],
-    reports: [{ kind: "mud", text: "Muito escorregadio nas raízes.", sector: 0, ago: "há 3 dias", fresh: true, by: "Sofia B." }],
-    riders: 156,
-    record: { name: "Pedro A.", time: 115.2 },
-    zone: "Bom Jesus",
+    zone: "Sameiro",
   },
 ];
 
@@ -153,14 +96,44 @@ export function elevationProfile(points: Pt[]): number[] {
   return out;
 }
 
-/* ---------- Descidas ---------- */
+/* ---------- Amigos (exemplo) ---------- */
+
+export type Friend = { id: string; name: string; short: string; ini: string; bike: string };
+
+export const friends: Friend[] = [
+  { id: "tiago", name: "Tiago Ferreira", short: "Tiago F.", ini: "TF", bike: "Downhill · 29”" },
+  { id: "ines", name: "Inês Costa", short: "Inês C.", ini: "IC", bike: "Enduro · 29”" },
+];
+
+const DAY = 86400000;
+/** Um instante há `days` dias, à hora indicada (os exemplos andam com o calendário). */
+function ago(days: number, h: number, m: number) {
+  const d = new Date(Date.now() - days * DAY);
+  d.setHours(h, m, 0, 0);
+  return d.getTime();
+}
+
+/** Uma descida de um amigo numa pista: tempo total e setores (a soma dos setores dá o total). */
+export type FriendRun = { who: string; trackId: string; started: number; time: number; sectors: number[] };
+
+export const friendRuns: FriendRun[] = [
+  { who: "tiago", trackId: "linha-do-vale", started: ago(3, 10, 12), time: 204.9, sectors: [44.9, 54.6, 56.2, 49.2] },
+  { who: "tiago", trackId: "curvas-do-pinhal", started: ago(10, 16, 40), time: 143.7, sectors: [40.1, 61.0, 42.6] },
+  { who: "ines", trackId: "linha-do-vale", started: ago(1, 18, 5), time: 207.0, sectors: [45.3, 55.0, 57.1, 49.6] },
+  { who: "ines", trackId: "curvas-do-pinhal", started: ago(5, 11, 30), time: 140.8, sectors: [39.0, 60.5, 41.3] },
+];
+
+export const friendById = (id: string) => friends.find((f) => f.id === id);
+
+/* ---------- As tuas descidas (exemplo) ---------- */
 
 export type Ride = {
   id: string;
   trackId: string | null;
   title: string;
+  started: number;
   when: string;
-  group: "Esta semana" | "Semana passada" | "Novembro";
+  group: "Esta semana" | "Semana passada" | "Mais antigas";
   trackTime: number | null;
   totalTime: number;
   movingTime: number;
@@ -169,13 +142,16 @@ export type Ride = {
   maxSpeed: number;
   avgSpeed: number;
   sectorTimes: number[];
+  /** O teu melhor em cada setor nessa pista, contando todas as tuas descidas. */
   sectorBest: number[];
+  /** Diferença para o teu melhor de antes dessa descida (nulo na primeira vez na pista). */
   deltaBest: number | null;
   pr: boolean;
   kind: "descida" | "passeio";
   speed: number[];
   altitude: number[];
   points: Pt[];
+  example: true;
 };
 
 function series(seed: number, n: number, base: number, swing: number) {
@@ -192,76 +168,113 @@ function series(seed: number, n: number, base: number, swing: number) {
   return out;
 }
 
-function ride(
-  id: string,
-  trackId: string | null,
-  when: string,
-  group: Ride["group"],
-  trackTime: number | null,
-  extra: number,
-  sectorTimes: number[],
-  sectorBest: number[],
-  maxSpeed: number,
-  seed: number,
-  kind: Ride["kind"] = "descida",
-  title?: string,
-): Ride {
-  const t = trackId ? trackById(trackId) : tracks[1];
-  const pts = trackId
-    ? t.points
-    : ([[343, 271], [383, 259], [455, 225], [500, 157], [540, 330], [545, 480], [600, 540], [674, 646], [762, 705], [831, 787], [868, 892], [874, 1000], [820, 1120], [771, 1229]] as Pt[]);
-  const altitude = elevationProfile(pts);
-  const speed = series(seed, altitude.length, maxSpeed * 0.62, maxSpeed * 0.28);
-  const peak = speed.indexOf(Math.max(...speed));
-  speed[peak] = maxSpeed;
-  const total = (trackTime ?? 0) + extra;
-  const sum = sectorTimes.reduce((a, b) => a + b, 0);
-  const best = sectorBest.reduce((a, b) => a + b, 0);
+const WEEKDAY = ["Dom.", "Seg.", "Ter.", "Qua.", "Qui.", "Sex.", "Sáb."];
+const MONTHS = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
+
+/** "Hoje · 17:42", "Ontem · 17:42", "Qua. · 11:05" ou "26 nov.". */
+export function whenShort(ts: number) {
+  const d = new Date(ts);
+  const hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const today0 = new Date();
+  today0.setHours(0, 0, 0, 0);
+  const days = Math.ceil((today0.getTime() - ts) / DAY);
+  if (ts >= today0.getTime()) return `Hoje · ${hm}`;
+  if (days <= 1) return `Ontem · ${hm}`;
+  if (days < 7) return `${WEEKDAY[d.getDay()]} · ${hm}`;
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+function weekStart0(now = Date.now()) {
+  const d = new Date(now);
+  const back = (d.getDay() + 6) % 7;
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - back).getTime();
+}
+
+function groupOf(ts: number): Ride["group"] {
+  const w = weekStart0();
+  if (ts >= w) return "Esta semana";
+  if (ts >= w - 7 * DAY) return "Semana passada";
+  return "Mais antigas";
+}
+
+type Raw = { id: string; trackId: string; started: number; sectors: number[]; extra: number; maxSpeed: number; seed: number };
+
+const raw: Raw[] = [
+  { id: "r1", trackId: "linha-do-vale", started: ago(2, 17, 42), sectors: [47.4, 58.2, 60.4, 52.5], extra: 146, maxSpeed: 46.2, seed: 3 },
+  { id: "r2", trackId: "curvas-do-pinhal", started: ago(2, 18, 20), sectors: [41.6, 63.6, 43.9], extra: 98, maxSpeed: 41.8, seed: 7 },
+  { id: "r3", trackId: "linha-do-vale", started: ago(9, 11, 5), sectors: [48.6, 58.4, 62.9, 52.5], extra: 121, maxSpeed: 52.4, seed: 13 },
+];
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+function build(x: Raw): Ride {
+  const t = trackById(x.trackId);
+  const trackTime = round1(x.sectors.reduce((a, b) => a + b, 0));
+  const mine = raw.filter((o) => o.trackId === x.trackId);
+  const sectorBest = x.sectors.map((_, i) => Math.min(...mine.map((o) => o.sectors[i])));
+  const before = mine.filter((o) => o.started < x.started).map((o) => o.sectors.reduce((a, b) => a + b, 0));
+  const prevBest = before.length ? Math.min(...before) : null;
+  const altitude = elevationProfile(t.points);
+  const speed = series(x.seed, altitude.length, x.maxSpeed * 0.62, x.maxSpeed * 0.28);
+  speed[speed.indexOf(Math.max(...speed))] = x.maxSpeed;
+  const total = trackTime + x.extra;
   return {
-    id,
-    trackId,
-    title: title ?? t.name,
-    when,
-    group,
+    id: x.id,
+    trackId: x.trackId,
+    title: t.name,
+    started: x.started,
+    when: whenShort(x.started),
+    group: groupOf(x.started),
     trackTime,
     totalTime: total,
     movingTime: Math.round(total * 0.83),
-    distanceKm: trackId ? t.lengthKm + 0.4 : 9.8,
-    dropM: trackId ? t.dropM + 22 : 812,
-    maxSpeed,
-    avgSpeed: Math.round(((trackId ? t.lengthKm : 9.8) / ((trackTime ?? total) / 3600)) * 10) / 10,
-    sectorTimes,
+    distanceKm: round1(t.lengthKm + 0.4),
+    dropM: t.dropM + 22,
+    maxSpeed: x.maxSpeed,
+    avgSpeed: round1(t.lengthKm / (trackTime / 3600)),
+    sectorTimes: x.sectors,
     sectorBest,
-    deltaBest: trackId ? Math.round((sum - best) * 10) / 10 : null,
-    pr: trackId ? sum <= best : false,
-    kind,
+    deltaBest: prevBest === null ? null : round1(trackTime - prevBest),
+    pr: prevBest === null || trackTime <= prevBest,
+    kind: "descida",
     speed,
     altitude,
-    points: pts,
+    points: t.points,
+    example: true,
   };
 }
 
-export const rides: Ride[] = [
-  ride("r1", "linha-do-vale", "Ontem · 17:42", "Esta semana", 218.5, 146, [47.4, 58.2, 60.4, 52.5], [48.2, 57.9, 62.3, 52.1], 46, 3),
-  ride("r2", "pedra-solta", "Ontem · 18:42", "Esta semana", 189.9, 98, [58.8, 74.6, 56.5], [57.1, 70.2, 55.0], 54.1, 7),
-  ride("r3", null, "Sáb. · 09:30", "Esta semana", null, 2460, [], [], 61.4, 11, "passeio", "Volta do Sameiro"),
-  ride("r4", "linha-do-vale", "Sáb. · 11:05", "Esta semana", 222.4, 121, [48.6, 58.4, 62.9, 52.5], [48.2, 57.9, 62.3, 52.1], 56.9, 13),
-  ride("r5", "curvas-do-pinhal", "Qua. 26 nov.", "Semana passada", 149.1, 204, [41.6, 63.6, 43.9], [40.5, 62.9, 43.2], 49.7, 17),
-  ride("r6", "raizes-do-bom-jesus", "Seg. 24 nov.", "Semana passada", 120.7, 88, [44.5, 48.2, 28.0], [43.4, 47.2, 27.8], 47.2, 19),
-  ride("r7", "linha-do-vale", "16 nov.", "Novembro", 229.8, 133, [49.3, 59.6, 66.8, 54.1], [48.2, 57.9, 62.3, 52.1], 55.0, 23),
-];
+export const rides: Ride[] = raw.map(build).sort((a, b) => b.started - a.started);
 
 export const rideById = (id: string) => rides.find((r) => r.id === id) ?? rides[0];
 
+/* ---------- Recordes e classificações (calculados a partir das descidas acima) ---------- */
+
+export type Person = { name: string; ini: string; me?: boolean };
+/** Todas as descidas numa pista: as tuas e as dos amigos. */
+export function runsOn(trackId: string) {
+  const mine = rides.filter((r) => r.trackId === trackId && r.trackTime !== null).map((r) => ({ who: "me", started: r.started, time: r.trackTime as number, sectors: r.sectorTimes }));
+  return [...mine, ...friendRuns.filter((f) => f.trackId === trackId).map((f) => ({ who: f.who, started: f.started, time: f.time, sectors: f.sectors }))];
+}
+
+for (const t of tracks) {
+  const all = runsOn(t.id);
+  t.riders = new Set(all.map((r) => r.who)).size;
+  const best = all.reduce<(typeof all)[number] | null>((a, b) => (a === null || b.time < a.time ? b : a), null);
+  t.record = best ? { name: best.who === "me" ? "Tu" : (friendById(best.who)?.short ?? ""), time: best.time } : null;
+}
+
+const weekRides = rides.filter((r) => r.started >= weekStart0());
+
 export const week = {
   days: ["S", "T", "Q", "Q", "S", "S", "D"],
-  rides: [1, 0, 2, 0, 1, 3, 0],
-  descents: 7,
-  vsLast: 2,
-  km: 12.4,
-  dropM: 1480,
+  rides: [0, 1, 2, 3, 4, 5, 6].map((d) => weekRides.filter((r) => (new Date(r.started).getDay() + 6) % 7 === d).length),
+  descents: weekRides.length,
+  vsLast: weekRides.length - rides.filter((r) => r.group === "Semana passada").length,
+  km: round1(weekRides.reduce((a, r) => a + r.distanceKm, 0)),
+  dropM: weekRides.reduce((a, r) => a + r.dropM, 0),
   /** Tempo a descer, em segundos. */
-  descending: 1491,
+  descending: Math.round(weekRides.reduce((a, r) => a + (r.trackTime ?? 0), 0)),
 };
 
 /** Estado dos trilhos hoje (demonstração: não vem de nenhuma estação nem de relatos reais). */
@@ -288,21 +301,22 @@ export const user = {
   initials: "D",
   place: "Braga",
   discipline: "Downhill",
-  stats: { descents: 128, dropKm: 46.2, maxSpeed: 61.4 },
-  friends: ["R", "J", "M", "T", "S"],
-};
+  stats: {
+    descents: rides.length,
+    dropKm: round1(rides.reduce((a, r) => a + r.dropM, 0) / 1000),
+    maxSpeed: Math.max(...rides.map((r) => r.maxSpeed)),
+  },
+  friends: friends.map((f) => f.ini[0]),
+}
 
 /* ---------- Página da pista: acesso, condições e classificação ---------- */
 
 export type Access = { kind: "pedal" | "estrada" | "empurrar"; text: string; climbKm: number; climbM: number; parking: string };
 
-/** Como se chega à partida de cada pista (demonstração). */
+/** Como se chega à partida de cada pista (exemplo). */
 export const trackAccess: Record<string, Access> = {
   "linha-do-vale": { kind: "estrada", text: "Estrada do Sameiro até ao parque do santuário. A partida fica 150 m a sul.", climbKm: 3.1, climbM: 230, parking: "Parque do Santuário do Sameiro" },
   "curvas-do-pinhal": { kind: "pedal", text: "Sobe pelo estradão florestal a partir da Cachada. Inclinação suave.", climbKm: 1.4, climbM: 110, parking: "Largo da Cachada" },
-  "pedra-solta": { kind: "pedal", text: "Estradão da Falperra até ao Monte Frio. Último troço com pedra solta.", climbKm: 2.2, climbM: 190, parking: "Santa Marta da Falperra" },
-  "trilho-dos-moinhos": { kind: "pedal", text: "Mesmo acesso do Monte Frio. Partida junto ao marco geodésico.", climbKm: 2.2, climbM: 150, parking: "Santa Marta da Falperra" },
-  "raizes-do-bom-jesus": { kind: "empurrar", text: "Elevador do Bom Jesus ou escadório a pé, com a bike pela mão. Partida no topo, a poente.", climbKm: 0.9, climbM: 160, parking: "Tenões, junto ao elevador" },
 };
 
 /** Estado do piso hoje numa pista: o da zona, a não ser que haja relato fresco de lama. */
@@ -337,43 +351,26 @@ export function maxGrade(track: Track): number {
 export type LeaderRow = { pos: number; name: string; time: number; me?: boolean; friend?: boolean; when: string };
 export type LeaderScope = "geral" | "amigos" | "semana";
 
-const riders = [
-  { name: "Tiago S.", friend: true },
-  { name: "Inês R.", friend: false },
-  { name: "Rita M.", friend: true },
-  { name: "João P.", friend: true },
-  { name: "Marta L.", friend: true },
-  { name: "Rui C.", friend: false },
-  { name: "Ana F.", friend: false },
-  { name: "Sofia B.", friend: false },
-  { name: "Pedro A.", friend: false },
-  { name: "Miguel T.", friend: false },
-];
-
-/**
- * Classificação de uma pista (demonstração). O 1.º lugar é o recorde da pista;
- * o teu tempo é a tua melhor descida guardada nessa pista.
- */
+/** Classificação de uma pista: o melhor tempo de cada pessoa (tu e os amigos). "semana": só os últimos 7 dias. */
 export function leaderboard(track: Track, scope: LeaderScope): LeaderRow[] {
-  if (!track.record) return [];
-  const record = track.record;
-  const r = seeded(track.id.length * 97 + track.riders);
-  const whens = ["hoje", "ontem", "sáb.", "há 4 dias", "há 1 semana", "há 2 semanas", "em outubro"];
-  const others = riders
-    .filter((p) => p.name !== record.name)
-    .map((p, i) => ({ ...p, time: record.time * (1.02 + r() * 0.22), when: whens[Math.floor(r() * whens.length)], i }));
-  const all: Omit<LeaderRow, "pos">[] = [
-    { name: record.name, time: record.time, friend: riders.find((p) => p.name === record.name)?.friend, when: "em outubro" },
-    ...others,
-  ];
-  const mine = rides.filter((x) => x.trackId === track.id && x.trackTime !== null).map((x) => x.trackTime as number);
-  if (mine.length) all.push({ name: user.name, time: Math.min(...mine), me: true, when: "hoje" });
-  const pick = all.filter((p) =>
-    scope === "geral" ? true : scope === "amigos" ? p.friend || p.me : ["hoje", "ontem", "sáb.", "há 4 dias"].includes(p.when),
-  );
-  return pick.sort((a, b) => a.time - b.time).map((p, i) => ({ ...p, pos: i + 1 }));
+  const since = scope === "semana" ? Date.now() - 7 * DAY : 0;
+  const best = new Map<string, { time: number; started: number }>();
+  for (const r of runsOn(track.id)) {
+    if (r.started < since) continue;
+    const cur = best.get(r.who);
+    if (!cur || r.time < cur.time) best.set(r.who, { time: r.time, started: r.started });
+  }
+  return [...best.entries()]
+    .map(([who, b]) => ({
+      name: who === "me" ? user.name : (friendById(who)?.short ?? who),
+      time: b.time,
+      me: who === "me",
+      friend: who !== "me",
+      when: whenShort(b.started).split(" · ")[0].toLowerCase(),
+    }))
+    .sort((a, b) => a.time - b.time)
+    .map((r, i) => ({ ...r, pos: i + 1 }));
 }
-
 
 export type Setup = {
   frontPsi: number;
@@ -385,23 +382,6 @@ export type Setup = {
   shockSag: number;
   shockRebound: number;
   shockLsc: number;
-};
-
-export const bike = {
-  name: "Bronze DH",
-  kind: "Downhill · 29”",
-  travel: "200 / 200 mm",
-  setup: {
-    frontPsi: 23,
-    rearPsi: 26,
-    forkPsi: 92,
-    forkSag: 22,
-    forkRebound: 8,
-    forkLsc: 6,
-    shockSag: 30,
-    shockRebound: 9,
-    shockLsc: 4,
-  } satisfies Setup,
 };
 
 /* ---------- Formatação ---------- */

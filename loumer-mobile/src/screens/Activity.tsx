@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { rides, tracks } from "../data/demo";
+import { rides, tracks, type Ride } from "../data/demo";
 import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color, difficulty, layout, type Difficulty } from "../theme/tokens";
+import { timeColor } from "../theme/sectors";
 import { Pill } from "../ui/Design";
 import { DifficultyMark } from "../ui/DifficultyMark";
 import { Back, Demo, Ico, T, styles as kit } from "../ui/Kit";
@@ -17,46 +18,6 @@ import { clock, num } from "../data/demo";
 import { rideTrail, useMyRides } from "../state/myRides";
 import { whenLabel, type MyRide } from "../state/myRidesShared";
 
-type Item = { track: string; when: string; time: string; sub: string; record?: boolean; ride: string };
-type Week = { title: string; summary: string; items: Item[] };
-
-/** Lista do design (demonstração). Cada linha abre a análise de uma descida guardada. */
-const weeks: Week[] = [
-  {
-    title: "Esta semana",
-    summary: "7 descidas · 24:51",
-    items: [
-      { track: "linha-do-vale", when: "Sábado, 17:42", time: "3:38,5", sub: "Recorde · −2,0 s", record: true, ride: "r1" },
-      { track: "linha-do-vale", when: "Sábado, 17:10", time: "3:44,1", sub: "+3,6 s", ride: "r4" },
-      { track: "curvas-do-pinhal", when: "Quarta, 18:05", time: "4:12,8", sub: "+1,1 s", ride: "r5" },
-    ],
-  },
-  {
-    title: "1 – 7 dez.",
-    summary: "6 descidas · 1 passeio",
-    items: [
-      { track: "pedra-solta", when: "Domingo, 10:20", time: "2:51,3", sub: "+0,9 s", ride: "r2" },
-      { track: "raizes-do-bom-jesus", when: "Domingo, 11:02", time: "3:05,9", sub: "Recorde · −0,6 s", record: true, ride: "r6" },
-      { track: "trilho-dos-moinhos", when: "Sexta, 9:15 · inclui Trilho dos Moinhos", time: "18,4 km", sub: "1:12:30", ride: "r3" },
-    ],
-  },
-  {
-    title: "24 – 30 nov.",
-    summary: "5 descidas",
-    items: [{ track: "linha-do-vale", when: "Sábado, 16:30", time: "3:40,5", sub: "Recorde anterior", ride: "r7" }],
-  },
-];
-const extra = [
-  ["Linha do Vale", "Sábado, 16:31", "3:47,0"],
-  ["Linha do Vale", "Sábado, 15:58", "3:51,4"],
-  ["Pedra Solta", "Sexta, 18:20", "2:58,7"],
-  ["Pedra Solta", "Sexta, 17:52", "3:02,1"],
-];
-const rideList = [
-  ["Volta ao Sameiro", "Domingo passado, 10:12", "18,4 km", "1:24:10", "r3"],
-  ["Bom Jesus pela estrada velha", "3 dez., 09:40", "12,6 km", "58:32", "r3"],
-];
-
 /** Miniatura 64 × 64: mapa real com o traçado na cor da dificuldade. */
 function Thumb({ trackId, tint }: { trackId: string; tint?: string }) {
   const t = tracks.find((x) => x.id === trackId) ?? tracks[0];
@@ -65,24 +26,26 @@ function Thumb({ trackId, tint }: { trackId: string; tint?: string }) {
 }
 const diffColor = (d: Difficulty) => difficulty[d].color;
 
-function RunRow({ item, i, first }: { item: Item; i: number; first: boolean }) {
+/** Uma das descidas de exemplo: abre a análise completa. */
+function RunRow({ ride, i, first }: { ride: Ride; i: number; first: boolean }) {
   const { push } = useNav();
-  const t = tracks.find((x) => x.id === item.track) ?? tracks[0];
-  const ride = item.track === "trilho-dos-moinhos";
+  const t = tracks.find((x) => x.id === ride.trackId) ?? tracks[0];
+  const pb = ride.pr && ride.deltaBest !== null;
+  const sub = ride.deltaBest === null ? "Primeira vez" : pb ? `Melhor pessoal · −${num(Math.abs(ride.deltaBest))} s` : `+${num(ride.deltaBest)} s`;
   return (
     <Animated.View entering={rise(i, 200)}>
-      <Tap onPress={() => push({ name: "ride", id: item.ride })} scaleTo={0.98} feedback="select" style={[styles.run, !first && kit.lineTop]}>
-        <Thumb trackId={item.track} tint={ride ? color.success : undefined} />
+      <Tap onPress={() => push({ name: "ride", id: ride.id })} scaleTo={0.98} feedback="select" style={[styles.run, !first && kit.lineTop]}>
+        <Thumb trackId={t.id} />
         <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
           <View style={styles.inline}>
-            {ride ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: color.success }} /> : <DifficultyMark level={t.difficulty} size={10} />}
-            <T s={16} w="600" numberOfLines={1} style={{ flexShrink: 1 }}>{ride ? "Passeio ao Monte Frio" : t.name}</T>
+            <DifficultyMark level={t.difficulty} size={10} />
+            <T s={16} w="600" numberOfLines={1} style={{ flexShrink: 1 }}>{t.name}</T>
           </View>
-          <T s={13} c={color.text2} numberOfLines={1}>{item.when}</T>
+          <T s={13} c={color.text2} numberOfLines={1}>{ride.when}</T>
         </View>
         <View style={{ alignItems: "flex-end", gap: 3 }}>
-          <T s={20} w={item.record ? "800" : "700"} ls={-0.02} num>{item.time}</T>
-          <T s={12} w={item.record ? "700" : "400"} num c={item.record ? color.accent : color.text2}>{item.sub}</T>
+          <T s={20} w={pb ? "800" : "700"} ls={-0.02} num>{clock(ride.trackTime ?? ride.totalTime, true)}</T>
+          <T s={12} w={pb ? "700" : "400"} num c={pb ? timeColor.pb : color.text2}>{sub}</T>
         </View>
       </Tap>
     </Animated.View>
@@ -177,9 +140,6 @@ export function ActivityScreen() {
   const top = useTopInset();
   const { push } = useNav();
   const [f, setF] = useState<"all" | "dh" | "ride">("all");
-  const [more, setMore] = useState(false);
-  const turn = useSharedValue(0);
-  const chev = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * 180 + 90}deg` }] }));
   const mine = useMyRides();
   const hasMine = mine.length > 0;
   const now = new Date();
@@ -190,6 +150,7 @@ export function ActivityScreen() {
   const MONTHS = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
   const shown = mine.filter((r) => f === "all" || (f === "dh" ? r.mode === "descida" : r.mode === "passeio"));
   const allDemo = mine.every((r) => r.demo);
+  const groups = (["Esta semana", "Semana passada", "Mais antigas"] as const).filter((g) => rides.some((r) => r.group === g));
   if (rides.length === 0) return <ActivityEmpty />;
   return (
     <ScrollView style={kit.fill} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: top + 14, paddingBottom: layout.bottomInset + 20 }}>
@@ -216,16 +177,16 @@ export function ActivityScreen() {
         ) : (
         <View style={[styles.inline, { gap: 22, marginTop: 18 }]}>
           <View style={{ gap: 2 }}>
-            <T s={28} w="800" ls={-0.03} num>19</T>
-            <T s={12} c={color.text2}>Descidas em dez.</T>
+            <T s={28} w="800" ls={-0.03} num>{rides.length}</T>
+            <T s={12} c={color.text2}>Descidas</T>
           </View>
           <View style={{ gap: 2 }}>
-            <T s={28} w="800" ls={-0.03} num>−4 120<T s={15} w="600" c={color.text2}> m</T></T>
+            <T s={28} w="800" ls={-0.03} num>−{rides.reduce((a, r) => a + r.dropM, 0)}<T s={15} w="600" c={color.text2}> m</T></T>
             <T s={12} c={color.text2}>Desnível</T>
           </View>
           <View style={{ gap: 2 }}>
-            <T s={28} w="800" ls={-0.03} num c={color.accent}>3</T>
-            <T s={12} c={color.text2}>Recordes</T>
+            <T s={28} w="800" ls={-0.03} num c={timeColor.pb}>{rides.filter((r) => r.pr && r.deltaBest !== null).length}</T>
+            <T s={12} c={color.text2}>Melhores pessoais</T>
           </View>
         </View>
         )}
@@ -256,79 +217,21 @@ export function ActivityScreen() {
         </View>
       )}
 
-      {f !== "ride" && (
-        <Animated.View key="runs" entering={FadeIn.duration(280)} exiting={FadeOut.duration(160)}>
-          {weeks.map((w, wi) => (
-            <View key={w.title} style={[kit.pad, { paddingTop: wi === 0 ? 26 : 22 }]}>
-              <View style={styles.weekHead}>
-                <T s={17} w="700">{w.title}</T>
-                <T s={13} num c={color.text2}>{w.summary}</T>
-              </View>
-              {w.items.map((it, i) => (
-                <RunRow key={i} item={it} i={wi * 3 + i} first={i === 0} />
-              ))}
-              {wi === 0 && (
-                <>
-                  {more &&
-                    extra.map(([n, when, t], i) => (
-                      <Animated.View key={i} entering={rise(i)} exiting={FadeOut.duration(150)}>
-                        <Tap onPress={() => push({ name: "ride", id: "r4" })} scaleTo={0.98} feedback="select" style={[styles.extra, kit.lineTop]}>
-                          <View style={{ marginHorizontal: 4 }}>
-                            <DifficultyMark level={n === "Pedra Solta" ? "vermelha" : "preta"} size={10} />
-                          </View>
-                          <View style={{ flex: 1, gap: 2 }}>
-                            <T s={15} w="600">{n}</T>
-                            <T s={13} c={color.text2}>{when}</T>
-                          </View>
-                          <T s={17} w="700" num>{t}</T>
-                        </Tap>
-                      </Animated.View>
-                    ))}
-                  <Tap
-                    onPress={() => {
-                      turn.value = withTiming(more ? 0 : 1, { duration: 300, easing: designEase });
-                      setMore(!more);
-                    }}
-                    scaleTo={0.98}
-                    feedback="select"
-                    accessibilityState={{ expanded: more }}
-                    style={[styles.more, kit.lineTop]}
-                  >
-                    <T s={14} w="600" c={color.accent}>{more ? "Mostrar menos" : "Mais 4 descidas"}</T>
-                    <Animated.View style={chev}>
-                      <Ico n="chevron" size={12} c={color.accent} />
-                    </Animated.View>
-                  </Tap>
-                </>
-              )}
+      {f !== "ride" &&
+        groups.map((g, gi) => (
+          <Animated.View key={g} entering={FadeIn.duration(280)} exiting={FadeOut.duration(160)} style={[kit.pad, { paddingTop: gi === 0 ? 26 : 22 }]}>
+            <View style={styles.weekHead}>
+              <T s={17} w="700">{g}</T>
+              <T s={13} num c={color.text2}>{rides.filter((r) => r.group === g).length} {rides.filter((r) => r.group === g).length === 1 ? "descida" : "descidas"}</T>
             </View>
-          ))}
-        </Animated.View>
-      )}
-
-      {f !== "dh" && (
-        <Animated.View key="rides" entering={FadeIn.duration(280)} exiting={FadeOut.duration(160)} style={[kit.pad, { paddingTop: 26 }]}>
-          <View style={styles.weekHead}>
-            <T s={17} w="700">Passeios</T>
-            <T s={13} num c={color.text2}>2 este mês · 31 km</T>
-          </View>
-          {rideList.map(([n, when, km, time, id], i) => (
-            <Animated.View key={n} entering={rise(i, 100)}>
-              <Tap onPress={() => push({ name: "ride", id })} scaleTo={0.98} feedback="select" style={[styles.run, i > 0 && kit.lineTop]}>
-                <Thumb trackId={i ? "raizes-do-bom-jesus" : "curvas-do-pinhal"} tint={color.success} />
-                <View style={{ flex: 1, gap: 3 }}>
-                  <T s={16} w="600">{n}</T>
-                  <T s={13} c={color.text2}>{when}</T>
-                </View>
-                <View style={{ alignItems: "flex-end", gap: 3 }}>
-                  <T s={18} w="700" num>{km}</T>
-                  <T s={12} num c={color.text2}>{time}</T>
-                </View>
-              </Tap>
-            </Animated.View>
-          ))}
-        </Animated.View>
-      )}
+            {rides
+              .filter((r) => r.group === g)
+              .map((r, i) => (
+                <RunRow key={r.id} ride={r} i={gi * 3 + i} first={i === 0} />
+              ))}
+          </Animated.View>
+        ))}
+      {f === "ride" && !hasMine && <T s={14} c={color.text2} style={[kit.pad, { paddingTop: 26 }]}>Ainda sem passeios. Escolhe Passeio no ecrã Gravar.</T>}
     </ScrollView>
   );
 }

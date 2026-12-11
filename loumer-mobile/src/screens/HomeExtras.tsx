@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { trackById } from "../data/demo";
+import { clock, friendById, friendRuns, friends, num, rides, trackById, whenShort } from "../data/demo";
 import { trackExtras, type Board } from "../data/design";
 import { useNav } from "../nav/nav";
 import { rise } from "../theme/motion";
@@ -13,7 +13,6 @@ import { WeatherIcon, type Sky } from "../ui/WeatherIcon";
 import { GhostChart } from "./Ride";
 import { bestWindow, useForecast } from "../data/weather";
 import { timeColor } from "../theme/sectors";
-import { Image } from "react-native";
 
 /** Cabeçalho de secção do Início: título à esquerda, ligação amarela à direita. */
 function Head({ title, link, onPress }: { title: string; link?: string; onPress?: () => void }) {
@@ -47,7 +46,7 @@ export function HomeWeather() {
         <View style={{ width: 4, alignSelf: "stretch", borderRadius: 2, backgroundColor: color.accent }} />
         <View style={{ flex: 1, gap: 2 }}>
           <T s={15} w="700">{win ? `Melhor janela: ${win}` : f && f.hours.every((h) => h.rain < 20) ? "Sem chuva nas próximas 12 horas" : "Chuva nas próximas horas"}</T>
-          <T s={13} c={color.support}>{rainLine}{f ? "" : " · Demo"}</T>
+          <T s={13} c={color.support}>{rainLine}{f ? "" : " · Exemplo"}</T>
         </View>
         <Ico n="chevron" size={14} c={color.text2} />
       </Tap>
@@ -65,13 +64,21 @@ export function HomeWeather() {
   );
 }
 
-const friends = [
-  { ini: "IC", name: "Inês", what: "3:27,0 no Vale", when: "ontem", hot: true },
-  { ini: "TF", name: "Tiago", what: "2.º no Vale", when: "sábado" },
-  { ini: "MS", name: "Marco", what: "lama no S2", when: "quarta" },
-  { ini: "JR", name: "Joana", what: "série de 21 dias", when: "hoje" },
-  { ini: "AL", name: "André", what: "3 descidas", when: "ontem" },
-];
+/** Os amigos (exemplo) e a última descida de cada um. */
+function friendCards() {
+  return friends.map((f) => {
+    const last = friendRuns.filter((r) => r.who === f.id).sort((a, b) => b.started - a.started)[0];
+    const t = last ? trackById(last.trackId) : null;
+    return {
+      id: f.id,
+      ini: f.ini,
+      name: f.name.split(" ")[0],
+      what: last && t ? `${clock(last.time, true)} · ${t.name}` : "Sem descidas",
+      when: last ? whenShort(last.started).split(" · ")[0].toLowerCase() : "",
+      hot: last ? Date.now() - last.started < 2 * 86400000 : false,
+    };
+  });
+}
 
 /** Amigos: quem andou a rolar. Toca num para ver o perfil; "Todos" abre a lista. */
 export function HomeFriends() {
@@ -80,9 +87,9 @@ export function HomeFriends() {
     <Animated.View entering={rise(8)} style={styles.section}>
       <Head title="Amigos" link="Todos" onPress={() => push({ name: "friends" })} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -layout.gutter, marginTop: 14 }} contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: 10 }}>
-        {friends.map((f, i) => (
+        {friendCards().map((f, i) => (
           <Animated.View key={f.ini} entering={FadeIn.delay(200 + i * 50).duration(400)}>
-            <Tap onPress={() => push({ name: "rider", id: f.ini })} scaleTo={0.95} style={styles.friend}>
+            <Tap onPress={() => push({ name: "rider", id: f.id })} scaleTo={0.95} style={styles.friend}>
               <View>
                 <Avatar ini={f.ini} size={48} />
                 {f.hot && <View style={styles.hot} />}
@@ -145,36 +152,54 @@ export function HomeBoards() {
     <Animated.View entering={rise(9)} style={styles.section}>
       <Head title="Classificações recentes" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={w + 10} decelerationRate="fast" style={{ marginHorizontal: -layout.gutter, marginTop: 14 }} contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: 10 }}>
-        <BoardCard trackId="linha-do-vale" when="ontem" w={w} />
-        <BoardCard trackId="pedra-solta" when="ontem" w={w} />
-        <BoardCard trackId="curvas-do-pinhal" when="há 2 semanas" w={w} />
+        {[...new Set(rides.map((r) => r.trackId as string))].map((id) => (
+          <BoardCard key={id} trackId={id} when={(rides.find((r) => r.trackId === id)?.when.split(" · ")[0] ?? "").toLowerCase()} w={w} />
+        ))}
       </ScrollView>
     </Animated.View>
   );
 }
 
-/** O fantasma: onde ganhas e perdes tempo contra o teu melhor ou contra um amigo. */
+/** O fantasma da tua última descida: contra o teu melhor ou contra o amigo mais rápido nessa pista. */
 export function HomeGhost() {
   const { push } = useNav();
   const { width } = useWindowDimensions();
-  const [who, setWho] = useState<"best" | "tiago">("tiago");
-  const mine = who === "best";
+  const ride = rides[0];
+  const rival = friendRuns.filter((r) => r.trackId === ride.trackId).sort((a, b) => a.time - b.time)[0];
+  const rivalName = rival ? (friendById(rival.who)?.short ?? "") : "";
+  const [who, setWho] = useState<"best" | "rival">(rival ? "rival" : "best");
+  const mine = who === "best" || !rival;
+  const other = mine ? ride.sectorBest : rival.sectors;
+  const gap = Math.round((ride.sectorTimes.reduce((a, b) => a + b, 0) - other.reduce((a, b) => a + b, 0)) * 10) / 10;
+  const vs = mine ? "do teu melhor" : `de ${rivalName}`;
   return (
     <Animated.View entering={rise(7)} style={styles.section}>
-      <Head title="Fantasma" link="Análise" onPress={() => push({ name: "ride", id: "r1" })} />
+      <Head title="Fantasma" link="Análise" onPress={() => push({ name: "ride", id: ride.id })} />
       <T s={14} c={color.support} style={{ marginTop: 4 }}>
-        Linha do Vale, ontem · {mine ? <T s={14} w="700" num c={timeColor.pb}>2,0 s à frente</T> : <T s={14} w="700" num>13,6 s atrás do Tiago</T>}
+        {ride.title}, {ride.when.split(" · ")[0].toLowerCase()} · {gap <= 0 ? <T s={14} w="700" num c={timeColor.pb}>{gap === 0 ? "igual ao teu melhor" : `${num(-gap)} s à frente ${vs}`}</T> : <T s={14} w="700" num>{num(gap)} s atrás {vs}</T>}
       </T>
-      <Seg value={who} onChange={setWho} bg={color.surface} style={{ marginTop: 12 }} options={[{ value: "tiago", label: "Tiago F. · 3:24,9" }, { value: "best", label: "O teu melhor · 3:40,5" }]} />
-      <Tap onPress={() => push({ name: "ride", id: "r1" })} scaleTo={0.99}>
-        <GhostChart key={who} width={width - layout.gutter * 2} mine={mine} top={10} />
+      {rival && (
+        <Seg
+          value={who}
+          onChange={setWho}
+          bg={color.surface}
+          style={{ marginTop: 12 }}
+          options={[
+            { value: "rival", label: `${rivalName} · ${clock(rival.time, true)}` },
+            { value: "best", label: "O teu melhor" },
+          ]}
+        />
+      )}
+      <Tap onPress={() => push({ name: "ride", id: ride.id })} scaleTo={0.99}>
+        <GhostChart key={who} width={width - layout.gutter * 2} me={ride.sectorTimes} other={other} top={10} />
       </Tap>
-      <T s={13} c={color.text2} style={{ marginTop: 6 }}>{mine ? "Perdes um pouco no S2 e ganhas tudo no S3." : "É no S2 e no S3 que o Tiago te foge."}</T>
     </Animated.View>
   );
 }
 
 type Post = {
+  id: string;
+  who: string;
   ini: string;
   name: string;
   when: string;
@@ -182,53 +207,56 @@ type Post = {
   track?: string;
   time?: string;
   badge?: { label: string; tint: string };
-  photo?: number;
-  warn?: boolean;
-  likes: number;
-  comments: number;
 };
 
-const posts: Post[] = [
-  { ini: "IC", name: "Inês C.", when: "há 2 h", text: "Finalmente abaixo dos 3:30 no Vale. O S3 seco faz toda a diferença.", track: "Linha do Vale", time: "3:27,0", badge: { label: "−1,8 s · melhor pessoal", tint: timeColor.pb }, likes: 14, comments: 3 },
-  { ini: "MS", name: "Marco S.", when: "há 5 h", text: "Lama no S2 das Curvas do Pinhal, logo a seguir à raiz grande. Vão com calma.", warn: true, likes: 9, comments: 5 },
-  { ini: "JR", name: "Joana R.", when: "ontem", text: "Fim de tarde no Sameiro. Três descidas e a luz a acabar.", photo: require("../../assets/design/serra-laranja.jpg"), likes: 31, comments: 4 },
-  { ini: "TF", name: "Tiago F.", when: "sábado", text: "Novo recorde na Pedra Solta. Linha por dentro na curva 4.", track: "Pedra Solta", time: "2:41,3", badge: { label: "Recorde da pista", tint: timeColor.best }, likes: 52, comments: 11 },
-];
+/** O que os amigos desceram (exemplo): a descida mais recente primeiro. */
+function feedPosts(): Post[] {
+  return [...friendRuns]
+    .sort((a, b) => b.started - a.started)
+    .slice(0, 3)
+    .map((r) => {
+      const f = friendById(r.who);
+      const t = trackById(r.trackId);
+      const isRecord = t.record?.time === r.time;
+      return {
+        id: `${r.who}-${r.started}`,
+        who: r.who,
+        ini: f?.ini ?? "",
+        name: f?.short ?? "",
+        when: whenShort(r.started).split(" · ")[0],
+        text: "",
+        track: t.name,
+        time: clock(r.time, true),
+        badge: isRecord ? { label: "Recorde da pista", tint: timeColor.best } : undefined,
+      };
+    });
+}
 
 /** Uma publicação de outro rider: texto, e um tempo ou uma foto quando há. */
 function FeedPost({ p, i }: { p: Post; i: number }) {
   const { push } = useNav();
-  const { width } = useWindowDimensions();
   const [liked, setLiked] = useState(false);
   return (
     <Animated.View entering={FadeIn.delay(200 + i * 60).duration(400)} style={[styles.post, i > 0 && { borderTopWidth: 1, borderTopColor: color.hairline }]}>
-      <Tap onPress={() => push({ name: "rider", id: p.ini })} scaleTo={0.98} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      <Tap onPress={() => push({ name: "rider", id: p.who })} scaleTo={0.98} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Avatar ini={p.ini} size={36} />
         <View style={{ flex: 1 }}>
           <T s={15} w="700">{p.name}</T>
           <T s={12} c={color.text2}>{p.when}{p.track ? ` · ${p.track}` : ""}</T>
         </View>
-        {p.warn && (
-          <View style={styles.warn}>
-            <Ico n="warn" size={13} c={color.accent} />
-            <T s={12} w="700" c={color.accent}>Aviso de trilho</T>
-          </View>
-        )}
       </Tap>
-      <T s={15} style={{ marginTop: 10, lineHeight: 21 }}>{p.text}</T>
-      {p.time && p.badge && (
+      {p.text ? <T s={15} style={{ marginTop: 10, lineHeight: 21 }}>{p.text}</T> : null}
+      {p.time && (
         <View style={styles.postTime}>
           <T s={30} w="800" num ls={-0.04}>{p.time}</T>
-          <T s={13} w="700" num c={p.badge.tint}>{p.badge.label}</T>
+          {p.badge && <T s={13} w="700" num c={p.badge.tint}>{p.badge.label}</T>}
         </View>
       )}
-      {p.photo && <Image source={p.photo} style={{ width: width - layout.gutter * 2, height: 190, borderRadius: 16, marginTop: 12 }} resizeMode="cover" />}
       <View style={styles.postFoot}>
         <Tap onPress={() => setLiked((v) => !v)} hitSlop={10} scaleTo={0.9} style={{ flexDirection: "row", alignItems: "center", gap: 6 }} accessibilityLabel="Dar parabéns">
           <Ico n="bolt" size={16} c={liked ? color.accent : color.text2} />
-          <T s={13} w="600" num c={liked ? color.accent : color.text2}>{p.likes + (liked ? 1 : 0)} parabéns</T>
+          <T s={13} w="600" c={liked ? color.accent : color.text2}>{liked ? "Deste parabéns" : "Dar parabéns"}</T>
         </Tap>
-        <T s={13} w="600" num c={color.text2}>{p.comments} comentários</T>
       </View>
     </Animated.View>
   );
@@ -238,9 +266,9 @@ function FeedPost({ p, i }: { p: Post; i: number }) {
 export function HomeFeed() {
   return (
     <Animated.View entering={rise(6)} style={styles.section}>
-      <Head title="Na comunidade" />
-      {posts.map((p, i) => (
-        <FeedPost key={p.ini} p={p} i={i} />
+      <Head title="Os teus amigos desceram" />
+      {feedPosts().map((p, i) => (
+        <FeedPost key={p.id} p={p} i={i} />
       ))}
     </Animated.View>
   );
@@ -250,7 +278,6 @@ const styles = StyleSheet.create({
   post: { paddingVertical: 16 },
   postTime: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 10 },
   postFoot: { flexDirection: "row", gap: 18, marginTop: 12 },
-  warn: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, height: 26, borderRadius: 13, backgroundColor: "rgba(242,209,58,0.12)" },
   section: { paddingTop: 22, paddingBottom: 22, paddingHorizontal: layout.gutter, borderTopWidth: 8, borderTopColor: "#101511" },
   head: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   window: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: color.surface },

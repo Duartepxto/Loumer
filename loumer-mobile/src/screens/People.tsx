@@ -4,7 +4,10 @@ import Animated, { FadeIn, ZoomIn, useAnimatedStyle, useSharedValue, withDelay, 
 import { useHideTabBar, useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
-import { Pill, Seg, Toggle } from "../ui/Design";
+import { Pill, Toggle } from "../ui/Design";
+import { clock, friendById, friendRuns, friends, num, rides, trackById, tracks, whenShort } from "../data/demo";
+import { timeColor } from "../theme/sectors";
+import { getProfile, saveProfile } from "../state/profile";
 import { Avatar, Demo, Ico, Page, T } from "../ui/Kit";
 import { MorphButton, type MorphState } from "../ui/Morph";
 import { useTopInset } from "../ui/Screen";
@@ -12,16 +15,17 @@ import { Tap } from "../ui/Tap";
 
 const fieldStyle = { height: 48, borderBottomWidth: 1, borderBottomColor: "#2B352E", color: color.text, fontSize: 17, fontFamily: "Inter_600SemiBold", padding: 0, outlineStyle: "none" } as object;
 
-/** Editar o perfil: sobe de baixo, guarda com o botão que se transforma (simulado). */
+/** Editar o perfil: sobe de baixo e guarda no telemóvel, com o botão que se transforma. */
 export function EditProfileScreen() {
   const { pop } = useNav();
   useHideTabBar(true);
   const top = useTopInset();
-  const [name, setName] = useState("Diogo Pires");
-  const [zone, setZone] = useState("Braga");
-  const [bio, setBio] = useState("DH e enduro desde 2021. Sábados no Sameiro.");
-  const [disc, setDisc] = useState<Record<string, boolean>>({ DH: true, Enduro: true });
-  const [pub, setPub] = useState(true);
+  const me = getProfile();
+  const [name, setName] = useState(me.name);
+  const [zone, setZone] = useState(me.zone);
+  const [bio, setBio] = useState(me.bio);
+  const [disc, setDisc] = useState<Record<string, boolean>>(Object.fromEntries(me.disciplines.map((d) => [d, true])));
+  const [pub, setPub] = useState(me.public);
   const [st, setSt] = useState<MorphState>("idle");
   const [wide, setWide] = useState(true);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -36,6 +40,7 @@ export function EditProfileScreen() {
   const save = () => {
     if (st === "ok") return pop();
     if (st !== "idle") return;
+    saveProfile({ name: name.trim() || me.name, zone: zone.trim(), bio: bio.trim(), disciplines: Object.keys(disc).filter((k) => disc[k]), public: pub });
     setSt("busy");
     setWide(false);
     timers.current.push(
@@ -52,9 +57,7 @@ export function EditProfileScreen() {
           <T s={16} c={color.support}>Cancelar</T>
         </Tap>
         <T s={17} w="700">Editar perfil</T>
-        <View style={{ width: 70, alignItems: "flex-end" }}>
-          <Demo />
-        </View>
+        <View style={{ width: 70 }} />
       </View>
       <View style={[styles.form, { top: top + 72 }]}>
         <Animated.View entering={rise(0)} style={{ alignItems: "center", gap: 10 }}>
@@ -100,26 +103,11 @@ export function EditProfileScreen() {
   );
 }
 
-const lists = [
-  [
-    ["IC", "Inês Costa", "3:27,0 no Vale · ontem"],
-    ["TF", "Tiago Ferreira", "2.º no Vale · 3:24,9"],
-    ["MS", "Marco Silva", "Reportou lama na Pedra Solta"],
-    ["JR", "Joana Rocha", "Série de 21 dias"],
-  ],
-  [
-    ["IC", "Inês Costa", "Segue-te desde março"],
-    ["AL", "André Lopes", "Segue-te desde ontem"],
-    ["RM", "Rita Mendes", "5 descidas esta semana"],
-    ["TF", "Tiago Ferreira", "Segue-te desde 2024"],
-  ],
-  [
-    ["RM", "Rui Machado", "1.º na Linha do Vale · 3:21,4"],
-    ["PA", "Pedro Alves", "4.º na Linha do Vale"],
-    ["CS", "Carla Sousa", "Rola no Monte Frio"],
-    ["NF", "Nuno Faria", "3 amigos em comum"],
-  ],
-];
+/** Uma linha sobre a última descida de um amigo. */
+function lastLine(id: string) {
+  const last = friendRuns.filter((r) => r.who === id).sort((a, b) => b.started - a.started)[0];
+  return last ? `${clock(last.time, true)} na ${trackById(last.trackId).name} · ${whenShort(last.started).split(" · ")[0].toLowerCase()}` : "Sem descidas";
+}
 
 /** Botão seguir: amarelo quando ainda não segues, cinzento quando já segues. */
 function Follow({ on, onPress, off = "Seguir", h = 34, grow }: { on: boolean; onPress: () => void; off?: string; h?: number; grow?: boolean }) {
@@ -135,14 +123,12 @@ function Follow({ on, onPress, off = "Seguir", h = 34, grow }: { on: boolean; on
   );
 }
 
-/** Quem segues, quem te segue, e sugestões. */
+/** Os teus amigos (exemplo). Procurar e seguir outras pessoas vem com as contas. */
 export function FriendsScreen() {
   const { push } = useNav();
-  const [tab, setTab] = useState<"0" | "1" | "2">("0");
   const [q, setQ] = useState("");
-  const [fol, setFol] = useState<Record<string, boolean>>({ IC: true, TF: true, MS: true, JR: true });
-  const k = Number(tab);
-  const rows = lists[k].filter(([, n]) => n.toLowerCase().includes(q.trim().toLowerCase()));
+  const [fol, setFol] = useState<Record<string, boolean>>(Object.fromEntries(friends.map((f) => [f.id, true])));
+  const rows = friends.filter((f) => f.name.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <Page backBg="transparent" right={<Demo />}>
       <View style={{ paddingHorizontal: 16 }}>
@@ -151,27 +137,19 @@ export function FriendsScreen() {
         </Animated.View>
         <Animated.View entering={rise(1)} style={styles.search}>
           <Ico n="search" size={18} c={color.text2} />
-          <TextInput value={q} onChangeText={setQ} placeholder="Procurar riders" placeholderTextColor={color.text2} selectionColor={color.accent} accessibilityLabel="Procurar riders" style={{ flex: 1, color: color.text, fontSize: 16, fontFamily: "Inter_500Medium", outlineStyle: "none" } as object} />
+          <TextInput value={q} onChangeText={setQ} placeholder="Procurar nos teus amigos" placeholderTextColor={color.text2} selectionColor={color.accent} accessibilityLabel="Procurar nos teus amigos" style={{ flex: 1, color: color.text, fontSize: 16, fontFamily: "Inter_500Medium", outlineStyle: "none" } as object} />
         </Animated.View>
-        <Animated.View entering={rise(2)}>
-          <Seg value={tab} onChange={setTab} bg={color.surface} style={{ marginTop: 14 }} options={[{ value: "0", label: "A seguir · 148" }, { value: "1", label: "Seguidores · 212" }, { value: "2", label: "Sugestões" }]} />
-        </Animated.View>
-        <View key={tab} style={{ marginTop: 8 }}>
-          {k === 2 && (
-            <Animated.View entering={rise(0)}>
-              <T s={13} c={color.text2} style={{ paddingTop: 10, paddingBottom: 2 }}>Rolam nas mesmas pistas que tu</T>
-            </Animated.View>
-          )}
-          {rows.map(([ini, name, sub], i) => (
-            <Animated.View key={ini + name} entering={rise(i, 150)} style={styles.person}>
-              <Tap onPress={() => push({ name: "rider", id: ini })} scaleTo={0.98} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0 }}>
-                <Avatar ini={ini} size={40} />
+        <View style={{ marginTop: 8 }}>
+          {rows.map((f, i) => (
+            <Animated.View key={f.id} entering={rise(i, 150)} style={styles.person}>
+              <Tap onPress={() => push({ name: "rider", id: f.id })} scaleTo={0.98} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0 }}>
+                <Avatar ini={f.ini} size={40} />
                 <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
-                  <T s={15} w="600">{name}</T>
-                  <T s={13} num c={color.text2} numberOfLines={1}>{sub}</T>
+                  <T s={15} w="600">{f.name}</T>
+                  <T s={13} num c={color.text2} numberOfLines={1}>{lastLine(f.id)}</T>
                 </View>
               </Tap>
-              <Follow on={!!fol[ini]} off={k === 1 ? "Seguir de volta" : "Seguir"} onPress={() => setFol({ ...fol, [ini]: !fol[ini] })} />
+              <Follow on={!!fol[f.id]} onPress={() => setFol({ ...fol, [f.id]: !fol[f.id] })} />
             </Animated.View>
           ))}
           {rows.length === 0 && (
@@ -179,6 +157,7 @@ export function FriendsScreen() {
               <T s={15} c={color.text2} style={{ paddingVertical: 24 }}>Ninguém com esse nome.</T>
             </Animated.View>
           )}
+          <T s={13} lh={19} c={color.text2} style={{ paddingTop: 18 }}>Encontrar e seguir outras pessoas chega com as contas.</T>
         </View>
       </View>
     </Page>
@@ -200,44 +179,50 @@ function Duel({ pct, ahead, delay }: { pct: number; ahead: boolean; delay: numbe
   );
 }
 
-const duels = [
-  { id: "linha-do-vale", name: "Linha do Vale", her: "3:27,0", me: "3:38,5", gap: "11,5 s atrás", pct: 46, ahead: false },
-  { id: "pedra-solta", name: "Pedra Solta", her: "2:51,2", me: "2:58,7", gap: "7,5 s atrás", pct: 30, ahead: false },
-  { id: "curvas-do-pinhal", name: "Curvas do Pinhal", her: "4:15,0", me: "4:12,8", gap: "2,2 s à frente", pct: 8.8, ahead: true },
-];
-
-/** Perfil de outro rider: seguir, desafiar, e os tempos dela contra os teus. */
-export function RiderScreen() {
+/** Perfil de um amigo: os tempos dele contra os teus em cada pista e as últimas descidas. */
+export function RiderScreen({ id }: { id?: string }) {
   const { push } = useNav();
-  const [f, setF] = useState(false);
+  const f = friendById(id ?? "") ?? friends[0];
+  const [on, setOn] = useState(true);
+  const first = f.name.split(" ")[0];
+  const theirs = friendRuns.filter((r) => r.who === f.id);
+  const duels = tracks
+    .map((t) => {
+      const her = theirs.filter((r) => r.trackId === t.id).sort((a, b) => a.time - b.time)[0];
+      const mine = rides.filter((r) => r.trackId === t.id && r.trackTime !== null).sort((a, b) => (a.trackTime as number) - (b.trackTime as number))[0];
+      if (!her || !mine) return null;
+      const gap = Math.round(((mine.trackTime as number) - her.time) * 10) / 10;
+      return { id: t.id, name: t.name, her: her.time, me: mine.trackTime as number, gap, pct: Math.min(50, (Math.abs(gap) / her.time) * 400) };
+    })
+    .filter((d): d is NonNullable<typeof d> => d !== null);
+  const crowns = tracks.filter((t) => t.record && theirs.some((r) => r.trackId === t.id && r.time === t.record!.time)).length;
   return (
     <Page backBg="transparent" right={<Demo />}>
       <View style={{ paddingHorizontal: 16 }}>
         <Animated.View entering={rise(0)} style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-          <Avatar ini="IC" size={76} />
+          <Avatar ini={f.ini} size={76} />
           <View style={{ flex: 1, gap: 3 }}>
-            <T s={26} w="800" ls={-0.03}>Inês Costa</T>
-            <T s={14} c={color.text2}>Braga · enduro e DH · segue-te</T>
+            <T s={26} w="800" ls={-0.03}>{f.name}</T>
+            <T s={14} c={color.text2}>Braga · {f.bike}</T>
           </View>
         </Animated.View>
         <Animated.View entering={rise(1)} style={{ flexDirection: "row", gap: 10, marginTop: 18 }}>
-          <Follow on={f} onPress={() => setF(!f)} off="Seguir de volta" h={46} grow />
-          <Tap onPress={() => push({ name: "assistant" })} scaleTo={0.95} style={styles.challenge}>
-            <T s={15} w="600">Desafiar</T>
-          </Tap>
+          <Follow on={on} onPress={() => setOn(!on)} h={46} grow />
         </Animated.View>
         <Animated.View entering={rise(2)} style={styles.stats}>
-          {[["538", "Descidas", color.text], [f ? "1 205" : "1 204", "Seguidores", color.text], ["3", "Coroas", color.accent]].map(([v, l, c]) => (
+          {[[String(theirs.length), "Descidas", color.text], [String(new Set(theirs.map((r) => r.trackId)).size), "Pistas", color.text], [String(crowns), "Recordes", timeColor.best]].map(([v, l, c]) => (
             <View key={l} style={{ flex: 1, gap: 2 }}>
               <T s={26} w="800" ls={-0.03} num c={c}>{v}</T>
               <T s={12} c={color.text2}>{l}</T>
             </View>
           ))}
         </Animated.View>
-        <Animated.View entering={rise(3)} style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 26 }}>
-          <T s={20} w="700" ls={-0.02}>Inês contra ti</T>
-          <T s={13} c={color.text2}>Inês · tu</T>
-        </Animated.View>
+        {duels.length > 0 && (
+          <Animated.View entering={rise(3)} style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 26 }}>
+            <T s={20} w="700" ls={-0.02}>{first} contra ti</T>
+            <T s={13} c={color.text2}>{first} · tu</T>
+          </Animated.View>
+        )}
         {duels.map((d, i) => (
           <Animated.View key={d.id} entering={rise(0, 300 + i * 50)}>
             <Tap onPress={() => push({ name: "track", id: d.id })} scaleTo={0.98} style={styles.duel}>
@@ -246,12 +231,12 @@ export function RiderScreen() {
                   <Ico n="route" size={16} c={color.text2} />
                   <T s={16} w="600">{d.name}</T>
                 </View>
-                <T s={13} w="700" num c={d.ahead ? color.accent : color.text2}>{d.gap}</T>
+                <T s={13} w="700" num c={d.gap < 0 ? timeColor.pb : color.text2}>{d.gap < 0 ? `${num(-d.gap)} s à frente` : `${num(d.gap)} s atrás`}</T>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <T s={14} w="700" num style={{ width: 56 }}>{d.her}</T>
-                <Duel pct={d.pct} ahead={d.ahead} delay={600 + i * 60} />
-                <T s={14} w="700" num right style={{ width: 56 }}>{d.me}</T>
+                <T s={14} w="700" num style={{ width: 56 }}>{clock(d.her, true)}</T>
+                <Duel pct={d.pct} ahead={d.gap < 0} delay={600 + i * 60} />
+                <T s={14} w="700" num right style={{ width: 56 }}>{clock(d.me, true)}</T>
               </View>
             </Tap>
           </Animated.View>
@@ -259,20 +244,23 @@ export function RiderScreen() {
         <Animated.View entering={rise(0, 500)}>
           <T s={20} w="700" ls={-0.02} style={{ marginTop: 28, marginBottom: 4 }}>Últimas descidas</T>
         </Animated.View>
-        {[
-          ["Linha do Vale · novo recorde", "Ontem, 16:12", "3:27,0", true],
-          ["Raízes do Bom Jesus", "Sexta, 18:40", "2:41,9", false],
-        ].map(([t, s, v, rec], i) => (
-          <Animated.View key={t as string} entering={rise(0, 550 + i * 50)}>
-            <Tap onPress={() => push({ name: "ride", id: "r1" })} scaleTo={0.98} style={[styles.last, i === 0 && styles.line]}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T s={15} w="600">{t}</T>
-                <T s={13} c={color.text2}>{s}</T>
-              </View>
-              <T s={17} w={rec ? "800" : "700"} num c={rec ? color.accent : color.text}>{v}</T>
-            </Tap>
-          </Animated.View>
-        ))}
+        {[...theirs]
+          .sort((a, b) => b.started - a.started)
+          .map((r, i) => {
+            const t = trackById(r.trackId);
+            const rec = t.record?.time === r.time;
+            return (
+              <Animated.View key={r.started} entering={rise(0, 550 + i * 50)}>
+                <Tap onPress={() => push({ name: "track", id: t.id })} scaleTo={0.98} style={[styles.last, i < theirs.length - 1 && styles.line]}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <T s={15} w="600">{t.name}{rec ? " · recorde" : ""}</T>
+                    <T s={13} c={color.text2}>{whenShort(r.started).replace(" · ", ", ")}</T>
+                  </View>
+                  <T s={17} w={rec ? "800" : "700"} num c={rec ? timeColor.best : color.text}>{clock(r.time, true)}</T>
+                </Tap>
+              </Animated.View>
+            );
+          })}
       </View>
     </Page>
   );
@@ -284,7 +272,6 @@ const styles = StyleSheet.create({
   pub: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 64, marginTop: 14, borderBottomWidth: 1, borderBottomColor: color.hairline },
   search: { height: 46, borderRadius: 23, backgroundColor: color.surface, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, marginTop: 16 },
   person: { flexDirection: "row", alignItems: "center", gap: 12, height: 64, borderBottomWidth: 1, borderBottomColor: color.hairline },
-  challenge: { height: 46, paddingHorizontal: 18, borderRadius: 23, backgroundColor: color.surface3, justifyContent: "center" },
   stats: { flexDirection: "row", marginTop: 22, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: color.hairline },
   duel: { gap: 10, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: color.hairline },
   last: { flexDirection: "row", alignItems: "center", gap: 12, height: 60 },

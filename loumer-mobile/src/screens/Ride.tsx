@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, { FadeIn, useAnimatedProps, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Circle, G, Line, Path, Text as SvgText } from "react-native-svg";
-import { clock, num, rideById, trackById, type Ride } from "../data/demo";
+import { clock, friendRuns, friends, num, rideById, rides, trackById, type Ride } from "../data/demo";
 import type { Pt } from "../data/geo";
 import { sectorColor, timeColor } from "../theme/sectors";
 import { useNav } from "../nav/nav";
@@ -101,37 +101,47 @@ function Draw({ d, stroke }: { d: string; stroke: string }) {
   return <APath d={d} fill="none" stroke={stroke} strokeWidth={2.5} strokeDasharray="420 420" animatedProps={props} />;
 }
 
-/** Gráfico do fantasma: acima da linha vais atrás, abaixo vais à frente. */
-export function GhostChart({ width, mine, top = 18 }: { width: number; mine: boolean; top?: number }) {
-  const d = mine
-    ? "M0 62 C20 64 50 70 80 76 C100 72 130 52 168 54 C200 60 230 100 276 118 C300 120 330 114 358 122"
-    : "M0 62 C40 58 70 52 80 48 C110 42 140 32 168 28 C200 24 240 16 276 12 C300 10 330 8 358 6";
-  const end = mine ? [358, 122] : [354, 6];
-  const tint = mine ? color.accent : color.support;
+/**
+ * Gráfico do fantasma a partir dos tempos por setor: em cada fim de setor, quanto vais à frente
+ * ou atrás de quem comparas (acumulado). Acima da linha vais atrás, abaixo vais à frente.
+ */
+export function GhostChart({ width, me, other, top = 18 }: { width: number; me: number[]; other: number[]; top?: number }) {
+  const n = Math.min(me.length, other.length);
+  const gaps = [0];
+  for (let i = 0; i < n; i++) gaps.push(gaps[i] + (me[i] - other[i]));
+  const span = Math.max(2, ...gaps.map(Math.abs));
+  const W = 358;
+  const MID = 62;
+  const xs = gaps.map((_, i) => (i * W) / n);
+  const ys = gaps.map((g) => MID - (g / span) * 52);
+  // Curva suave entre os pontos (controlos a meio caminho, na horizontal).
+  let d = `M0 ${MID}`;
+  for (let i = 1; i < xs.length; i++) {
+    const cx = (xs[i - 1] + xs[i]) / 2;
+    d += ` C${cx} ${ys[i - 1]} ${cx} ${ys[i]} ${xs[i]} ${ys[i]}`;
+  }
+  const final = gaps[gaps.length - 1];
+  const ahead = final < 0;
+  const tint = ahead ? color.accent : color.support;
+  const label = `Acabas ${num(Math.abs(final))} s ${ahead ? "à frente" : "atrás"}`;
   return (
-    <Svg
-      width={width}
-      height={(width * 170) / 358}
-      viewBox="0 0 358 170"
-      style={{ marginTop: top }}
-      accessibilityLabel={mine ? "Contra o teu melhor: perdes um pouco no S2, ganhas 1,9 s no S3 e acabas 2,0 s à frente" : "Contra o Tiago: vais perdendo tempo em todos os setores e acabas 13,6 s atrás"}
-    >
+    <Svg width={width} height={(width * 170) / W} viewBox={`0 0 ${W} 170`} style={{ marginTop: top }} accessibilityLabel={label}>
       <SvgText x={0} y={12} fontSize={11} fontFamily="Inter_400Regular" fill={color.text2}>atrás</SvgText>
       <SvgText x={0} y={148} fontSize={11} fontFamily="Inter_400Regular" fill={color.text2}>à frente</SvgText>
-      <Line x1={0} y1={62} x2={358} y2={62} stroke="#333E36" strokeWidth={1} />
+      <Line x1={0} y1={MID} x2={W} y2={MID} stroke="#333E36" strokeWidth={1} />
       <G stroke={color.hairline}>
-        {[80, 168, 276].map((x) => (
+        {xs.slice(1, -1).map((x) => (
           <Line key={x} x1={x} y1={0} x2={x} y2={152} />
         ))}
       </G>
-      <G key={mine ? "b" : "t"}>
-        <AnimatedFill d={`${d} L358 62 Z`} fill={mine ? color.accent : color.text2} opacity={mine ? 0.14 : 0.12} />
+      <G key={d}>
+        <AnimatedFill d={`${d} L${W} ${MID} Z`} fill={ahead ? color.accent : color.text2} opacity={ahead ? 0.14 : 0.12} />
         <Draw d={d} stroke={tint} />
-        <Circle cx={end[0]} cy={end[1]} r={4} fill={tint} />
+        <Circle cx={xs[xs.length - 1] - 4} cy={ys[ys.length - 1]} r={4} fill={tint} />
       </G>
-      {["S1", "S2", "S3", "S4"].map((s, i) => (
-        <SvgText key={s} x={[34, 118, 216, 310][i]} y={166} fontSize={11} fontWeight="600" fontFamily="Inter_600SemiBold" fill={color.text2}>
-          {s}
+      {Array.from({ length: n }, (_, i) => (
+        <SvgText key={i} x={((i + 0.5) * W) / n - 8} y={166} fontSize={11} fontWeight="600" fontFamily="Inter_600SemiBold" fill={sectorColor(i)}>
+          {`S${i + 1}`}
         </SvgText>
       ))}
     </Svg>
@@ -148,7 +158,8 @@ function AnimatedFill({ d, fill, opacity }: { d: string; fill: string; opacity: 
   return <AnimG d={d} fill={fill} animatedProps={props} />;
 }
 
-type Compare = "best" | "rival" | "record";
+/** Com quem comparas: o teu melhor por setor ou a melhor descida de um amigo nessa pista. */
+type Compare = string;
 
 export function RideScreen({ id }: { id: string }) {
   const ride = rideById(id);
@@ -161,11 +172,18 @@ export function RideScreen({ id }: { id: string }) {
   const [onlyTrack, setOnlyTrack] = useState(false);
   const mine = cmp === "best";
   const n = track?.sectors.length ?? 4;
-  const best = ride.sectorBest.reduce((a, b) => a + b, 0);
-  // Tempos por setor do Tiago e do recorde (demonstração): repartidos como os teus melhores.
-  const scaled = (total: number) => ride.sectorBest.map((t) => Math.round(((t * total) / best) * 10) / 10);
-  const other = cmp === "best" ? ride.sectorBest : cmp === "rival" ? scaled(204.9) : scaled(track?.record?.time ?? 201.4);
-  const otherName = cmp === "best" ? "O teu melhor" : cmp === "rival" ? "Tiago F." : `Recorde · ${track?.record?.name.split(" ")[0] ?? ""}`;
+  const rivals = track
+    ? friends
+        .map((f) => ({ f, run: friendRuns.filter((r) => r.who === f.id && r.trackId === track.id).sort((x, y) => x.time - y.time)[0] }))
+        .filter((x) => x.run)
+    : [];
+  const rival = rivals.find((x) => x.f.id === cmp);
+  // "O teu melhor": a tua melhor outra descida nessa pista (se ainda não há outra, o melhor por setor).
+  const prev = rides
+    .filter((r) => r.id !== ride.id && r.trackId === ride.trackId && r.trackTime !== null)
+    .sort((a, b) => (a.trackTime as number) - (b.trackTime as number))[0];
+  const other = rival ? rival.run.sectors : (prev?.sectorTimes ?? ride.sectorBest);
+  const otherName = rival ? rival.f.short : "O teu melhor";
   const otherTotal = other.reduce((a, b) => a + b, 0);
   const mineTotal = ride.sectorTimes.reduce((a, b) => a + b, 0);
   const fastest = ride.speed.indexOf(Math.max(...ride.speed));
@@ -224,7 +242,7 @@ export function RideScreen({ id }: { id: string }) {
               : [
                   [`${Math.round(ride.avgSpeed)} km/h`, "Média"],
                   [`${Math.round(ride.maxSpeed)} km/h`, `Máxima · S${fastSector}`],
-                  ["14", "Curvas"],
+                  [`−${ride.dropM} m`, "Desnível"],
                 ]
             ).map(([v, l]) => (
               <View key={l} style={{ flex: 1, gap: 2 }}>
@@ -233,12 +251,6 @@ export function RideScreen({ id }: { id: string }) {
               </View>
             ))}
           </View>
-          {track && (
-            <View style={styles.pause}>
-              <Ico n="clock" size={14} c={color.text2} />
-              <T s={13} c={color.support} style={{ flex: 1 }}>Paraste 42 s no S3. Esse tempo não conta para os setores.</T>
-            </View>
-          )}
           {track && (
             <View style={{ marginTop: 6 }}>
               <ToggleRow label="Guardar só a pista (apaga a ligação)" on={onlyTrack} onChange={setOnlyTrack} last />
@@ -255,11 +267,7 @@ export function RideScreen({ id }: { id: string }) {
                 onChange={setCmp}
                 bg={color.surface}
                 style={{ marginTop: 14 }}
-                options={[
-                  { value: "best", label: "O teu melhor" },
-                  { value: "rival", label: "Tiago F." },
-                  ...(track.record ? [{ value: "record" as Compare, label: "Recorde" }] : []),
-                ]}
+                options={[{ value: "best", label: "O teu melhor" }, ...rivals.map((x) => ({ value: x.f.id, label: x.f.short }))]}
               />
             </View>
 
@@ -313,7 +321,7 @@ export function RideScreen({ id }: { id: string }) {
             <View style={[kit.pad, { paddingTop: 30 }]}>
               <H2 right={<T s={13} c={color.text2}>ao longo da descida</T>}>Fantasma</H2>
               <T s={13} c={color.text2} style={{ marginTop: 4 }}>Contra {mine ? "o teu melhor" : otherName}</T>
-              <GhostChart width={width - 32} mine={mine} />
+              <GhostChart width={width - 32} me={ride.sectorTimes} other={other} />
             </View>
           </>
         )}
@@ -344,7 +352,6 @@ const styles = StyleSheet.create({
   legend: { position: "absolute", left: 16, bottom: 14, flexDirection: "row", alignItems: "center", gap: 12, ...glassStyle(0.6), borderRadius: 12, paddingVertical: 8, paddingHorizontal: 12 },
   secRow: { flexDirection: "row", alignItems: "center", height: 60 },
   headRow: { flexDirection: "row", alignItems: "center", paddingLeft: 14, paddingBottom: 8 },
-  pause: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 18, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: color.surface },
   key: { flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 12 },
   keyItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
