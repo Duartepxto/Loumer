@@ -133,6 +133,33 @@ h2 { font-size: clamp(34px, 5vw, 56px); }
 @keyframes ping { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
 .vault svg { width: 46px; height: 46px; }
 
+
+/* ---------- Céu: um telemóvel que muda de modo ---------- */
+.sky { padding: 130px 0 40px; }
+.sky-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+.sky-txt p { margin: 20px 0 30px; max-width: 28em; font-size: 18px; }
+.modes { list-style: none; display: flex; flex-direction: column; gap: 4px; max-width: 360px; }
+.modes button { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 4px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--text3); font: 600 18px/1 inherit; cursor: pointer; position: relative; transition: color .4s; }
+.modes li:last-child button { border-bottom: 1px solid var(--line); }
+.modes button:hover { color: var(--text2); }
+.modes button.on { color: var(--text); }
+.modes .n { font: 500 12px var(--mono); color: var(--text3); width: 22px; }
+.modes button.on .n { color: var(--accent); }
+.modes button::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.sky-stage { display: flex; justify-content: center; position: relative; }
+.sky-stage::before { content: ""; position: absolute; width: 80%; height: 70%; top: 15%; background: radial-gradient(closest-side, rgba(242,209,58,.10), transparent); filter: blur(30px); pointer-events: none; }
+.sky-phone { position: relative; left: auto; top: auto; translate: none; width: clamp(250px, 27vw, 330px); display: block; border: 0; cursor: pointer; transition: transform .5s var(--ease); -webkit-tap-highlight-color: transparent; }
+.sky-phone:hover { transform: translateY(-4px) rotate(-.6deg); }
+.sky-phone:active { transform: scale(.985); }
+.sky-phone img { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); opacity: 0; transition: opacity 1s ease; object-fit: cover; border-radius: 36px; }
+.sky-phone img.on { opacity: 1; }
+.sky-phone:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+@media (max-width: 860px) {
+  .sky { padding-top: 90px; }
+  .sky-grid { grid-template-columns: 1fr; gap: 40px; }
+  .sky-phone { width: 240px; }
+}
+
 /* ---------- Instalar ---------- */
 .install { padding: 150px 0 40px; }
 .steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 50px; counter-reset: s; }
@@ -298,15 +325,8 @@ footer a:hover { color: var(--text); }
       <p>Verde, azul, vermelha, preta e pro. Filtra o mapa por dificuldade.</p>
     </article>
 
-    <article class="card c4 shot-card reveal d1">
-      <div class="txt">
-        <h3>O céu da serra</h3>
-        <p>Previsão hora a hora e a melhor janela sem chuva. O fundo muda com o tempo: nuvens, sol, lua e chuva a escorrer no vidro.</p>
-      </div>
-      <div class="crop"><img src="shots/weather.webp" alt="Meteorologia com o céu animado" loading="lazy"></div>
-    </article>
 
-    <article class="card c3 reveal" id="gatesCard">
+    <article class="card c4 reveal" id="gatesCard">
       <div class="art">
         <svg class="gates" viewBox="0 0 420 120" aria-hidden="true">
           <line x1="20" y1="60" x2="400" y2="60" stroke="rgba(238,240,232,.12)" stroke-width="4" stroke-linecap="round"/>
@@ -328,6 +348,33 @@ footer a:hover { color: var(--text); }
       <h3>Fica no teu telemóvel</h3>
       <p>Sem conta e sem nuvem. As tuas descidas, a garagem e o perfil ficam guardados só no aparelho.</p>
     </article>
+    <article class="card c3 shot-card reveal d2">
+      <div class="txt">
+        <h3>Guarda e partilha</h3>
+        <p>Nome, descrição, a bike e como correu. Partilhas a volta com o percurso e o tempo.</p>
+      </div>
+      <div class="crop"><img src="shots/save.webp" alt="Formulário para guardar a volta" loading="lazy"></div>
+    </article>
+  </div>
+</section>
+
+<section class="sky wrap" id="ceu">
+  <div class="sky-grid">
+    <div class="sky-txt">
+      <div class="eyebrow reveal">Meteorologia</div>
+      <h2 class="reveal d1">O céu muda com o tempo.</h2>
+      <p class="muted reveal d2">Previsão hora a hora e a melhor janela sem chuva. O fundo é um céu desenhado em tempo real: nuvens que andam, sol, lua e chuva a escorrer no vidro. Toca no telemóvel para ver os cinco.</p>
+      <ul class="modes reveal d3" id="modes" aria-label="Escolher o céu"></ul>
+    </div>
+    <div class="sky-stage reveal d1">
+      <button class="phone sky-phone" id="skyPhone" aria-label="Mudar para o céu seguinte">
+        <img src="ceu/sol-dia.webp" alt="Previsão com sol de dia" data-name="Sol">
+        <img src="ceu/nublado-dia.webp" alt="Previsão com céu nublado de dia" data-name="Nublado" loading="lazy">
+        <img src="ceu/chuva-dia.webp" alt="Previsão com chuva de dia" data-name="Chuva" loading="lazy">
+        <img src="ceu/sol-noite.webp" alt="Previsão com céu limpo à noite" data-name="Noite" loading="lazy">
+        <img src="ceu/chuva-noite.webp" alt="Previsão com chuva à noite" data-name="Chuva à noite" loading="lazy">
+      </button>
+    </div>
   </div>
 </section>
 
@@ -526,6 +573,36 @@ document.querySelectorAll(".reveal, #marksCard, #final").forEach((el) => io.obse
     if (!reduce) requestAnimationFrame(frame);
   }
   reduce ? frame(T * .9) : requestAnimationFrame(frame);
+})();
+/* Céu: um telemóvel, cinco modos. Passa sozinho; ao tocar ou escolher, para de andar sozinho. */
+(() => {
+  const phone = document.getElementById("skyPhone"), list = document.getElementById("modes");
+  const imgs = [...phone.querySelectorAll("img")];
+  const btns = imgs.map((im, i) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.innerHTML = `<span class="n">0${i + 1}</span>${im.dataset.name}`;
+    b.addEventListener("click", () => { manual = true; show(i); });
+    li.appendChild(b); list.appendChild(li); return b;
+  });
+  let cur = 0, manual = false, visible = false, t0 = performance.now();
+  const STEP = 5500;
+  function show(i) {
+    cur = i; t0 = performance.now();
+    imgs.forEach((im, k) => { if (k === i) im.loading = "eager"; im.classList.toggle("on", k === i); });
+    btns.forEach((b, k) => { b.classList.toggle("on", k === i); if (k !== i) b.style.setProperty("--p", 0); });
+  }
+  phone.addEventListener("click", () => { manual = true; show((cur + 1) % imgs.length); });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; t0 = performance.now(); }, { threshold: .35 }).observe(phone);
+  show(0);
+  if (reduce) return;
+  (function tick(now) {
+    if (visible && !manual) {
+      const p = Math.min(1, (now - t0) / STEP);
+      btns[cur].style.setProperty("--p", p.toFixed(3));
+      if (p >= 1) show((cur + 1) % imgs.length);
+    } else if (manual) btns[cur].style.setProperty("--p", 1);
+    requestAnimationFrame(tick);
+  })(performance.now());
 })();
 </script>
 </body>
