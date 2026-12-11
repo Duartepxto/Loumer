@@ -30,7 +30,8 @@
         }
       ],
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      "./plugins/semMinificacao"
     ],
     "web": {
       "favicon": "./assets/favicon.png"
