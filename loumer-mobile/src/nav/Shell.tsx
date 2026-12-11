@@ -26,6 +26,23 @@ import { useHideTabBar, useNav, type Rect, type Route, type StackEntry, type Tab
 
 const order: TabName[] = ["home", "explore", "record", "activity", "profile"];
 
+/**
+ * O separador continua montado (guarda o estado), mas depois de sair do ecrã deixa de ser
+ * desenhado: sem isto os cinco ecrãs e as suas animações eram pintados em cada imagem.
+ */
+function useDrawn(active: boolean, ms = 420) {
+  const [drawn, setDrawn] = useState(active);
+  useEffect(() => {
+    if (active) {
+      setDrawn(true);
+      return;
+    }
+    const t = setTimeout(() => setDrawn(false), ms);
+    return () => clearTimeout(t);
+  }, [active, ms]);
+  return drawn;
+}
+
 const screens: Record<TabName, () => ReactNode> = {
   home: () => <HomeScreen />,
   explore: () => <ExploreScreen />,
@@ -61,9 +78,10 @@ function TabLayer({ active, dir, children }: { active: boolean; dir: number; chi
       { scale: interpolate(v.value, [0, 1], [0.965, 1], Extrapolation.CLAMP) },
     ],
   }));
+  const drawn = useDrawn(active);
   return (
     <Animated.View
-      style={[StyleSheet.absoluteFill, style]}
+      style={[StyleSheet.absoluteFill, style, !drawn && styles.hidden]}
       pointerEvents={active ? "auto" : "none"}
       accessibilityElementsHidden={!active}
       importantForAccessibility={active ? "auto" : "no-hide-descendants"}
@@ -98,29 +116,25 @@ function RevealLayer({ active, size, children }: { active: boolean; size: { w: n
       wave.value = withTiming(0, { duration: 360, easing: ease.standard });
     }
   }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
-  const circle = (k: number) => {
-    "worklet";
-    // Um pequeno excesso a meio dá o ar de líquido: cresce depressa e assenta.
-    const r = Math.max(0.001, k) * R;
-    return { left: cx - r, top: cy - r, width: r * 2, height: r * 2, borderRadius: r };
-  };
-  const waveSt = useAnimatedStyle(() => ({ ...circle(wave.value), opacity: interpolate(wave.value, [0, 0.15, 1], [0, 1, 1]) }));
-  const clip = useAnimatedStyle(() => circle(show.value));
-  const inner = useAnimatedStyle(() => {
-    const r = Math.max(0.001, show.value) * R;
-    return { left: -(cx - r), top: -(cy - r), transform: [{ scale: interpolate(show.value, [0, 1], [1.06, 1]) }] };
-  });
+  // Tudo com transform e opacidade: a placa gráfica anima sem recalcular o ecrã do Gravar.
+  const waveSt = useAnimatedStyle(() => ({
+    opacity: interpolate(wave.value, [0, 0.15, 0.85, 1], [0, 1, 1, show.value >= 1 ? 0 : 1]),
+    transform: [{ scale: Math.max(0.001, wave.value) }],
+  }));
+  const screenSt = useAnimatedStyle(() => ({
+    opacity: interpolate(show.value, [0, 0.5, 1], [0, 0.6, 1]),
+    transform: [{ translateY: (1 - show.value) * 40 }, { scale: interpolate(show.value, [0, 1], [1.04, 1]) }],
+  }));
+  const drawn = useDrawn(active, 400);
   return (
     <View
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, !drawn && styles.hidden]}
       pointerEvents={active ? "auto" : "none"}
       accessibilityElementsHidden={!active}
       importantForAccessibility={active ? "auto" : "no-hide-descendants"}
     >
-      <Animated.View style={[{ position: "absolute", backgroundColor: color.accent }, waveSt]} />
-      <Animated.View style={[{ position: "absolute", overflow: "hidden", backgroundColor: color.bg }, clip]}>
-        <Animated.View style={[{ position: "absolute", width: W, height: H }, inner]}>{children}</Animated.View>
-      </Animated.View>
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", left: cx - R, top: cy - R, width: R * 2, height: R * 2, borderRadius: R, backgroundColor: color.accent }, waveSt]} />
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color.bg }, screenSt]}>{children}</Animated.View>
     </View>
   );
 }
@@ -410,6 +424,7 @@ export function Shell() {
 }
 
 const styles = StyleSheet.create({
+  hidden: { display: "none" },
   root: { flex: 1, backgroundColor: "#000", overflow: "hidden" },
   base: { overflow: "hidden", backgroundColor: color.bg },
   layer: {

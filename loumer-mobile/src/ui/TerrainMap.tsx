@@ -2,7 +2,6 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
-  useAnimatedProps,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
@@ -21,7 +20,6 @@ import { color, difficulty } from "../theme/tokens";
 import { DrawPath } from "./Trace";
 import { Txt } from "./Txt";
 
-const ACircle = Animated.createAnimatedComponent(Circle);
 
 /** Zoom mínimo: o suficiente para ver as cinco pistas e os nomes num telemóvel de 375 px. */
 const MIN_SCALE = 0.55;
@@ -48,13 +46,23 @@ type Props = {
   me?: { x: number; y: number };
 };
 
-function Pulse({ me }: { me: { x: number; y: number } }) {
+/**
+ * O ponto da tua posição, fora do desenho das pistas: no Android o SVG é pintado como uma
+ * imagem do tamanho do mapa, e animar lá dentro obrigava a repintá-la em cada imagem.
+ * Aqui são duas vistas pequenas, animadas só com transform e opacidade.
+ */
+function MeDot({ me, base, counter }: { me: { x: number; y: number }; base: number; counter: object }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withRepeat(withTiming(1, { duration: 2000 }), -1, false);
   }, [p]);
-  const props = useAnimatedProps(() => ({ r: 12 + p.value * 30, opacity: 0.55 * (1 - p.value) }));
-  return <ACircle cx={me.x} cy={me.y} fill={color.gps} animatedProps={props} />;
+  const ring = useAnimatedStyle(() => ({ opacity: 0.55 * (1 - p.value), transform: [{ scale: 0.4 + p.value * 1.6 }] }));
+  return (
+    <Animated.View pointerEvents="none" style={[styles.me, { left: me.x * base - 30, top: me.y * base - 30 }, counter]}>
+      <Animated.View style={[styles.meRing, ring]} />
+      <View style={styles.meDot} />
+    </Animated.View>
+  );
 }
 
 /**
@@ -174,8 +182,7 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
           <View style={{ position: "absolute", left: tileX * base, top: tileY * base, width: tileW * base, height: tileH * base }}>
             <MapTiles x={tileX} y={tileY} w={tileW} h={tileH} scale={base} />
           </View>
-          {/* As pistas e a posição: a folha cobre a zona de imagens, por isso nada fica cortado. */}
-          <Svg width={tileW * base} height={tileH * base} viewBox={`${tileX} ${tileY} ${tileW} ${tileH}`} style={{ position: "absolute", left: tileX * base, top: tileY * base }}>
+          <Svg width={MAP_W * base} height={MAP_H * base} viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ position: "absolute", left: 0, top: 0 }}>
             {tracks.map((t) => {
               const tint = difficulty[t.difficulty].color;
               const d = smoothPath(t.points);
@@ -206,9 +213,8 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
               </G>
             )}
 
-            {me && <Pulse me={me} />}
-            {me && <Circle cx={me.x} cy={me.y} r={9} fill={color.gps} stroke={color.text} strokeWidth={3.5} />}
           </Svg>
+          {me && <MeDot me={me} base={base} counter={counter} />}
 
           {/* Nomes das zonas, em maiúsculas espaçadas, com a altitude do topo. */}
           {places.map((p) => (
@@ -225,6 +231,9 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
 });
 
 const styles = StyleSheet.create({
+  me: { position: "absolute", width: 60, height: 60, alignItems: "center", justifyContent: "center", transformOrigin: "30px 30px" },
+  meRing: { position: "absolute", width: 60, height: 60, borderRadius: 30, backgroundColor: color.gps },
+  meDot: { width: 18, height: 18, borderRadius: 9, backgroundColor: color.gps, borderWidth: 3, borderColor: color.text },
   wrap: { overflow: "hidden", backgroundColor: color.mapBg },
   canvas: { position: "absolute", left: 0, top: 0, transformOrigin: "0 0" },
   place: { position: "absolute", width: 120, alignItems: "center", transformOrigin: "60px 26px" },

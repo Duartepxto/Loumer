@@ -1,6 +1,7 @@
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
-import Animated from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useNav } from "../nav/nav";
 import { rise } from "../theme/motion";
@@ -315,14 +316,27 @@ export function Page({
   const { barHidden } = useNav();
   tabBar = tabBar && barHidden === 0;
   const barH = top + 10 + 44;
+  // Depois de descer um pouco, uma faixa escura por trás da barra de estado e dos botões,
+  // para o texto não passar por baixo deles.
+  const [scrolled, setScrolled] = useState(false);
   return (
     <View style={styles.fill}>
       <ScrollView
+        scrollEventThrottle={32}
+        onScroll={(e) => {
+          const s = e.nativeEvent.contentOffset.y > 40;
+          if (s !== scrolled) setScrolled(s);
+        }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[{ paddingTop: padTop ? barH + 10 : 0, paddingBottom: (tabBar ? layout.bottomInset : 40) + (footer ? 90 : 16) }, contentStyle]}
       >
         {children}
       </ScrollView>
+      {scrolled && (
+        <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(180)} pointerEvents="none" style={[styles.scrim, { height: barH + 28 }]}>
+          <LinearGradient colors={[color.bg, color.bg, "rgba(11,15,12,0)"]} locations={[0, 0.7, 1]} style={StyleSheet.absoluteFill} />
+        </Animated.View>
+      )}
       {(back || right || title) && (
         <View pointerEvents="box-none" style={[styles.bar, { top: top + 10 }]}>
           {back ? <Back bg={backBg} /> : <View />}
@@ -359,6 +373,7 @@ export function Toast({ text, top = 110 }: { text: string; top?: number }) {
 export const fillImg = { position: "absolute", left: 0, top: 0, width: "100%", height: "100%" } as const;
 
 export const styles = StyleSheet.create({
+  scrim: { position: "absolute", left: 0, right: 0, top: 0, zIndex: 4 },
   fill: { flex: 1, backgroundColor: color.bg },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   lineTop: { borderTopWidth: 1, borderTopColor: color.hairline },
