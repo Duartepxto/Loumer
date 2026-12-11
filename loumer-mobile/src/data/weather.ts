@@ -130,6 +130,16 @@ export function bestWindow(hours: Hour[]): string | null {
   return `${when}, ${hours[a].label === "Agora" ? "agora" : hours[a].label}–${hours[b].label}`;
 }
 
+/** Nome da cidade onde estás (o telemóvel traduz a posição). Sem resposta, diz "Perto de ti". */
+async function cityName(lat: number, lon: number) {
+  try {
+    const [a] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lon });
+    return a?.city || a?.subregion || a?.district || a?.region || "Perto de ti";
+  } catch {
+    return "Perto de ti";
+  }
+}
+
 /** Posição para a previsão: a tua, se já autorizaste a localização; senão Braga. Nunca pede permissão aqui. */
 async function where() {
   if (Platform.OS === "web") return BRAGA;
@@ -138,7 +148,8 @@ async function where() {
     if (!perm.granted) return BRAGA;
     const pos = await Location.getLastKnownPositionAsync();
     if (!pos) return BRAGA;
-    return { lat: pos.coords.latitude, lon: pos.coords.longitude, name: "Aqui" };
+    const { latitude: lat, longitude: lon } = pos.coords;
+    return { lat, lon, name: await cityName(lat, lon) };
   } catch {
     return BRAGA;
   }
