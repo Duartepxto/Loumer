@@ -9,7 +9,7 @@ import { ME, distanceM } from "../data/terrain";
 import { openDirections } from "../nav/directions";
 import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
-import { color, difficulty, layout } from "../theme/tokens";
+import { color, difficulty, layout, type Difficulty } from "../theme/tokens";
 import { BigButton, Pill, Seg, ToggleRow, standard } from "../ui/Design";
 import { DifficultyMark } from "../ui/DifficultyMark";
 import { useTopInset } from "../ui/Screen";
@@ -19,7 +19,7 @@ import { TerrainMap, type MapHandle } from "../ui/TerrainMap";
 import { askPosition, usePosition } from "../state/position";
 import { Txt } from "../ui/Txt";
 
-type Chip = "all" | "dh" | "en" | "hard" | "dry";
+type Chip = "all" | "dh" | "en" | Difficulty;
 type Sort = "perto" | "rapidas" | "condicoes";
 
 const groundTint = { Seco: color.success, Húmido: color.accent, Lama: color.mud } as const;
@@ -38,9 +38,8 @@ const sorters: Record<Sort, (a: Track, b: Track) => number> = {
 function matches(t: Track, chip: Chip) {
   if (chip === "dh") return t.discipline === "Downhill";
   if (chip === "en") return t.discipline === "Enduro";
-  if (chip === "hard") return difficulty[t.difficulty].rank >= 3;
-  if (chip === "dry") return trackGround(t) === "Seco";
-  return true;
+  if (chip === "all") return true;
+  return t.difficulty === chip;
 }
 
 /**
@@ -220,13 +219,12 @@ export function ExploreScreen() {
         <Pill label="Todas" on={chip === "all"} onPress={() => setChip("all")} />
         <Pill label="DH" on={chip === "dh"} onPress={() => setChip("dh")} />
         <Pill label="Enduro" on={chip === "en"} onPress={() => setChip("en")} />
-        <Pill on={chip === "hard"} onPress={() => setChip("hard")} accessibilityLabel="Só difíceis">
-          <DifficultyMark level="verde" size={8} />
-          <DifficultyMark level="azul" size={8} />
-          <DifficultyMark level="vermelha" size={8} />
-          <DifficultyMark level="preta" size={8} />
-        </Pill>
-        <Pill label="Secas" on={chip === "dry"} onPress={() => setChip("dry")} />
+        {/* Uma bolinha por dificuldade: carregar outra vez volta a Todas. */}
+        {(Object.keys(difficulty) as Difficulty[]).map((d) => (
+          <Pill key={d} on={chip === d} onPress={() => setChip(chip === d ? "all" : d)} accessibilityLabel={`Só ${difficulty[d].short.toLowerCase()}`}>
+            <DifficultyMark level={d} size={11} />
+          </Pill>
+        ))}
         </ScrollView>
       </Animated.View>
 
