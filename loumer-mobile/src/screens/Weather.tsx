@@ -6,7 +6,8 @@ import { color } from "../theme/tokens";
 import { useCountUp } from "../ui/CountUp";
 import { Demo, Page, T } from "../ui/Kit";
 import { LiquidGlass } from "../ui/LiquidGlass";
-import { SkyBackdrop, skyPhase, type Phase } from "../ui/SkyBackdrop";
+import { skyPhase, type Phase } from "../ui/SkyBackdrop";
+import { ShaderSky } from "../ui/ShaderSky";
 import { Tap } from "../ui/Tap";
 import { WeatherIcon, type Sky } from "../ui/WeatherIcon";
 import { useForecast } from "../data/weather";
@@ -26,11 +27,9 @@ const days: [string, Sky, number, number, number][] = [
   ["Hoje", "sun", 0, 5, 13], ["Sex.", "part", 10, 6, 14], ["Sáb.", "sun", 0, 4, 13], ["Dom.", "cloud", 30, 7, 12],
   ["Seg.", "rain", 80, 9, 12], ["Ter.", "rain", 70, 8, 11], ["Qua.", "part", 20, 5, 12],
 ];
-/** Pré-visualização: todos os céus, de dia, ao pôr do sol, de noite e ao nascer. */
+/** Pré-visualização: os cinco céus aprovados. */
 const previews: [Sky, Phase, number][] = [
-  ["sun", "day", 0.5], ["part", "day", 0.3], ["cloud", "day", 0.5], ["rain", "day", 0.5],
-  ["sun", "dusk", 1], ["part", "dusk", 1], ["sun", "night", 0], ["part", "night", 0],
-  ["cloud", "night", 0], ["rain", "night", 0], ["sun", "dawn", 0], ["cloud", "dawn", 0],
+  ["sun", "day", 0.8], ["cloud", "day", 0.5], ["rain", "day", 0.5], ["sun", "night", 0], ["rain", "night", 0],
 ];
 const phaseText: Record<Phase, string> = { day: "Dia", dusk: "Pôr do sol", night: "Noite", dawn: "Nascer do sol" };
 const skyText: Record<Sky, string> = { sun: "Sol", part: "Sol e nuvens", cloud: "Nublado", rain: "Chuva" };
@@ -89,7 +88,7 @@ export function WeatherScreen() {
   const dayRows: [string, Sky, number, number, number][] = f ? f.days.map((d) => [d.label, d.sky, d.rain, d.min, d.max]) : days;
   return (
     <Page backBg="transparent" right={f ? undefined : <Demo />}>
-        <SkyBackdrop sky={sky} phase={phase} sun={sunPos} />
+        <ShaderSky sky={sky} phase={phase} sun={sunPos} />
         <Tap onPress={next} scaleTo={0.98} accessibilityLabel="Pré-visualizar outro céu">
           <Animated.View entering={rise(0)} style={styles.hero}>
             <T s={30} w="600" ls={-0.02}>{f?.place ?? "Braga"}</T>
@@ -160,6 +159,7 @@ export function WeatherScreen() {
           </Animated.View>
 
           <T s={12} c="#58655B" center style={{ marginTop: 24 }}>{f ? "Previsão Open-Meteo" : "Previsão Open-Meteo · Demo"}</T>
+          <T s={11} c="#4A564D" center style={{ marginTop: 6 }}>Chuva no vidro: "Heartfelt", de Martijn Steinrucken (BigWings), CC BY-NC-SA 3.0</T>
         </View>
     </Page>
   );
