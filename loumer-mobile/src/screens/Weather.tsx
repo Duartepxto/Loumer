@@ -6,7 +6,7 @@ import { color } from "../theme/tokens";
 import { useCountUp } from "../ui/CountUp";
 import { Demo, Page, T } from "../ui/Kit";
 import { LiquidGlass } from "../ui/LiquidGlass";
-import { SkyBackdrop } from "../ui/SkyBackdrop";
+import { SkyBackdrop, skyPhase, type Phase } from "../ui/SkyBackdrop";
 import { Tap } from "../ui/Tap";
 import { WeatherIcon, type Sky } from "../ui/WeatherIcon";
 import { useForecast } from "../data/weather";
@@ -26,7 +26,13 @@ const days: [string, Sky, number, number, number][] = [
   ["Hoje", "sun", 0, 5, 13], ["Sex.", "part", 10, 6, 14], ["Sáb.", "sun", 0, 4, 13], ["Dom.", "cloud", 30, 7, 12],
   ["Seg.", "rain", 80, 9, 12], ["Ter.", "rain", 70, 8, 11], ["Qua.", "part", 20, 5, 12],
 ];
-const skies: Sky[] = ["sun", "part", "cloud", "rain"];
+/** Pré-visualização: todos os céus, de dia, ao pôr do sol, de noite e ao nascer. */
+const previews: [Sky, Phase, number][] = [
+  ["sun", "day", 0.5], ["part", "day", 0.3], ["cloud", "day", 0.5], ["rain", "day", 0.5],
+  ["sun", "dusk", 1], ["part", "dusk", 1], ["sun", "night", 0], ["part", "night", 0],
+  ["cloud", "night", 0], ["rain", "night", 0], ["sun", "dawn", 0], ["cloud", "dawn", 0],
+];
+const phaseText: Record<Phase, string> = { day: "Dia", dusk: "Pôr do sol", night: "Noite", dawn: "Nascer do sol" };
 const skyText: Record<Sky, string> = { sun: "Sol", part: "Sol e nuvens", cloud: "Nublado", rain: "Chuva" };
 
 /** Cartão de vidro com um título pequeno em maiúsculas, como no Tempo da Apple. */
@@ -70,21 +76,29 @@ export function WeatherScreen() {
   const f = useForecast();
   const temp = useCountUp(f?.temp ?? 11, { duration: 900, delay: 200 });
   // O céu do fundo segue o tempo de agora. Na demo, tocar no topo mostra os outros tempos.
-  const [demoSky, setSky] = useState<Sky>("sun");
-  const sky = f?.sky ?? demoSky;
-  const next = () => setSky((k) => skies[(skies.indexOf(k) + 1) % skies.length]);
-  const hourRows: [string, Sky, number][] = f ? f.hours.map((h) => [h.label, h.sky, h.temp]) : hours;
+  // O céu segue o tempo e a hora reais. Tocar no topo mostra os outros céus (pré-visualização);
+  // depois do último volta ao céu real.
+  const [preview, setPreview] = useState(-1);
+  const real = skyPhase(f?.sunrise ?? "08:03", f?.sunset ?? "17:07");
+  const [sky, phase, sunPos] = preview >= 0 ? previews[preview] : [f?.sky ?? "sun", real.phase, real.sun];
+  const next = () => setPreview((i) => (i + 1 >= previews.length ? -1 : i + 1));
+  const night = phase === "night";
+  const hourRows: [string, Sky, number, boolean][] = f
+    ? f.hours.map((h) => [h.label, h.sky, h.temp, !h.day])
+    : hours.map(([l, k, t]) => [l, k, t, parseInt(l, 10) >= 18]);
   const dayRows: [string, Sky, number, number, number][] = f ? f.days.map((d) => [d.label, d.sky, d.rain, d.min, d.max]) : days;
   return (
     <Page backBg="transparent" right={f ? undefined : <Demo />}>
-        <SkyBackdrop sky={sky} />
-        <Tap onPress={f ? undefined : next} disabled={!!f} scaleTo={0.98} accessibilityLabel={f ? undefined : "Ver outro tempo (demonstração)"}>
+        <SkyBackdrop sky={sky} phase={phase} sun={sunPos} />
+        <Tap onPress={next} scaleTo={0.98} accessibilityLabel="Pré-visualizar outro céu">
           <Animated.View entering={rise(0)} style={styles.hero}>
             <T s={30} w="600" ls={-0.02}>{f?.place ?? "Braga"}</T>
             <T s={96} lh={100} w="300" ls={-0.04} num style={{ marginLeft: 22 }}>{Math.round(temp)}°</T>
-            <T s={18} w="600">{skyText[sky]}</T>
+            <T s={18} w="600">{night && sky === "sun" ? "Limpo" : night && sky === "part" ? "Pouco nublado" : skyText[sky]}</T>
             <T s={16} num c={color.text2}>Máx. {f?.max ?? 13}°  Mín. {f?.min ?? 5}°</T>
-            {!f && <T s={11} c="#7C887F" style={{ marginTop: 8 }}>Demo · toca para ver outro tempo</T>}
+            <T s={11} c="#7C887F" style={{ marginTop: 8 }}>
+              {preview >= 0 ? `Pré-visualização · ${skyText[sky]}, ${phaseText[phase].toLowerCase()} · toca para seguir` : f ? "Toca para pré-visualizar outros céus" : "Demo · toca para pré-visualizar outros céus"}
+            </T>
           </Animated.View>
         </Tap>
 
@@ -93,10 +107,10 @@ export function WeatherScreen() {
             <T s={15} style={styles.summary}>{f?.summary ?? "Sol até às 15h e nuvens ao fim da tarde. A melhor janela para rolar é das 10h às 15h."}</T>
             <View style={styles.hr} />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4 }}>
-              {hourRows.map(([h, sky, t], i) => (
+              {hourRows.map(([h, sky, t, dark], i) => (
                 <View key={h} style={styles.hour}>
                   <T s={13} w={i === 0 ? "700" : "500"} c={i === 0 ? color.text : color.text2}>{h}</T>
-                  <WeatherIcon sky={sky} size={24} />
+                  <WeatherIcon sky={sky} size={24} night={dark} />
                   <T s={17} w="600" num>{t}°</T>
                 </View>
               ))}
