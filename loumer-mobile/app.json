@@ -2,7 +2,7 @@
   "expo": {
     "name": "Loumer",
     "slug": "loumer-mobile",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "ios": {
@@ -11,6 +11,7 @@
     },
     "android": {
       "package": "app.loumer.mobile",
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
