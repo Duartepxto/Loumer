@@ -17,6 +17,7 @@ import { smoothPath } from "../data/geo";
 import { usePosition } from "../state/position";
 import { useHideTabBar, useNav } from "../nav/nav";
 import { useRecording } from "../state/recording";
+import type { Run } from "../state/detect";
 import { haptic } from "../theme/haptics";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
@@ -258,7 +259,57 @@ function Grow({ tint, p }: { tint: string; p: SharedValue<number> }) {
   return <Animated.View style={[{ height: 4, borderRadius: 2, backgroundColor: tint, transformOrigin: "left" }, st]} />;
 }
 
-/** Fim de uma gravação real: só o que foi medido, sem pistas nem comparações inventadas. */
+/** Diferença com sinal e décimas: −2,0 s / +0,4 s. */
+const delta = (d: number) => `${d < 0 ? "−" : "+"}${Math.abs(d).toFixed(1).replace(".", ",")}`;
+
+/** Uma descida encontrada: pista, tempo, diferença para o teu melhor e setores. */
+function RunResult({ run, best }: { run: Run; best: { best: number | null; sectors: number[] | null } }) {
+  const track = tracks.find((t) => t.id === run.trackId);
+  const secs = useCountUp(run.time, { duration: 1000, delay: 300 });
+  const grow = useSharedValue(0);
+  useEffect(() => {
+    grow.value = withDelay(1200, withTiming(1, { duration: 600, easing: designEase }));
+  }, [grow]);
+  if (!track) return null;
+  const d = best.best === null ? null : run.time - best.best;
+  return (
+    <View>
+      <Rise i={3} style={[styles.inline, { marginTop: 22 }]}>
+        <DifficultyMark level={track.difficulty} size={12} />
+        <T s={17} w="600">{track.name}</T>
+        <T s={15} c={color.text2}>{track.zone}</T>
+      </Rise>
+      <T s={92} lh={92} w="800" ls={-0.06} num style={{ marginTop: 6, marginLeft: -3 }} adjustsFontSizeToFit numberOfLines={1}>
+        {fmt(secs)}
+      </T>
+      <Animated.View entering={rise(0, 1000)} style={[styles.inline, { alignItems: "baseline", gap: 10, marginTop: 8 }]}>
+        {d === null ? (
+          <T s={15} c={color.support}>A tua primeira descida nesta pista</T>
+        ) : (
+          <>
+            <T s={22} w="800" num c={d <= 0 ? color.accent : "#A8B2AA"}>{delta(d)} s</T>
+            <T s={15} c={color.support}>{d <= 0 ? "novo melhor pessoal" : "do teu melhor"}</T>
+          </>
+        )}
+      </Animated.View>
+      <View style={{ flexDirection: "row", gap: 6, marginTop: 26 }}>
+        {run.sectors.map((v, i) => {
+          const b = best.sectors?.[i];
+          const good = b === undefined || v <= b;
+          return (
+            <Animated.View key={i} entering={rise(0, 1100 + i * 80)} style={{ flex: 1, gap: 8 }}>
+              <Grow tint={good ? color.accent : "#38433B"} p={grow} />
+              <T s={12} c={color.text2}>S{i + 1}</T>
+              <T s={15} w="700" num c={good ? color.accent : "#A8B2AA"}>{b === undefined ? fmt(v) : delta(v - b)}</T>
+            </Animated.View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** Fim de uma gravação: só o que foi medido. Se passou por pistas conhecidas, mostra o tempo de cada descida. */
 function SavedReal({ onClose }: { onClose: () => void }) {
   const rec = useRecording();
   const top = useTopInset();
@@ -266,19 +317,32 @@ function SavedReal({ onClose }: { onClose: () => void }) {
   const secs = useCountUp(r?.seconds ?? 0, { duration: 900, delay: 200 });
   if (!r) return null;
   const empty = r.points < 2;
+  const runs = r.runs;
+  // Com várias descidas, a grande é a mais rápida; as outras ficam numa lista por baixo.
+  const main = runs.length ? runs.reduce((a, b, i) => (b.time < runs[a].time ? i : a), 0) : -1;
   return (
     <View style={styles.fill}>
       <View style={[styles.closeRow, { top: top + 10 }]}>
         <Round n="close" label="Fechar" iconSize={16} onPress={onClose} />
-        <View />
+        {r.real ? <View /> : <Demo />}
       </View>
       <View style={[styles.savedBody, { top: top + 80 }]}>
         <Rise>
-          <T s={13} w="700" c={empty ? color.accent : color.success}>{empty ? "Sem pontos de GPS" : "Guardada no telemóvel"}</T>
+          <T s={13} w="700" c={empty ? color.accent : color.success}>
+            {empty ? "Sem pontos de GPS" : r.real ? "Guardada no telemóvel" : "Gravação simulada"}
+          </T>
         </Rise>
         <Rise i={1}>
           <T s={30} lh={33} w="800" ls={-0.03} style={{ marginTop: 8 }} accessibilityRole="header">
-            {empty ? "Não deu para gravar" : rec.mode === "descida" ? "Descida gravada" : "Passeio gravado"}
+            {empty
+              ? "Não deu para gravar"
+              : runs.length === 1
+                ? "Encontrámos 1 pista"
+                : runs.length > 1
+                  ? `Encontrámos ${runs.length} descidas`
+                  : rec.mode === "descida"
+                    ? "Descida gravada"
+                    : "Passeio gravado"}
           </T>
         </Rise>
         {empty ? (
@@ -287,6 +351,27 @@ function SavedReal({ onClose }: { onClose: () => void }) {
               O GPS não chegou a dar a posição. Tenta num sítio com céu aberto e espera pelo sinal antes de começar.
             </T>
           </Rise>
+        ) : main >= 0 ? (
+          <>
+            <RunResult run={runs[main]} best={r.bests[main]} />
+            {runs.length > 1 && (
+              <Rise i={5} style={{ marginTop: 22, gap: 8 }}>
+                {runs.map((run, i) =>
+                  i === main ? null : (
+                    <View key={i} style={styles.inline}>
+                      <T s={14} c={color.text2} style={{ flex: 1 }}>{tracks.find((t) => t.id === run.trackId)?.name}</T>
+                      <T s={14} w="700" num>{fmt(run.time)}</T>
+                    </View>
+                  ),
+                )}
+              </Rise>
+            )}
+            <Rise i={6}>
+              <T s={13} lh={19} num c={color.text2} style={{ marginTop: 22 }}>
+                {(r.distanceM / 1000).toFixed(2).replace(".", ",")} km · −{Math.round(r.dropM)} m · {Math.round(r.maxSpeed)} km/h máx. · {r.points} pontos de GPS
+              </T>
+            </Rise>
+          </>
         ) : (
           <>
             <T s={92} lh={92} w="800" ls={-0.06} num style={{ marginTop: 18, marginLeft: -3 }} adjustsFontSizeToFit numberOfLines={1}>
@@ -309,7 +394,7 @@ function SavedReal({ onClose }: { onClose: () => void }) {
             </Rise>
             <Rise i={4}>
               <T s={13} lh={19} num c={color.text2} style={{ marginTop: 26 }}>
-                {r.points} pontos de GPS. A deteção de pistas e setores ainda não está ligada: por agora a gravação fica guardada inteira.
+                {r.points} pontos de GPS. {rec.mode === "descida" ? "Não passaste pela partida e pela meta de nenhuma pista conhecida, por isso não há tempo de pista." : "No modo passeio não se procuram pistas."}
               </T>
             </Rise>
           </>
@@ -406,7 +491,7 @@ export function RecordScreen() {
   const live = rec.phase === "recording" || rec.phase === "paused" || rec.phase === "countdown";
   // A gravar e no fim a barra de baixo sai: o ecrã é todo da gravação.
   useHideTabBar(tab === "record" && stack.length === 0 && (live || saved));
-  if (saved) return rec.real ? <SavedReal onClose={() => setSaved(false)} /> : <Saved onClose={() => setSaved(false)} />;
+  if (saved) return rec.real || (rec.last?.runs.length ?? 0) > 0 ? <SavedReal onClose={() => setSaved(false)} /> : <Saved onClose={() => setSaved(false)} />;
   if (live) {
     return (
       <Live

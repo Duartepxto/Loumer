@@ -146,6 +146,9 @@ function MyRow({ r, i, first }: { r: MyRide; i: number; first: boolean }) {
   const { push } = useNav();
   const trail = useMemo(() => rideTrail(r.id), [r.id]);
   const tint = r.mode === "descida" ? color.accent : color.success;
+  // Se a gravação passou por pistas conhecidas, o título é a pista (e quantas mais houver).
+  const track = r.runs.length ? tracks.find((t) => t.id === r.runs[0].trackId) : undefined;
+  const title = track ? `${track.name}${r.runs.length > 1 ? ` +${r.runs.length - 1}` : ""}` : r.mode === "descida" ? "Descida" : "Passeio";
   return (
     <Animated.View entering={rise(i, 150)}>
       <Tap onPress={() => push({ name: "myRide", id: String(r.id) })} scaleTo={0.98} feedback="select" style={[styles.run, !first && kit.lineTop]}>
@@ -156,13 +159,13 @@ function MyRow({ r, i, first }: { r: MyRide; i: number; first: boolean }) {
         )}
         <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
           <View style={styles.inline}>
-            <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: tint }} />
-            <T s={16} w="600" numberOfLines={1}>{r.mode === "descida" ? "Descida" : "Passeio"}</T>
+            {track ? <DifficultyMark level={track.difficulty} size={10} /> : <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: tint }} />}
+            <T s={16} w="600" numberOfLines={1} style={{ flexShrink: 1 }}>{title}</T>
           </View>
           <T s={13} c={color.text2} numberOfLines={1}>{whenLabel(r.started)}</T>
         </View>
         <View style={{ alignItems: "flex-end", gap: 3 }}>
-          <T s={20} w="700" ls={-0.02} num>{clock(r.seconds)}</T>
+          <T s={20} w="700" ls={-0.02} num>{r.runs.length ? clock(Math.min(...r.runs.map((x) => x.time)), true) : clock(r.seconds)}</T>
           <T s={12} num c={color.text2}>{num(r.distanceM / 1000, 2)} km · −{Math.round(r.dropM)} m</T>
         </View>
       </Tap>

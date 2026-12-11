@@ -18,7 +18,7 @@ export const listRides = () => rides;
 export function saveRide(s: RideSummary, mode: "descida" | "passeio", trail: Pt[]) {
   const id = nextId++;
   trails.set(id, trail);
-  rides = [{ id, started: Date.now() - s.seconds * 1000, mode, seconds: s.seconds, movingSeconds: s.movingSeconds, distanceM: s.distanceM, dropM: s.dropM, maxSpeed: s.maxSpeed, points: s.points, demo: true }, ...rides];
+  rides = [{ id, started: Date.now() - s.seconds * 1000, mode, seconds: s.seconds, movingSeconds: s.movingSeconds, distanceM: s.distanceM, dropM: s.dropM, maxSpeed: s.maxSpeed, points: s.points, demo: true, runs: s.runs }, ...rides];
   notify();
 }
 

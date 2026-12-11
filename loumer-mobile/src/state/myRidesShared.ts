@@ -1,4 +1,5 @@
 import type { Pt } from "../data/geo";
+import type { Run } from "./detect";
 
 /** Uma gravação tua (não é demonstração, exceto no browser, onde fica marcada como demo). */
 export type MyRide = {
@@ -13,7 +14,24 @@ export type MyRide = {
   points: number;
   /** true só no browser: gravação simulada. */
   demo: boolean;
+  /** Descidas de pistas conhecidas encontradas nesta gravação. */
+  runs: Run[];
 };
+
+/** O teu melhor numa pista (tempo total e cada setor), sem contar uma gravação. */
+export function bestOf(all: MyRide[], trackId: string, exceptRide?: number) {
+  let best: number | null = null;
+  let sectors: number[] | null = null;
+  for (const r of all) {
+    if (r.id === exceptRide) continue;
+    for (const run of r.runs) {
+      if (run.trackId !== trackId) continue;
+      if (best === null || run.time < best) best = run.time;
+      sectors = sectors ? sectors.map((v, i) => Math.min(v, run.sectors[i] ?? v)) : [...run.sectors];
+    }
+  }
+  return { best, sectors };
+}
 
 const WEEK = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const MONTH = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];

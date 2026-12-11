@@ -4,7 +4,10 @@ import { densify, type Pt } from "../data/geo";
 import { tracks } from "../data/demo";
 import { altitudeAt } from "../data/terrain";
 import { measure } from "./measure";
-import { saveRide } from "./myRides";
+import { listRides, saveRide } from "./myRides";
+import { detectRuns, type Run, type Sample } from "./detect";
+import { bestOf } from "./myRidesShared";
+import { fromLatLon } from "../data/terrain";
 import * as engine from "../../recording";
 
 /**
@@ -31,6 +34,9 @@ export type RideSummary = {
   dropM: number;
   maxSpeed: number;
   points: number;
+  /** Pistas encontradas, com o teu melhor de antes (para comparar). */
+  runs: Run[];
+  bests: { best: number | null; sectors: number[] | null }[];
 };
 
 type State = {
@@ -203,15 +209,36 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
         dropM: state.dropM,
         maxSpeed: state.maxSpeed,
         points: state.trail.length,
+        runs: [],
+        bests: [],
       };
+      // Pontos para a deteção de pistas, em coordenadas do mapa com o instante de cada um.
+      let samples: Sample[] = [];
+      if (!REAL_GPS && state.trail.length > 1) {
+        // Simulação: os pontos do percurso espalhados pelo tempo que passou.
+        const start = Date.now() - state.elapsed * 1000;
+        const step = (state.moving * 1000) / (state.trail.length - 1);
+        samples = state.trail.map(([x, y], i) => ({ x, y, t: start + i * step }));
+      }
       if (REAL_GPS && rideId.current !== null) {
         const id = rideId.current;
         await engine.stopRide();
         const pts = engine.getPoints(id);
         const m = measure(pts);
         const secs = pts.length > 1 ? Math.round((pts[pts.length - 1].timestamp - pts[0].timestamp) / 1000) : state.elapsed;
+        samples = pts
+          .filter((p) => p.accuracy === null || p.accuracy <= 25)
+          .map((p) => {
+            const q = fromLatLon(p.latitude, p.longitude);
+            return { x: q.x, y: q.y, t: p.timestamp };
+          });
         summary = { ...summary, rideId: id, seconds: secs, movingSeconds: Math.max(0, secs - (state.elapsed - state.moving)), distanceM: m.distanceM, dropM: m.dropM, maxSpeed: m.maxSpeed, points: pts.length };
         rideId.current = null;
+      }
+      if (state.mode === "descida") {
+        const all = listRides();
+        summary.runs = detectRuns(samples, tracks);
+        summary.bests = summary.runs.map((r) => bestOf(all, r.trackId));
       }
       // Guarda a gravação na lista (no telemóvel: base de dados; no browser: memória, como Demo).
       if (summary.points >= 2) saveRide(summary, state.mode, state.trail);

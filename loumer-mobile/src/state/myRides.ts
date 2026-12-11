@@ -4,6 +4,7 @@ import { db, getPoints } from "../../recording";
 import { measure } from "./measure";
 import type { RideSummary } from "./recording";
 import type { MyRide } from "./myRidesShared";
+import type { Run } from "./detect";
 
 /*
  * As tuas gravações, guardadas na base de dados do telemóvel (loumer.db).
@@ -13,6 +14,21 @@ import type { MyRide } from "./myRidesShared";
 db.execSync(
   "CREATE TABLE IF NOT EXISTS ride_meta (rideId INTEGER PRIMARY KEY, mode TEXT NOT NULL, seconds REAL NOT NULL, moving REAL NOT NULL, distance REAL NOT NULL, drop_m REAL NOT NULL, max_speed REAL NOT NULL, points INTEGER NOT NULL)",
 );
+
+db.execSync(
+  "CREATE TABLE IF NOT EXISTS ride_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, rideId INTEGER NOT NULL, trackId TEXT NOT NULL, started INTEGER NOT NULL, time REAL NOT NULL, sectors TEXT NOT NULL)",
+);
+
+function loadRuns(): Map<number, Run[]> {
+  const out = new Map<number, Run[]>();
+  const rows = db.getAllSync<{ rideId: number; trackId: string; started: number; time: number; sectors: string }>("SELECT rideId, trackId, started, time, sectors FROM ride_runs ORDER BY started");
+  for (const r of rows) {
+    const list = out.get(r.rideId) ?? [];
+    list.push({ trackId: r.trackId, started: r.started, time: r.time, sectors: JSON.parse(r.sectors) });
+    out.set(r.rideId, list);
+  }
+  return out;
+}
 
 type Row = { id: number; started: number; ended: number | null; mode: string | null; seconds: number | null; moving: number | null; distance: number | null; drop_m: number | null; max_speed: number | null; points: number | null };
 
@@ -29,6 +45,7 @@ function load(): MyRide[] {
     `SELECT r.id, r.started, r.ended, m.mode, m.seconds, m.moving, m.distance, m.drop_m, m.max_speed, m.points
     FROM rides r LEFT JOIN ride_meta m ON m.rideId = r.id WHERE r.status = 'saved' ORDER BY r.started DESC`,
   );
+  const runs = loadRuns();
   return rows.map((r) => {
     if (r.mode === null) {
       // Gravação antiga sem resumo: calcula a partir dos pontos e guarda.
@@ -36,9 +53,9 @@ function load(): MyRide[] {
       const m = measure(pts);
       const secs = pts.length > 1 ? (pts[pts.length - 1].timestamp - pts[0].timestamp) / 1000 : 0;
       insertMeta(r.id, "descida", secs, secs, m.distanceM, m.dropM, m.maxSpeed, pts.length);
-      return { id: r.id, started: r.started, mode: "descida", seconds: secs, movingSeconds: secs, distanceM: m.distanceM, dropM: m.dropM, maxSpeed: m.maxSpeed, points: pts.length, demo: false };
+      return { id: r.id, started: r.started, mode: "descida", seconds: secs, movingSeconds: secs, distanceM: m.distanceM, dropM: m.dropM, maxSpeed: m.maxSpeed, points: pts.length, demo: false, runs: runs.get(r.id) ?? [] };
     }
-    return { id: r.id, started: r.started, mode: r.mode === "passeio" ? "passeio" : "descida", seconds: r.seconds ?? 0, movingSeconds: r.moving ?? 0, distanceM: r.distance ?? 0, dropM: r.drop_m ?? 0, maxSpeed: r.max_speed ?? 0, points: r.points ?? 0, demo: false };
+    return { id: r.id, started: r.started, mode: r.mode === "passeio" ? "passeio" : "descida", seconds: r.seconds ?? 0, movingSeconds: r.moving ?? 0, distanceM: r.distance ?? 0, dropM: r.drop_m ?? 0, maxSpeed: r.max_speed ?? 0, points: r.points ?? 0, demo: false, runs: runs.get(r.id) ?? [] };
   });
 }
 
@@ -62,7 +79,12 @@ export function listRides(): MyRide[] {
 
 export function saveRide(s: RideSummary, mode: "descida" | "passeio", _trail: Pt[]) {
   if (s.rideId === null) return;
-  insertMeta(s.rideId, mode, s.seconds, s.movingSeconds, s.distanceM, s.dropM, s.maxSpeed, s.points);
+  const id = s.rideId;
+  insertMeta(id, mode, s.seconds, s.movingSeconds, s.distanceM, s.dropM, s.maxSpeed, s.points);
+  db.withTransactionSync(() => {
+    db.runSync("DELETE FROM ride_runs WHERE rideId=?", id);
+    for (const r of s.runs) db.runSync("INSERT INTO ride_runs (rideId,trackId,started,time,sectors) VALUES (?,?,?,?,?)", id, r.trackId, r.started, r.time, JSON.stringify(r.sectors));
+  });
   notify();
 }
 
@@ -78,6 +100,7 @@ export function deleteRide(id: number) {
     db.runSync("DELETE FROM tracks WHERE rideId=?", id);
     db.runSync("DELETE FROM events WHERE ride_id=?", id);
     db.runSync("DELETE FROM ride_meta WHERE rideId=?", id);
+    db.runSync("DELETE FROM ride_runs WHERE rideId=?", id);
     db.runSync("DELETE FROM rides WHERE id=?", id);
   });
   notify();

@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
-import { clock, num } from "../data/demo";
+import { clock, num, tracks } from "../data/demo";
+import { DifficultyMark } from "../ui/DifficultyMark";
 import { useNav } from "../nav/nav";
 import { rise } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
@@ -9,16 +10,19 @@ import { Demo, Page, T } from "../ui/Kit";
 import { Tap } from "../ui/Tap";
 import { TrackTile } from "../ui/Trace";
 import { deleteRide, rideTrail, useMyRides } from "../state/myRides";
-import { whenLabel } from "../state/myRidesShared";
+import { bestOf, whenLabel } from "../state/myRidesShared";
 
 /**
- * Uma gravação tua: o percurso no mapa e os números medidos pelo GPS.
- * Sem pista, setores nem comparações: isso precisa da deteção de pistas, que ainda não existe.
+ * Uma gravação tua: o percurso no mapa, os números medidos pelo GPS e,
+ * se passaste por pistas conhecidas, o tempo de cada descida com os setores.
  */
+
+const delta = (d: number) => `${d < 0 ? "−" : "+"}${Math.abs(d).toFixed(1).replace(".", ",")} s`;
 export function MyRideScreen({ id }: { id: number }) {
   const { width } = useWindowDimensions();
   const { pop } = useNav();
-  const ride = useMyRides().find((r) => r.id === id);
+  const all = useMyRides();
+  const ride = all.find((r) => r.id === id);
   const trail = useMemo(() => (ride ? rideTrail(ride.id) : []), [ride]);
   const [confirm, setConfirm] = useState(false);
   if (!ride) {
@@ -60,8 +64,42 @@ export function MyRideScreen({ id }: { id: number }) {
             </View>
           ))}
         </Animated.View>
+        {ride.runs.length > 0 && (
+          <Animated.View entering={rise(3)} style={{ marginTop: 28, gap: 18 }}>
+            <T s={13} w="700" c={color.text2}>{ride.runs.length === 1 ? "PISTA" : `${ride.runs.length} DESCIDAS`}</T>
+            {ride.runs.map((run, i) => {
+              const track = tracks.find((t) => t.id === run.trackId);
+              // Comparado com o teu melhor sem contar esta gravação.
+              const best = bestOf(all, run.trackId, ride.id);
+              return (
+                <View key={i} style={{ gap: 10 }}>
+                  <View style={styles.row}>
+                    {track && <DifficultyMark level={track.difficulty} size={11} />}
+                    <T s={17} w="600" style={{ flex: 1 }}>{track?.name ?? run.trackId}</T>
+                    <T s={22} w="800" num>{clock(run.time, true)}</T>
+                  </View>
+                  <T s={13} num c={best.best !== null && run.time <= best.best ? color.accent : color.text2}>
+                    {best.best === null ? "A tua primeira descida nesta pista" : `${delta(run.time - best.best)} do teu melhor de antes`}
+                  </T>
+                  <View style={styles.row}>
+                    {run.sectors.map((v, k) => {
+                      const b = best.sectors?.[k];
+                      return (
+                        <View key={k} style={{ flex: 1, gap: 2 }}>
+                          <T s={12} c={color.text2}>S{k + 1}</T>
+                          <T s={15} w="700" num c={b !== undefined && v <= b ? color.accent : color.text}>{clock(v, true)}</T>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              );
+            })}
+          </Animated.View>
+        )}
         <T s={13} lh={19} num c={color.text2} style={{ marginTop: 22 }}>
-          {ride.points} pontos de GPS{ride.demo ? " · gravação simulada no browser" : " · guardada neste telemóvel"}. A pista e os setores aparecem quando a deteção de pistas estiver ligada.
+          {ride.points} pontos de GPS{ride.demo ? " · gravação simulada no browser" : " · guardada neste telemóvel"}.
+          {ride.runs.length === 0 && ride.mode === "descida" ? " Não passou pela partida e pela meta de nenhuma pista conhecida." : ""}
         </T>
         <Tap
           onPress={() => {
@@ -84,5 +122,7 @@ export function MyRideScreen({ id }: { id: number }) {
 const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 18, marginTop: 22 },
   cell: { width: "50%", gap: 2 },
-  delete: { marginTop: 28, height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", backgroundColor: color.surface3 },
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  // Margem em baixo para o botão não ficar escondido pela barra de separadores.
+  delete: { marginTop: 28, marginBottom: 120, height: 50, borderRadius: 25, alignItems: "center", justifyContent: "center", backgroundColor: color.surface3 },
 });
