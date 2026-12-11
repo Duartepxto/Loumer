@@ -16,6 +16,7 @@ import { useTopInset } from "../ui/Screen";
 import { Sheet } from "../ui/Sheet";
 import { Tap } from "../ui/Tap";
 import { TerrainMap, type MapHandle } from "../ui/TerrainMap";
+import { askPosition, usePosition } from "../state/position";
 import { Txt } from "../ui/Txt";
 
 type Chip = "all" | "dh" | "en" | "hard" | "dry";
@@ -25,7 +26,9 @@ const groundTint = { Seco: color.success, Húmido: color.accent, Lama: color.mud
 const groundFem = { Seco: "Seca", Húmido: "Húmida", Lama: "Lama" } as const;
 const ZONES = 3;
 
-const away = (t: Track) => distanceM(ME, { x: t.points[0][0], y: t.points[0][1] });
+// A tua posição (real no telemóvel com permissão; senão a de demonstração).
+let me: { x: number; y: number } = ME;
+const away = (t: Track) => distanceM(me, { x: t.points[0][0], y: t.points[0][1] });
 const sorters: Record<Sort, (a: Track, b: Track) => number> = {
   perto: (a, b) => away(a) - away(b),
   rapidas: (a, b) => (a.record?.time ?? 1e9) / a.lengthKm - (b.record?.time ?? 1e9) / b.lengthKm,
@@ -120,6 +123,8 @@ export function ExploreScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const map = useRef<MapHandle>(null);
+  const here = usePosition();
+  me = here;
 
   const [chip, setChip] = useState<Chip>("all");
   const [query, setQuery] = useState("");
@@ -179,6 +184,7 @@ export function ExploreScreen() {
         width={width}
         height={height}
         viewport={{ top: top + 150, bottom: showCard ? cardBottom + cardH : cardBottom + 50 }}
+        me={here}
       />
 
       {/* Pesquisa e filtros. */}
@@ -232,7 +238,9 @@ export function ExploreScreen() {
       </View>
 
       <Tap
-        onPress={() => {
+        onPress={async () => {
+          // No telemóvel, o primeiro toque pede a permissão de localização.
+          if (here.demo && !here.outside) await askPosition();
           setCentred(true);
           map.current?.locate();
         }}

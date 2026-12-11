@@ -43,15 +43,17 @@ type Props = {
   height: number;
   /** Zona visível acima da folha e abaixo da pesquisa, para centrar a câmara. */
   viewport: { top: number; bottom: number };
+  /** A tua posição na folha (real ou de demonstração). */
+  me?: { x: number; y: number };
 };
 
-function Pulse() {
+function Pulse({ me }: { me: { x: number; y: number } }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withRepeat(withTiming(1, { duration: 2000 }), -1, false);
   }, [p]);
   const props = useAnimatedProps(() => ({ r: 12 + p.value * 30, opacity: 0.55 * (1 - p.value) }));
-  return <ACircle cx={ME.x} cy={ME.y} fill={color.gps} animatedProps={props} />;
+  return <ACircle cx={me.x} cy={me.y} fill={color.gps} animatedProps={props} />;
 }
 
 /**
@@ -59,7 +61,7 @@ function Pulse() {
  * Arrasta para mover, junta os dedos para aproximar. A câmara anima ao escolher uma pista.
  */
 export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
-  { tracks, selected, onSelect, width, height, viewport },
+  { tracks, selected, onSelect, width, height, viewport, me = ME },
   ref,
 ) {
   const base = width / 560;
@@ -100,7 +102,7 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
   useImperativeHandle(ref, () => ({
     focus: (track, bottom) => frame([track], true, 0.62, bottom),
     fitAll: (list) => frame(list, true),
-    locate: () => cameraTo(ME.x, ME.y, 1.8),
+    locate: () => cameraTo(me.x, me.y, 1.8),
   }));
 
   useEffect(() => {
@@ -182,8 +184,8 @@ export const TerrainMap = forwardRef<MapHandle, Props>(function TerrainMap(
               </G>
             )}
 
-            <Pulse />
-            <Circle cx={ME.x} cy={ME.y} r={9} fill={color.gps} stroke={color.text} strokeWidth={3.5} />
+            <Pulse me={me} />
+            <Circle cx={me.x} cy={me.y} r={9} fill={color.gps} stroke={color.text} strokeWidth={3.5} />
           </Svg>
 
           {/* Nomes das zonas, em maiúsculas espaçadas, com a altitude do topo. */}

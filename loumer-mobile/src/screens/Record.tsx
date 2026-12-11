@@ -14,7 +14,7 @@ import Animated, {
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { tracks } from "../data/demo";
 import { smoothPath } from "../data/geo";
-import { ME } from "../data/terrain";
+import { usePosition } from "../state/position";
 import { useHideTabBar, useNav } from "../nav/nav";
 import { useRecording } from "../state/recording";
 import { haptic } from "../theme/haptics";
@@ -57,7 +57,9 @@ function Ready({ onStart }: { onStart: () => void }) {
   const rec = useRecording();
   const H = 520;
   const w = 300;
-  const region = { x: ME.x - w / 2, y: ME.y - (w * H) / width / 2, w, h: (w * H) / width };
+  // Centra na tua posição real se o GPS já a deu; senão, a de demonstração.
+  const here = usePosition();
+  const region = { x: here.x - w / 2, y: here.y - (w * H) / width / 2, w, h: (w * H) / width };
   const descent = rec.mode === "descida";
   return (
     <View style={styles.fill}>
@@ -79,9 +81,13 @@ function Ready({ onStart }: { onStart: () => void }) {
       <Rise i={2} style={[styles.readyBox, { top: H + 28 }]}>
         <View style={styles.inline}>
           <View style={[styles.dot8, { backgroundColor: rec.real ? color.gps : color.success }]} />
-          <T s={15} w="600">{rec.real ? "GPS" : "GPS pronto"}</T>
+          <T s={15} w="600">{rec.real ? (here.demo ? "GPS" : "GPS pronto") : "GPS pronto"}</T>
           <T s={15} num c={color.text2} numberOfLines={1} style={{ flexShrink: 1 }}>
-            {rec.real
+            {rec.real && !here.demo && here.accuracy !== null
+              ? `± ${Math.round(here.accuracy)} m · grava com o ecrã bloqueado`
+              : rec.real && here.outside
+                ? "fora da zona do mapa · grava na mesma"
+              : rec.real
               ? descent
                 ? "liga ao começar · grava com o ecrã bloqueado"
                 : "liga ao começar · conta para a série"
