@@ -10,7 +10,7 @@ import { Demo, Page, T } from "../ui/Kit";
 import { Tap } from "../ui/Tap";
 import { TrackTile } from "../ui/Trace";
 import { addRun, deleteRide, rideTrail, useMyRides } from "../state/myRides";
-import type { Run } from "../state/detect";
+import { potential, type Run } from "../state/detect";
 import type { Pt } from "../data/geo";
 import { METERS_PER_UNIT } from "../data/terrain";
 import { sectorColor, timeColor } from "../theme/sectors";
@@ -44,6 +44,15 @@ function RunBlock({ run, best }: { run: Run; best: { best: number | null; sector
           <T s={13} num c={color.text2}>
             {best.best === null ? "A tua primeira descida nesta pista" : `${delta(run.time - best.best)} do teu melhor de antes (${clock(best.best, true)})`}
           </T>
+          {potential(run) !== null && (
+            <View style={styles.potential}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <T s={14} w="700">Volta potencial</T>
+                <T s={12} lh={17} c={color.text2}>Soma dos teus melhores setores completos nesta volta. Repetiste setores, por isso a volta conta o tempo todo.</T>
+              </View>
+              <T s={20} w="800" num c={timeColor.best}>{clock(potential(run) as number, true)}</T>
+            </View>
+          )}
           <View style={styles.row}>
             {run.sectors.map((v, k) => (
               <View key={k} style={{ flex: 1, gap: 6 }}>
@@ -216,6 +225,7 @@ export function MyRideScreen({ id }: { id: number }) {
 }
 
 const styles = StyleSheet.create({
+  potential: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 14, backgroundColor: color.surface },
   setup: { marginTop: 24, padding: 14, borderRadius: 16, backgroundColor: color.surface, gap: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 18, marginTop: 22 },
   cell: { width: "50%", gap: 2 },
