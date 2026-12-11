@@ -20,6 +20,7 @@ import { sectorColor, timeColor } from "../theme/sectors";
 import { useMyRides } from "../state/myRides";
 import { whenLabel } from "../state/myRidesShared";
 import { removeTrack, useTracksVersion } from "../state/userTracks";
+import { FRESH_MS, agoLabel, reportsFor, useReports } from "../state/reports";
 
 const HERO = 366;
 const groundTint = { Seco: color.success, Húmido: color.accent, Lama: color.mud } as const;
@@ -206,12 +207,35 @@ function NoTimes({ track }: { track: Track }) {
   );
 }
 
+/** Os teus relatos desta pista (guardados no telemóvel), com o link para reportar. */
+function MyReports({ trackId }: { trackId: string }) {
+  const { push } = useNav();
+  const mine = reportsFor(useReports(), trackId).slice(0, 4);
+  return (
+    <>
+      {mine.map((r) => (
+        <Row
+          key={r.id}
+          style={kit.lineTop}
+          icon={<View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: groundTint[r.ground] }} />}
+          title={[r.ground, ...r.tags].join(" · ")}
+          sub={`O teu relato · ${r.where === "Toda" ? "toda a pista" : r.where} · ${agoLabel(r.at)}`}
+        />
+      ))}
+      <Tap onPress={() => push({ name: "report", id: trackId, modal: true })} scaleTo={0.98} feedback="select" style={[styles.link, kit.lineTop]}>
+        <T s={15} w="600" c={color.accent}>Reportar condição</T>
+      </Tap>
+    </>
+  );
+}
+
 /**
  * Pista criada por ti: sem exemplos nem classificação de outros. Mostra o traçado, os números,
  * o teu melhor, os setores e as tuas descidas nela.
  */
 function MineTrack({ track }: { track: Track }) {
   const { push, pop } = useNav();
+  const top = useTopInset();
   const { width } = useWindowDimensions();
   const all = useMyRides();
   const [confirm, setConfirm] = useState(false);
@@ -222,6 +246,7 @@ function MineTrack({ track }: { track: Track }) {
   for (let i = 1; i < track.points.length; i++) cum.push(cum[i - 1] + Math.hypot(track.points[i][0] - track.points[i - 1][0], track.points[i][1] - track.points[i - 1][1]) * METERS_PER_UNIT);
   const grade = track.lengthKm > 0 ? Math.round((track.dropM / (track.lengthKm * 1000)) * 100) : 0;
   return (
+    <View style={kit.fill}>
     <Page back={false} padTop={false}>
       <Hero track={track} width={width} />
       <Rise i={2} style={styles.header}>
@@ -264,6 +289,12 @@ function MineTrack({ track }: { track: Track }) {
         })}
       </View>
       <View style={[kit.pad, { paddingTop: 30 }]}>
+        <H2>Condições</H2>
+        <View style={{ marginTop: 10 }}>
+          <MyReports trackId={track.id} />
+        </View>
+      </View>
+      <View style={[kit.pad, { paddingTop: 30 }]}>
         <H2>As tuas descidas</H2>
         {runs.length === 0 ? (
           <T s={15} lh={21} c={color.support} style={{ marginTop: 10 }}>Ainda nenhuma passou pela partida, por todos os setores e pela meta.</T>
@@ -292,6 +323,10 @@ function MineTrack({ track }: { track: Track }) {
         </Tap>
       </View>
     </Page>
+      <View pointerEvents="box-none" style={[kit.bar, { top: top + 10 }]}>
+        <BackBtn />
+      </View>
+    </View>
   );
 }
 
@@ -310,21 +345,10 @@ function TrackPage({ track }: { track: Track }) {
   const x = trackExtras(track);
   const d = difficulty[track.difficulty];
   const [scope, setScope] = useState<LeaderScope>("geral");
-  const [saved, setSaved] = useState(false);
-  const [toast, setToast] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const ground = trackGround(track);
+  const fresh = reportsFor(useReports(), track.id).find((r) => Date.now() - r.at < FRESH_MS);
+  const ground = fresh?.ground ?? trackGround(track);
   const myRide = rides.find((r) => r.trackId === track.id);
   const inner = width - 32;
-
-  const toggleSave = () => {
-    clearTimeout(timer.current);
-    const next = !saved;
-    setSaved(next);
-    setToast(next);
-    if (next) timer.current = setTimeout(() => setToast(false), 2100);
-  };
 
   return (
     <View style={kit.fill}>
@@ -367,20 +391,18 @@ function TrackPage({ track }: { track: Track }) {
           <View style={styles.condTop}>
             <View style={{ gap: 4 }}>
               <T s={30} w="800" ls={-0.03} lh={30} c={groundTint[ground]}>{groundFem[ground]}</T>
-              <T s={14} c={color.support}>{x.lastRain}</T>
+              <T s={14} c={color.support}>{fresh ? `O teu relato · ${agoLabel(fresh.at)}` : x.lastRain}</T>
             </View>
             <View style={{ alignItems: "flex-end", gap: 8 }}>
               <T s={12} c={color.text2}>Risco de lama</T>
-              <MudBars level={x.mud} />
+              <MudBars level={fresh ? { Seco: 1, Húmido: 3, Lama: 5 }[fresh.ground] : x.mud} />
             </View>
           </View>
           <View style={{ marginTop: 18 }}>
             {x.conditions.map((c, i) => (
               <Row key={i} style={kit.lineTop} icon={<Ico n={c.icon} c={c.icon === "warn" ? color.accent : color.text2} />} title={c.title} sub={c.sub} />
             ))}
-            <Tap onPress={() => push({ name: "report", id: track.id, modal: true })} scaleTo={0.98} feedback="select" style={[styles.link, kit.lineTop]}>
-              <T s={15} w="600" c={color.accent}>Reportar condição</T>
-            </Tap>
+            <MyReports trackId={track.id} />
           </View>
         </View>
 
@@ -466,20 +488,11 @@ function TrackPage({ track }: { track: Track }) {
         )}
       </Page>
 
-      {/* Botões por cima do mapa: voltar, guardar e partilhar. */}
+      {/* Botões por cima do mapa: voltar e partilhar. */}
       <View pointerEvents="box-none" style={[kit.bar, { top: top + 10 }]}>
         <BackBtn />
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          <Round
-            label="Guardar pista"
-            onPress={toggleSave}
-            bg={saved ? color.accent : color.surface}
-            icon={<Ico n="bookmark" c={saved ? color.onAccent : color.text} fill={saved ? color.onAccent : "none"} />}
-          />
-          <Round n="share" label="Partilhar" onPress={() => push({ name: "share", id: track.id, modal: true })} />
-        </View>
+        <Round n="share" label="Partilhar" onPress={() => push({ name: "share", id: track.id, modal: true })} />
       </View>
-      {toast && <Toast text="Guardada · disponível offline" top={top + 66} />}
     </View>
   );
 }

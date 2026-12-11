@@ -126,7 +126,8 @@ export const friendRuns: FriendRun[] = [
   { who: "ines", trackId: "curvas-do-pinhal", started: ago(5, 11, 30), time: 140.8, sectors: [39.0, 60.5, 41.3] },
 ];
 
-export const friendById = (id: string) => friends.find((f) => f.id === id);
+/** Procura um amigo pelo id, pelo nome curto ("Inês C.") ou pelo nome inteiro. */
+export const friendById = (id: string) => friends.find((f) => f.id === id || f.short === id || f.name === id);
 
 /* ---------- As tuas descidas (exemplo) ---------- */
 

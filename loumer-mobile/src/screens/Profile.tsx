@@ -5,7 +5,7 @@ import { useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color, layout } from "../theme/tokens";
 import { Medal } from "../ui/Art";
-import { H2, ProTag, Round, T, styles as kit } from "../ui/Kit";
+import { H2, Round, T, styles as kit } from "../ui/Kit";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 import { fillImg } from "../ui/Kit";
@@ -110,9 +110,6 @@ export function ProfileScreen() {
           </Animated.View>
           <View style={[styles.inline, { gap: 10, marginTop: 12 }]}>
             <T s={28} w="800" ls={-0.03} accessibilityRole="header">{me.name}</T>
-            <Tap onPress={() => push({ name: "subscription" })} scaleTo={0.9} hitSlop={10} accessibilityLabel="A tua subscrição Pro">
-              <ProTag />
-            </Tap>
           </View>
           <T s={15} c={color.text2} style={{ marginTop: 4 }}>{[me.zone, me.disciplines.join(" e "), me.bio].filter(Boolean).join(" · ")}</T>
           <View style={[styles.inline, { gap: 18, marginTop: 10 }]}>

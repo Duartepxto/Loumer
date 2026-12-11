@@ -20,6 +20,7 @@ import { askPosition, usePosition } from "../state/position";
 import { toggleMapStyle, useMapStyle } from "../state/mapStyle";
 import { useMyRides } from "../state/myRides";
 import { useTracksVersion } from "../state/userTracks";
+import { FRESH_MS, reportsFor, useReports } from "../state/reports";
 import { Txt } from "../ui/Txt";
 
 type Chip = "all" | "dh" | "en" | Difficulty;
@@ -50,7 +51,9 @@ function matches(t: Track, chip: Chip) {
  */
 function TrackCard({ track, onClose }: { track: Track; onClose: () => void }) {
   const { push } = useNav();
-  const ground = trackGround(track);
+  // O teu relato de há menos de 2 dias manda; sem ele, numa pista tua não há estado (nas de exemplo, o do exemplo).
+  const fresh = reportsFor(useReports(), track.id).find((r) => Date.now() - r.at < FRESH_MS);
+  const ground = fresh?.ground ?? (track.mine ? null : trackGround(track));
   const report = track.reports.find((r) => r.fresh && r.kind !== "ok");
   const reportText = report
     ? `${report.kind === "tree" ? "Árvore caída" : report.kind === "mud" ? "Lama" : "Pedras soltas"} no setor ${report.sector + 1} · ${report.ago}`
@@ -80,7 +83,7 @@ function TrackCard({ track, onClose }: { track: Track; onClose: () => void }) {
           [`${num(track.lengthKm)} km`, "Distância", color.text],
           [`−${track.dropM} m`, "Desnível", color.text],
           [track.record ? clock(track.record.time, true) : "—", "Recorde", track.record ? color.text : color.text2],
-          [groundFem[ground], "Hoje", groundTint[ground]],
+          ground ? [groundFem[ground], fresh ? "O teu relato" : "Hoje", groundTint[ground]] : ["—", "Sem relato", color.text2],
         ].map(([v, l, tint]) => (
           <View key={l} style={styles.stat}>
             <Txt tabular style={[styles.statValue, { color: tint }]} numberOfLines={1}>{v}</Txt>

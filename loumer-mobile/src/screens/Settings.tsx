@@ -1,4 +1,7 @@
 import { setMapStyle, useMapStyle } from "../state/mapStyle";
+import { useMyRides } from "../state/myRides";
+import { useGarage } from "../state/garage";
+import { myTracks, useTracksVersion } from "../state/userTracks";
 import { useEffect, useState, type ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
@@ -45,20 +48,18 @@ export function SettingsScreen() {
   const { push } = useNav();
   const me = useProfile();
   const mapStyle = useMapStyle();
-  const [t, setT] = useState({ pub: true, hide: true, cond: true, beat: true, lou: false });
-  const flip = (k: keyof typeof t) => (v: boolean) => setT({ ...t, [k]: v });
-  const [u, setU] = useState<"km" | "mi">("km");
-  const [c, setC] = useState<"C" | "F">("C");
-  const mf = useFakeDownload();
-  const [ask, setAsk] = useState<"" | "out" | "del">("");
+  const { setTab } = useNav();
+  const rides = useMyRides();
+  const garage = useGarage();
+  useTracksVersion();
   return (
     <>
-      <Page backBg="transparent" right={<Demo />}>
+      <Page backBg="transparent">
         <View style={{ paddingHorizontal: 16 }}>
           <Animated.View entering={rise(0)}>
             <T s={34} w="800" ls={-0.035}>Definições</T>
           </Animated.View>
-          <Sec i={1}>Conta</Sec>
+          <Sec i={1}>Perfil</Sec>
           <Animated.View entering={rise(1)}>
             <Row h={68} onPress={() => push({ name: "editProfile", modal: true })} right={<Chev />}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -69,93 +70,38 @@ export function SettingsScreen() {
                 </View>
               </View>
             </Row>
-            <Row onPress={() => push({ name: "subscription" })} right={<View style={styles.val}><T s={15} c={color.text2}>Pro anual</T><Chev /></View>}>
-              Subscrição
-            </Row>
           </Animated.View>
 
-          <Sec i={2}>Unidades</Sec>
+          <Sec i={2}>Mapa</Sec>
           <Animated.View entering={rise(2)}>
-            <Row right={<Seg value={u} onChange={setU} bg={color.surface} style={styles.mini} options={[{ value: "km", label: "km" }, { value: "mi", label: "mi" }]} />}>Distância</Row>
-            <Row right={<Seg value={c} onChange={setC} bg={color.surface} style={styles.mini} options={[{ value: "C", label: "°C" }, { value: "F", label: "°F" }]} />}>Temperatura</Row>
-            <Row right={<Seg value={mapStyle} onChange={setMapStyle} bg={color.surface} style={{ width: 160 }} options={[{ value: "ruas", label: "Ruas" }, { value: "satelite", label: "Satélite" }]} />}>Mapa</Row>
+            <Row right={<Seg value={mapStyle} onChange={setMapStyle} bg={color.surface} style={{ width: 160 }} options={[{ value: "ruas", label: "Ruas" }, { value: "satelite", label: "Satélite" }]} />}>Estilo do mapa</Row>
+            <T s={13} lh={18} c={color.text2} style={{ marginTop: 6 }}>Fica igual em todos os mapas. Também se troca no botão de camadas do Explorar.</T>
           </Animated.View>
 
-          <Sec i={3}>Privacidade</Sec>
+          <Sec i={3}>Os teus dados</Sec>
           <Animated.View entering={rise(3)}>
-            <Row right={<Toggle on={t.pub} onChange={flip("pub")} label="Perfil público" />}>Perfil público</Row>
-            <Row right={<Toggle on={t.hide} onChange={flip("hide")} label="Esconder partida e chegada" />}>Esconder partida e chegada</Row>
-            <Row right={<View style={styles.val}><T s={15} c={color.text2}>Amigos</T><Chev /></View>}>Quem vê os meus tempos</Row>
+            <Row onPress={() => setTab("activity")} right={<View style={styles.val}><T s={15} num c={color.text2}>{rides.length}</T><Chev /></View>}>Gravações</Row>
+            <Row right={<T s={15} num c={color.text2}>{myTracks().length}</T>}>Pistas criadas por ti</Row>
+            <Row onPress={() => setTab("profile")} right={<View style={styles.val}><T s={15} num c={color.text2}>{garage.length}</T><Chev /></View>}>Bikes na garagem</Row>
+            <T s={13} lh={18} c={color.text2} style={{ marginTop: 6 }}>Sem conta: tudo fica só neste telemóvel. Desinstalar a app apaga estes dados.</T>
           </Animated.View>
 
-          <Sec i={4}>Notificações</Sec>
+          <Sec i={4}>Ajuda</Sec>
           <Animated.View entering={rise(4)}>
-            <Row right={<Toggle on={t.cond} onChange={flip("cond")} label="Condições dos trilhos" />}>Condições dos trilhos</Row>
-            <Row right={<Toggle on={t.beat} onChange={flip("beat")} label="Bateram o meu tempo" />}>Bateram o meu tempo</Row>
-            <Row right={<Toggle on={t.lou} onChange={flip("lou")} label="Lembretes do Lou" />}>Lembretes do Lou</Row>
-          </Animated.View>
-
-          <Sec
-            i={5}
-            right={
-              <Tap onPress={() => push({ name: "offlineMaps" })} hitSlop={10} scaleTo={0.94}>
-                <T s={14} w="600" c={color.accent}>Gerir</T>
-              </Tap>
-            }
-          >
-            Mapas offline
-          </Sec>
-          <Animated.View entering={rise(5)}>
-            <Row right={<DoneCheck />}>
-              <T s={16}>Sameiro e Bom Jesus</T>
-              <T s={13} num c={color.text2}>84 MB · atualizado ontem</T>
-            </Row>
-            <Row
-              right={
-                mf.st === "idle" ? (
-                  <Tap onPress={() => mf.start(2600)} scaleTo={0.94} style={styles.chip}>
-                    <T s={14} w="600">Descarregar</T>
-                  </Tap>
-                ) : mf.st === "busy" ? (
-                  <View style={styles.val} accessibilityLabel={`A descarregar Monte Frio, ${Math.round(mf.p * 100)} %`}>
-                    <ProgressRing p={mf.p} />
-                    <T s={13} w="600" num c={color.support}>{Math.round(mf.p * 100)} %</T>
-                  </View>
-                ) : (
-                  <DoneCheck />
-                )
-              }
-            >
-              <T s={16}>Monte Frio</T>
-              <T s={13} num c={color.text2}>{mf.st === "idle" ? "31 MB" : mf.st === "busy" ? `${Math.round(31 * mf.p)} de 31 MB` : "31 MB · agora mesmo"}</T>
-            </Row>
-          </Animated.View>
-
-          <Sec i={6}>Loumer Pro</Sec>
-          <Animated.View entering={rise(6)}>
-            <Row onPress={() => push({ name: "pro", modal: true })} right={<Chev />}>O que traz o Pro</Row>
-            <Row onPress={() => push({ name: "plans" })} right={<Chev />}>Planos e preços</Row>
-            <Row onPress={() => push({ name: "payments" })} right={<Chev />}>Pagamentos e recibos</Row>
-          </Animated.View>
-
-          <Sec i={7}>Ajuda</Sec>
-          <Animated.View entering={rise(7)}>
             <Row onPress={() => push({ name: "assistant" })} right={<Chev />}>Perguntar ao Lou</Row>
-            <Row onPress={() => push({ name: "notifications" })} right={<Chev />}>Notificações</Row>
+            <Row onPress={() => push({ name: "notifications" })} right={<Chev />}>Novidades dos amigos</Row>
           </Animated.View>
 
-          <Sec i={8}>Dados</Sec>
+          <Sec i={5} right={<Demo />}>Loumer Pro</Sec>
+          <Animated.View entering={rise(5)}>
+            <Row onPress={() => push({ name: "pro", modal: true })} right={<Chev />}>O que traria o Pro</Row>
+            <Row onPress={() => push({ name: "plans" })} right={<Chev />}>Planos e preços</Row>
+            <T s={13} lh={18} c={color.text2} style={{ marginTop: 6 }}>Só design: nenhum botão cobra nada.</T>
+          </Animated.View>
+
+          {/* Ecrãs que normalmente só aparecem em casos raros, para veres como são. */}
+          <Sec i={6} right={<Demo />}>Outros ecrãs</Sec>
           <Animated.View entering={rise(6)}>
-            <Row>Exportar descidas (GPX)</Row>
-            <Row onPress={() => setAsk("out")}>Terminar sessão</Row>
-            <Tap onPress={() => setAsk("del")} scaleTo={0.98} style={{ minHeight: 52, justifyContent: "center" }}>
-              <T s={16} c={danger}>Apagar conta</T>
-            </Tap>
-          </Animated.View>
-
-          {/* Só para a demonstração: abre os estados que normalmente só aparecem em casos raros. */}
-          <Sec i={9}>Demo: outros estados</Sec>
-          <Animated.View entering={rise(9)}>
             {(
               [
                 ["Boas-vindas e entrar", { name: "entry", modal: true }],
@@ -163,44 +109,14 @@ export function SettingsScreen() {
                 ["Sem GPS", { name: "noGps" }],
                 ["Sem rede", { name: "noNetwork" }],
                 ["Atividade vazia", { name: "activityEmpty" }],
-                ["Pista sem tempos", { name: "track", id: "trilho-dos-moinhos" }],
-                ["Pagamento pendente", { name: "paymentPending" }],
               ] as const
             ).map(([l, r]) => (
               <Row key={l} onPress={() => push(r)} right={<Chev />}>{l}</Row>
             ))}
-            <T s={12} num c="#58655B" style={{ marginTop: 18 }}>Loumer 1.0 · projeto de portfólio</T>
+            <T s={12} num c="#58655B" style={{ marginTop: 18 }}>Loumer 0.2.0 · projeto de portfólio</T>
           </Animated.View>
         </View>
       </Page>
-      <Sheet visible={ask === "out"} onClose={() => setAsk("")}>
-        <T s={22} w="800" ls={-0.02}>Terminar sessão?</T>
-        <T s={15} lh={22} c={color.support} style={{ marginTop: 8 }}>As descidas ficam guardadas na conta. Os mapas offline saem deste telemóvel.</T>
-        <View style={{ gap: 10, marginTop: 22 }}>
-          <BigButton
-            label="Terminar sessão"
-            onPress={() => {
-              setAsk("");
-              push({ name: "entry", modal: true });
-            }}
-          />
-          <Tap onPress={() => setAsk("")} scaleTo={0.97} style={styles.sheetLink}>
-            <T s={16} w="600" c={color.support}>Cancelar</T>
-          </Tap>
-        </View>
-      </Sheet>
-      <Sheet visible={ask === "del"} onClose={() => setAsk("")}>
-        <T s={22} w="800" ls={-0.02}>Apagar a conta?</T>
-        <T s={15} lh={22} c={color.support} style={{ marginTop: 8 }}>Apagamos as 412 descidas, os tempos e a garagem. Não dá para desfazer. Cancela primeiro a subscrição na App Store.</T>
-        <View style={{ gap: 10, marginTop: 22 }}>
-          <Tap onPress={() => setAsk("")} scaleTo={0.97} feedback="medium" style={[styles.danger]}>
-            <T s={17} w="800">Apagar para sempre</T>
-          </Tap>
-          <Tap onPress={() => setAsk("")} scaleTo={0.97} style={styles.sheetLink}>
-            <T s={16} w="600" c={color.support}>Manter conta</T>
-          </Tap>
-        </View>
-      </Sheet>
     </>
   );
 }
@@ -265,7 +181,7 @@ export function OfflineMapsScreen() {
   const total = Object.values(used).reduce((a, b) => a + b, 0);
   const bar = useAnimatedStyle(() => ({ width: withTiming(`${Math.max(1, (total / 512) * 100)}%`, { duration: 600, easing: designEase }) }));
   return (
-    <Page backBg="transparent" right={<Demo />}>
+    <Page backBg="transparent">
       <View style={{ paddingHorizontal: 16 }}>
         <Animated.View entering={rise(0)}>
           <T s={34} w="800" ls={-0.035}>Mapas offline</T>

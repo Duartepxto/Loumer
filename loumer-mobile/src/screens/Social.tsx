@@ -14,6 +14,7 @@ import { timeColor } from "../theme/sectors";
 import { rideTrail, useMyRides } from "../state/myRides";
 import { whenLabel } from "../state/myRidesShared";
 import { defaultTitle, useRideDetails } from "../state/rideDetails";
+import { addReport, type Ground } from "../state/reports";
 import { Demo, Ico, ModalTop, T, Toast, fillImg } from "../ui/Kit";
 import { Lou } from "../ui/Lou";
 import { MorphButton, type MorphState } from "../ui/Morph";
@@ -33,14 +34,17 @@ const tags = [
   ["gente", "Muita gente"],
 ];
 
-/** Reportar como está a pista: uma folha que sobe por cima do mapa. Envio simulado. */
-export function ReportScreen() {
+/**
+ * Reportar como está a pista: uma folha que sobe por cima do mapa.
+ * O relato fica guardado no telemóvel e aparece na página da pista (sem contas, só tu o vês).
+ */
+export function ReportScreen({ id }: { id?: string }) {
   const { pop } = useNav();
   useHideTabBar(true);
-  const [floor, setFloor] = useState(1);
-  const [on, setOn] = useState<Record<string, boolean>>({ raizes: true });
-  const [sec, setSec] = useState("S3");
-  const [photo, setPhoto] = useState(false);
+  const track = trackById(id ?? tracks[0].id);
+  const [floor, setFloor] = useState(0);
+  const [on, setOn] = useState<Record<string, boolean>>({});
+  const [sec, setSec] = useState("Toda");
   const [st, setSt] = useState<MorphState>("idle");
   const [wide, setWide] = useState(true);
   const [done, setDone] = useState(false);
@@ -49,6 +53,7 @@ export function ReportScreen() {
   const send = () => {
     if (done) return pop();
     if (st !== "idle") return;
+    addReport({ trackId: track.id, ground: floors[floor].name as Ground, tags: tags.filter(([k]) => on[k]).map(([, n]) => n), where: sec });
     setSt("busy");
     setWide(false);
     timers.current.push(
@@ -60,7 +65,7 @@ export function ReportScreen() {
             setWide(true);
           }, 700),
         );
-      }, 1300),
+      }, 500),
     );
   };
   return (
@@ -77,7 +82,7 @@ export function ReportScreen() {
                 <T s={15} c={color.support}>Cancelar</T>
               </Tap>
             </View>
-            <T s={14} c={color.text2} style={{ marginTop: 4 }}>Linha do Vale · agora · <Demo /></T>
+            <T s={14} c={color.text2} style={{ marginTop: 4 }}>{track.name} · agora</T>
             <T s={13} w="600" c={color.text2} style={{ marginTop: 22 }}>Piso</T>
             <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }} accessibilityRole="radiogroup">
               {floors.map((f, i) => (
@@ -94,27 +99,7 @@ export function ReportScreen() {
               ))}
             </View>
             <T s={13} w="600" c={color.text2} style={{ marginTop: 22 }}>Onde</T>
-            <Seg value={sec} onChange={setSec} style={{ marginTop: 10 }} options={["Toda", "S1", "S2", "S3", "S4"].map((v) => ({ value: v, label: v }))} />
-            {!photo ? (
-              <Tap onPress={() => setPhoto(true)} scaleTo={0.98} style={styles.addPhoto}>
-                <Svg width={18} height={16} viewBox="0 0 24 20" fill="none" stroke={color.support} strokeWidth={2} strokeLinejoin="round">
-                  <Path d="M3 5h4l2-3h6l2 3h4v13H3z" />
-                  <Circle cx={12} cy={11} r={4} />
-                </Svg>
-                <T s={15} w="600" c={color.support}>Juntar foto</T>
-              </Tap>
-            ) : (
-              <Animated.View entering={ZoomIn.duration(300).easing(designEase)} style={styles.photo}>
-                <Image source={require("../../assets/design/serra-laranja.jpg")} style={{ width: 52, height: 52, borderRadius: 12 }} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <T s={15} w="600">Foto do {sec === "Toda" ? "trilho" : sec}</T>
-                  <T s={13} c={color.text2}>Localização incluída</T>
-                </View>
-                <Tap onPress={() => setPhoto(false)} scaleTo={0.9} accessibilityLabel="Tirar foto" style={styles.x}>
-                  <Ico n="close" size={12} c={color.support} sw={2.4} />
-                </Tap>
-              </Animated.View>
-            )}
+            <Seg value={sec} onChange={setSec} style={{ marginTop: 10 }} options={["Toda", ...track.sectors.map((_, i) => `S${i + 1}`)].map((v) => ({ value: v, label: v }))} />
           </Animated.View>
         ) : (
           <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 10 }}>
@@ -125,12 +110,12 @@ export function ReportScreen() {
               <T s={24} w="800" ls={-0.03}>Obrigado!</T>
             </Animated.View>
             <Animated.View entering={rise(2)}>
-              <T s={15} c={color.support}>Quem vai à Linha do Vale já vê isto.</T>
+              <T s={15} c={color.support} center>Fica na página da {track.name}, neste telemóvel.</T>
             </Animated.View>
           </View>
         )}
         <View style={{ marginTop: 16 }}>
-          <MorphButton state={st} wide={wide} height={58} busyMs={1300} labels={{ idle: "Enviar", ok: done ? "Voltar à pista" : undefined }} onPress={send} />
+          <MorphButton state={st} wide={wide} height={58} busyMs={500} labels={{ idle: "Enviar", ok: done ? "Voltar à pista" : undefined }} onPress={send} />
         </View>
       </Animated.View>
     </View>
