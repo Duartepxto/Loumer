@@ -6,6 +6,7 @@ import { altitudeAt } from "../data/terrain";
 import { measure } from "./measure";
 import { listRides, saveRide } from "./myRides";
 import { detectRuns, type Run, type Sample } from "./detect";
+import { refreshRecords } from "./userTracks";
 import { bestOf } from "./myRidesShared";
 import { fromLatLon } from "../data/terrain";
 import * as engine from "../../recording";
@@ -230,7 +231,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
           .filter((p) => p.accuracy === null || p.accuracy <= 25)
           .map((p) => {
             const q = fromLatLon(p.latitude, p.longitude);
-            return { x: q.x, y: q.y, t: p.timestamp };
+            return { x: q.x, y: q.y, t: p.timestamp, alt: p.altitude ?? undefined };
           });
         summary = { ...summary, rideId: id, seconds: secs, movingSeconds: Math.max(0, secs - (state.elapsed - state.moving)), distanceM: m.distanceM, dropM: m.dropM, maxSpeed: m.maxSpeed, points: pts.length };
         rideId.current = null;
@@ -241,7 +242,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
         summary.bests = summary.runs.map((r) => bestOf(all, r.trackId));
       }
       // Guarda a gravação na lista (no telemóvel: base de dados; no browser: memória, como Demo).
-      if (summary.points >= 2) summary.rideId = saveRide(summary, state.mode, state.trail) ?? summary.rideId;
+      if (summary.points >= 2) summary.rideId = saveRide(summary, state.mode, state.trail, samples) ?? summary.rideId;
+      refreshRecords();
       dispatch({ type: "finish", summary });
       return summary;
     };

@@ -16,7 +16,8 @@ import type { Track } from "../data/demo";
  * "volta potencial". Se não houve repetições, a soma é igual ao tempo da volta.
  */
 
-export type Sample = { x: number; y: number; t: number };
+/** Um ponto da gravação no mapa, com o instante (ms) e, se houver, a altitude (m). */
+export type Sample = { x: number; y: number; t: number; alt?: number };
 /**
  * Uma descida de uma pista. `manual`: associada por ti dentro da volta (não passou pelas portas),
  * por isso não tem setores e o tempo é o da gravação inteira; não entra nos melhores tempos.

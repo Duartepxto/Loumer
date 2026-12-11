@@ -17,6 +17,9 @@ import { Sheet } from "../ui/Sheet";
 import { Tap } from "../ui/Tap";
 import { TerrainMap, type MapHandle } from "../ui/TerrainMap";
 import { askPosition, usePosition } from "../state/position";
+import { toggleMapStyle, useMapStyle } from "../state/mapStyle";
+import { useMyRides } from "../state/myRides";
+import { useTracksVersion } from "../state/userTracks";
 import { Txt } from "../ui/Txt";
 
 type Chip = "all" | "dh" | "en" | Difficulty;
@@ -24,7 +27,6 @@ type Sort = "perto" | "rapidas" | "condicoes";
 
 const groundTint = { Seco: color.success, Húmido: color.accent, Lama: color.mud } as const;
 const groundFem = { Seco: "Seca", Húmido: "Húmida", Lama: "Lama" } as const;
-const ZONES = 3;
 
 // A tua posição (real no telemóvel com permissão; senão a de demonstração).
 let me: { x: number; y: number } = ME;
@@ -134,8 +136,13 @@ export function ExploreScreen() {
   const [mine, setMine] = useState(false);
   const [closed, setClosed] = useState(false);
   const [centred, setCentred] = useState(false);
+  const mapStyle = useMapStyle();
 
-  const ridden = useMemo(() => new Set(rides.map((r) => r.trackId)), []);
+  const tv = useTracksVersion();
+  const myRides = useMyRides();
+  // Pistas que já desceste: as das descidas de exemplo e as das tuas gravações.
+  const ridden = useMemo(() => new Set([...rides.map((r) => r.trackId), ...myRides.flatMap((r) => r.runs.map((x) => x.trackId))]), [myRides]);
+  const zones = useMemo(() => new Set(tracks.map((t) => t.zone)).size, [tv]); // eslint-disable-line react-hooks/exhaustive-deps
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return tracks
@@ -143,7 +150,7 @@ export function ExploreScreen() {
       .filter((t) => !mine || ridden.has(t.id))
       .filter((t) => !q || t.name.toLowerCase().includes(q) || t.zone.toLowerCase().includes(q))
       .sort(sorters[sort]);
-  }, [chip, query, mine, ridden, sort]);
+  }, [chip, query, mine, ridden, sort, tv]);
 
   const tabBarTop = Math.max(insets.bottom, 12) + layout.tabBarBottom - 18 + layout.tabBarHeight;
   const cardBottom = tabBarTop + 12;
@@ -230,7 +237,7 @@ export function ExploreScreen() {
 
       <View style={[styles.countRow, { top: top + 114 }]} pointerEvents="none">
         <Txt tabular style={styles.count}>
-          {visible.length} {visible.length === 1 ? "pista" : "pistas"} · {ZONES} zonas
+          {visible.length} {visible.length === 1 ? "pista" : "pistas"} · {zones} {zones === 1 ? "zona" : "zonas"}
         </Txt>
         <Txt style={styles.demo}>EXEMPLO</Txt>
       </View>
@@ -249,6 +256,22 @@ export function ExploreScreen() {
         <LiquidGlass radius={22} tint="rgba(22,29,24,0.38)" style={styles.round44In}>
           <Svg width={20} height={20} viewBox="0 0 24 24" fill={centred ? color.text : "none"} stroke={color.text} strokeWidth={1.6} strokeLinejoin="round">
             <Path d="M21 3 3 10.5l7.5 3 3 7.5z" />
+          </Svg>
+        </LiquidGlass>
+      </Tap>
+
+      {/* Trocar entre mapa de ruas e satélite (fica igual em todos os mapas). */}
+      <Tap
+        onPress={toggleMapStyle}
+        scaleTo={0.92}
+        feedback="select"
+        accessibilityLabel={mapStyle === "ruas" ? "Mudar para satélite" : "Mudar para mapa de ruas"}
+        style={[styles.round44, { top: Math.min(height * 0.45, 376) - 56 }]}
+      >
+        <LiquidGlass radius={22} tint="rgba(22,29,24,0.38)" style={styles.round44In}>
+          <Svg width={20} height={20} viewBox="0 0 24 24" fill={mapStyle === "satelite" ? color.text : "none"} stroke={color.text} strokeWidth={1.6} strokeLinejoin="round">
+            <Path d="M12 3 2.5 8 12 13l9.5-5z" />
+            <Path d="m2.5 12.5 9.5 5 9.5-5M2.5 16.5l9.5 5 9.5-5" fill="none" />
           </Svg>
         </LiquidGlass>
       </Tap>

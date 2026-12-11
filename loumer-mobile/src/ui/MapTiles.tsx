@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 import { Image, Platform, StyleSheet, View } from "react-native";
-import { ATTRIBUTION, TILE, tilesFor } from "../data/terrain";
+import { TILE, mapLayers, tilesFor } from "../data/terrain";
+import { useMapStyle } from "../state/mapStyle";
 import { color } from "../theme/tokens";
 import { Txt } from "./Txt";
 
@@ -29,38 +30,31 @@ export const MapTiles = memo(function MapTiles({
   veil?: number;
 }) {
   const tiles = useMemo(() => tilesFor(x, y, w, h), [x, y, w, h]);
+  const layer = mapLayers[useMapStyle()];
   const size = TILE * scale;
+  // Meio píxel a mais esconde as frestas entre tiles quando o mapa é escalado.
+  const at = (t: { x: number; y: number }) => ({ position: "absolute" as const, left: (t.x - x) * scale, top: (t.y - y) * scale, width: size + 0.5, height: size + 0.5 });
   return (
     <View style={[StyleSheet.absoluteFill, styles.wrap]} pointerEvents="none">
       {tiles.map((t) => (
-        <Image
-          key={t.key}
-          source={{ uri: t.url, headers }}
-          // Meio píxel a mais esconde as frestas entre tiles quando o mapa é escalado.
-          style={{ position: "absolute", left: (t.x - x) * scale, top: (t.y - y) * scale, width: size + 0.5, height: size + 0.5 }}
-          fadeDuration={150}
-        />
+        <Image key={`b${t.key}`} source={{ uri: layer.base(t.tx, t.ty), headers }} style={at(t)} fadeDuration={150} />
       ))}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: color.bg, opacity: veil }]} />
-      {/* Nomes das ruas e dos lugares por cima do véu, para se lerem bem. */}
-      {tiles.map((t) => (
-        <Image
-          key={`l${t.key}`}
-          source={{ uri: t.label, headers }}
-          style={{ position: "absolute", left: (t.x - x) * scale, top: (t.y - y) * scale, width: size + 0.5, height: size + 0.5 }}
-          fadeDuration={150}
-        />
-      ))}
+      {layer.veil && <View style={[StyleSheet.absoluteFill, { backgroundColor: color.bg, opacity: veil }]} />}
+      {/* Estradas e nomes por cima, para se lerem bem. */}
+      {layer.over.map((url, k) =>
+        tiles.map((t) => <Image key={`o${k}${t.key}`} source={{ uri: url(t.tx, t.ty), headers }} style={at(t)} fadeDuration={150} />),
+      )}
     </View>
   );
 });
 
 /** Atribuição obrigatória dos dados do mapa. */
 export function MapAttribution({ style }: { style?: object }) {
+  const layer = mapLayers[useMapStyle()];
   return (
     <View style={[styles.attr, style]} pointerEvents="none">
       <Txt variant="caption" tone="text3" style={styles.attrText} numberOfLines={1}>
-        {ATTRIBUTION}
+        {layer.attribution}
       </Txt>
     </View>
   );

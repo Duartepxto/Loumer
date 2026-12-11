@@ -1,3 +1,4 @@
+import { setMapStyle, useMapStyle } from "../state/mapStyle";
 import { useEffect, useState, type ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
@@ -43,6 +44,7 @@ const Chev = () => <Ico n="chevron" size={14} c={color.text2} />;
 export function SettingsScreen() {
   const { push } = useNav();
   const me = useProfile();
+  const mapStyle = useMapStyle();
   const [t, setT] = useState({ pub: true, hide: true, cond: true, beat: true, lou: false });
   const flip = (k: keyof typeof t) => (v: boolean) => setT({ ...t, [k]: v });
   const [u, setU] = useState<"km" | "mi">("km");
@@ -76,6 +78,7 @@ export function SettingsScreen() {
           <Animated.View entering={rise(2)}>
             <Row right={<Seg value={u} onChange={setU} bg={color.surface} style={styles.mini} options={[{ value: "km", label: "km" }, { value: "mi", label: "mi" }]} />}>Distância</Row>
             <Row right={<Seg value={c} onChange={setC} bg={color.surface} style={styles.mini} options={[{ value: "C", label: "°C" }, { value: "F", label: "°F" }]} />}>Temperatura</Row>
+            <Row right={<Seg value={mapStyle} onChange={setMapStyle} bg={color.surface} style={{ width: 160 }} options={[{ value: "ruas", label: "Ruas" }, { value: "satelite", label: "Satélite" }]} />}>Mapa</Row>
           </Animated.View>
 
           <Sec i={3}>Privacidade</Sec>

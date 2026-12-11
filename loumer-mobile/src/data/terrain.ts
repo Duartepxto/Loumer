@@ -39,14 +39,17 @@ export function fromLatLon(lat: number, lon: number) {
 }
 
 /**
- * Mapa de ruas escuro (Esri Dark Gray Canvas): estradas, caminhos e zonas, como um mapa de
- * navegação em modo escuro. Por cima vai uma segunda camada transparente só com os nomes
- * das ruas e dos lugares, para saberes onde estás.
+ * Camadas do mapa (servidores públicos da Esri, sem chave):
+ *  - ruas: cinzento-escuro com estradas e caminhos, e uma camada transparente com os nomes;
+ *  - satélite: fotografia aérea, com as estradas e os nomes dos lugares por cima.
  */
-const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas";
-export const tileUrl = (tx: number, ty: number) => `${ESRI}/World_Dark_Gray_Base/MapServer/tile/${TILE_Z}/${ty}/${tx}`;
-export const labelUrl = (tx: number, ty: number) => `${ESRI}/World_Dark_Gray_Reference/MapServer/tile/${TILE_Z}/${ty}/${tx}`;
-export const ATTRIBUTION = "Mapa © Esri, HERE, Garmin, OpenStreetMap";
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
+const esri = (layer: string) => (tx: number, ty: number) => `${ESRI}/${layer}/MapServer/tile/${TILE_Z}/${ty}/${tx}`;
+export const mapLayers = {
+  ruas: { base: esri("Canvas/World_Dark_Gray_Base"), over: [esri("Canvas/World_Dark_Gray_Reference")], veil: true, attribution: "Mapa © Esri, HERE, Garmin, OpenStreetMap" },
+  satelite: { base: esri("World_Imagery"), over: [esri("Reference/World_Transportation"), esri("Reference/World_Boundaries_and_Places")], veil: false, attribution: "Imagens © Esri, Maxar, Earthstar Geographics" },
+};
+export const ATTRIBUTION = mapLayers.ruas.attribution;
 
 /** Tiles que cobrem uma região da folha, com a posição de cada um em unidades da folha. */
 export function tilesFor(x0: number, y0: number, w: number, h: number) {
@@ -54,10 +57,10 @@ export function tilesFor(x0: number, y0: number, w: number, h: number) {
   const ty0 = Math.floor((y0 + ORIGIN.y) / TILE);
   const tx1 = Math.floor((x0 + w + ORIGIN.x) / TILE);
   const ty1 = Math.floor((y0 + h + ORIGIN.y) / TILE);
-  const out: { key: string; url: string; label: string; x: number; y: number }[] = [];
+  const out: { key: string; tx: number; ty: number; x: number; y: number }[] = [];
   for (let ty = ty0; ty <= ty1; ty++) {
     for (let tx = tx0; tx <= tx1; tx++) {
-      out.push({ key: `${tx}/${ty}`, url: tileUrl(tx, ty), label: labelUrl(tx, ty), x: tx * TILE - ORIGIN.x, y: ty * TILE - ORIGIN.y });
+      out.push({ key: `${tx}/${ty}`, tx, ty, x: tx * TILE - ORIGIN.x, y: ty * TILE - ORIGIN.y });
     }
   }
   return out;

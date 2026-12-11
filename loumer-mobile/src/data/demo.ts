@@ -36,8 +36,11 @@ export type Track = {
   riders: number;
   /** Melhor tempo da pista; nulo numa pista nova onde ainda ninguém desceu. */
   record: { name: string; time: number } | null;
-  /** Zona dos montes de Braga onde fica a partida. */
-  zone: "Sameiro" | "Bom Jesus" | "Monte Frio";
+  /** Zona onde fica a partida (nas de exemplo, um dos montes de Braga). */
+  zone: string;
+  /** Pista criada por ti a partir de uma gravação (guardada no telemóvel, não é exemplo). */
+  mine?: boolean;
+  created?: number;
 };
 
 export const tracks: Track[] = [

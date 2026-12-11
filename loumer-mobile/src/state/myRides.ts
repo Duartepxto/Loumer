@@ -4,7 +4,8 @@ import { db, getPoints } from "../../recording";
 import { measure } from "./measure";
 import type { RideSummary } from "./recording";
 import type { MyRide } from "./myRidesShared";
-import type { Run } from "./detect";
+import type { Run, Sample } from "./detect";
+import { fromLatLon } from "../data/terrain";
 
 /*
  * As tuas gravações, guardadas na base de dados do telemóvel (loumer.db).
@@ -79,7 +80,7 @@ export function listRides(): MyRide[] {
   return snap;
 }
 
-export function saveRide(s: RideSummary, mode: "descida" | "passeio", _trail: Pt[]): number | null {
+export function saveRide(s: RideSummary, mode: "descida" | "passeio", _trail: Pt[], _samples?: Sample[]): number | null {
   if (s.rideId === null) return null;
   const id = s.rideId;
   insertMeta(id, mode, s.seconds, s.movingSeconds, s.distanceM, s.dropM, s.maxSpeed, s.points);
@@ -94,6 +95,25 @@ export function saveRide(s: RideSummary, mode: "descida" | "passeio", _trail: Pt
 /** Junta uma pista a uma volta já guardada (associação feita por ti). */
 export function addRun(rideId: number, run: Run) {
   db.runSync("INSERT INTO ride_runs (rideId,trackId,started,time,sectors) VALUES (?,?,?,?,?)", rideId, run.trackId, run.started, run.time, JSON.stringify(run.manual ? [] : run.sectors));
+  notify();
+}
+
+/** Pontos da gravação com o instante e a altitude, para detetar pistas outra vez. */
+export function rideSamples(id: number): Sample[] {
+  return getPoints(id)
+    .filter((p) => p.accuracy === null || p.accuracy <= 25)
+    .map((p) => {
+      const q = fromLatLon(p.latitude, p.longitude);
+      return { x: q.x, y: q.y, t: p.timestamp, alt: p.altitude ?? undefined };
+    });
+}
+
+/** Troca as descidas detetadas de uma volta (as associadas à mão ficam). */
+export function setRuns(rideId: number, runs: Run[]) {
+  db.withTransactionSync(() => {
+    db.runSync("DELETE FROM ride_runs WHERE rideId=? AND sectors <> '[]'", rideId);
+    for (const r of runs) db.runSync("INSERT INTO ride_runs (rideId,trackId,started,time,sectors) VALUES (?,?,?,?,?)", rideId, r.trackId, r.started, r.time, JSON.stringify(r.sectors));
+  });
   notify();
 }
 

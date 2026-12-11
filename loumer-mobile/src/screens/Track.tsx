@@ -15,6 +15,11 @@ import { MapTiles } from "../ui/MapTiles";
 import { useTopInset } from "../ui/Screen";
 import { Tap } from "../ui/Tap";
 import { DrawPath, regionFor } from "../ui/Trace";
+import { METERS_PER_UNIT } from "../data/terrain";
+import { sectorColor, timeColor } from "../theme/sectors";
+import { useMyRides } from "../state/myRides";
+import { whenLabel } from "../state/myRidesShared";
+import { removeTrack, useTracksVersion } from "../state/userTracks";
 
 const HERO = 366;
 const groundTint = { Seco: color.success, Húmido: color.accent, Lama: color.mud } as const;
@@ -201,8 +206,99 @@ function NoTimes({ track }: { track: Track }) {
   );
 }
 
+/**
+ * Pista criada por ti: sem exemplos nem classificação de outros. Mostra o traçado, os números,
+ * o teu melhor, os setores e as tuas descidas nela.
+ */
+function MineTrack({ track }: { track: Track }) {
+  const { push, pop } = useNav();
+  const { width } = useWindowDimensions();
+  const all = useMyRides();
+  const [confirm, setConfirm] = useState(false);
+  const d = difficulty[track.difficulty];
+  const runs = all.flatMap((r) => r.runs.filter((x) => x.trackId === track.id && !x.manual).map((run) => ({ ride: r, run }))).sort((x, y) => x.run.time - y.run.time);
+  const best = runs[0]?.run;
+  const cum = [0];
+  for (let i = 1; i < track.points.length; i++) cum.push(cum[i - 1] + Math.hypot(track.points[i][0] - track.points[i - 1][0], track.points[i][1] - track.points[i - 1][1]) * METERS_PER_UNIT);
+  const grade = track.lengthKm > 0 ? Math.round((track.dropM / (track.lengthKm * 1000)) * 100) : 0;
+  return (
+    <Page back={false} padTop={false}>
+      <Hero track={track} width={width} />
+      <Rise i={2} style={styles.header}>
+        <View style={styles.inline}>
+          <DifficultyMark level={track.difficulty} size={12} />
+          <T s={13} w="600">{d.short}</T>
+          <T s={13} w="600" c={color.text2}>· {track.discipline} · {track.zone}</T>
+          <T s={12} w="700" c={color.accent} style={{ marginLeft: "auto" }}>CRIADA POR TI</T>
+        </View>
+        <T s={34} w="800" ls={-0.035} lh={36} accessibilityRole="header">{track.name}</T>
+      </Rise>
+      <Rise i={3} style={[styles.grid3, kit.pad, { marginTop: 22 }]}>
+        {[[num(track.lengthKm), " km", "Distância"], [`−${track.dropM}`, " m", "Desnível"], [String(grade), " %", "Inclinação média"]].map(([v, u, l]) => (
+          <View key={l} style={{ flex: 1, gap: 2 }}>
+            <T s={26} w="800" ls={-0.03} num>
+              {v}
+              <T s={15} w="600" c={color.text2}>{u}</T>
+            </T>
+            <T s={12} c={color.text2}>{l}</T>
+          </View>
+        ))}
+      </Rise>
+      <Rise i={4} style={[kit.pad, { marginTop: 20 }]}>
+        <Row h={54} icon={<Ico n="trophy" c={color.accent} />} title="O teu melhor" right={<T s={17} w="700" num>{best ? clock(best.time, true) : "—"}</T>} style={kit.lineTop} last />
+      </Rise>
+      <View style={[kit.pad, { paddingTop: 30 }]}>
+        <H2>Setores</H2>
+        {track.sectors.map((sec, i) => {
+          const mine = runs.length ? Math.min(...runs.map((x) => x.run.sectors[i] ?? Infinity)) : null;
+          return (
+            <View key={i} style={[styles.secRow, kit.lineTop, i === track.sectors.length - 1 && kit.lineBottom]}>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: sectorColor(i), marginRight: 12 }} />
+              <View style={{ flex: 1, gap: 1 }}>
+                <T s={15} w="600">S{i + 1}</T>
+                <T s={12} c={color.text2}>{Math.round((cum[sec.to] - cum[sec.from]) / 10) * 10} m</T>
+              </View>
+              <T s={15} w="600" num right style={{ width: 80 }}>{mine !== null && mine < Infinity ? clock(mine, true) : "—"}</T>
+            </View>
+          );
+        })}
+      </View>
+      <View style={[kit.pad, { paddingTop: 30 }]}>
+        <H2>As tuas descidas</H2>
+        {runs.length === 0 ? (
+          <T s={15} lh={21} c={color.support} style={{ marginTop: 10 }}>Ainda nenhuma passou pela partida, por todos os setores e pela meta.</T>
+        ) : (
+          runs.map(({ ride, run }, i) => (
+            <Row key={`${ride.id}-${run.started}`} style={kit.lineTop} last={i === runs.length - 1} onPress={() => push({ name: "myRide", id: String(ride.id) })} title={whenLabel(run.started)} sub={i === 0 ? "O teu melhor" : `+${num(run.time - runs[0].run.time, 1)} s`} right={<T s={16} w="700" num c={i === 0 ? timeColor.pb : color.text}>{clock(run.time, true)}</T>} />
+          ))
+        )}
+      </View>
+      <View style={[kit.pad, { paddingTop: 30, gap: 12, paddingBottom: 130 }]}>
+        <Tap onPress={() => openDirections(track.points[0][0], track.points[0][1])} scaleTo={0.96} style={styles.ghostBtn}>
+          <T s={16} w="600">Como chegar à partida</T>
+        </Tap>
+        <Tap
+          onPress={() => {
+            if (!confirm) return setConfirm(true);
+            removeTrack(track.id);
+            pop();
+          }}
+          scaleTo={0.97}
+          feedback={confirm ? "heavy" : "light"}
+          style={[styles.ghostBtn, confirm && { backgroundColor: "rgba(230,90,70,0.16)" }]}
+          accessibilityLabel={confirm ? "Confirmar apagar pista" : "Apagar pista"}
+        >
+          <T s={15} w="700" c={confirm ? "#F08A78" : color.text2}>{confirm ? "Toca outra vez para apagar a pista" : "Apagar pista"}</T>
+        </Tap>
+      </View>
+    </Page>
+  );
+}
+
 export function TrackScreen({ id }: { id: string }) {
+  useTracksVersion();
   const track = trackById(id);
+  if (track.mine) return <MineTrack track={track} />;
   if (!track.record) return <NoTimes track={track} />;
   return <TrackPage track={track} />;
 }

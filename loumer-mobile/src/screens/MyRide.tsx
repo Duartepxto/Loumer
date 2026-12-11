@@ -18,6 +18,7 @@ import { bestOf, whenLabel } from "../state/myRidesShared";
 import { FEELS, defaultTitle, forgetRideDetails, useRideDetails } from "../state/rideDetails";
 import { useGarage } from "../state/garage";
 import { rateUnit } from "../state/setup";
+import { refreshRecords } from "../state/userTracks";
 
 /**
  * Uma gravação tua: o percurso no mapa, os números medidos pelo GPS e,
@@ -202,6 +203,15 @@ export function MyRideScreen({ id }: { id: number }) {
             <Associate rideId={ride.id} started={ride.started} seconds={ride.seconds} trail={trail} />
           )}
         </Animated.View>
+        {trail.length > 10 && (
+          <Tap onPress={() => push({ name: "createTrack", id: String(ride.id) })} scaleTo={0.98} feedback="select" style={styles.create} accessibilityLabel="Criar pista com um troço desta volta">
+            <View style={{ flex: 1, gap: 2 }}>
+              <T s={16} w="700">Criar pista com esta volta</T>
+              <T s={13} lh={18} c={color.text2}>Escolhe o troço, os setores e o nome. Passa a ser detetada nas tuas gravações.</T>
+            </View>
+            <T s={22} w="700" c={color.accent}>+</T>
+          </Tap>
+        )}
         <T s={13} lh={19} num c={color.text2} style={{ marginTop: 22 }}>
           {ride.points} pontos de GPS{ride.demo ? " · gravação simulada no browser" : " · guardada neste telemóvel"}.
         </T>
@@ -210,6 +220,7 @@ export function MyRideScreen({ id }: { id: number }) {
             if (!confirm) return setConfirm(true);
             deleteRide(ride.id);
             forgetRideDetails(ride.id);
+            refreshRecords();
             pop();
           }}
           scaleTo={0.97}
@@ -226,6 +237,7 @@ export function MyRideScreen({ id }: { id: number }) {
 
 const styles = StyleSheet.create({
   potential: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 14, backgroundColor: color.surface },
+  create: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 26, padding: 16, borderRadius: 18, backgroundColor: color.surface },
   setup: { marginTop: 24, padding: 14, borderRadius: 16, backgroundColor: color.surface, gap: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 18, marginTop: 22 },
   cell: { width: "50%", gap: 2 },
