@@ -12,7 +12,11 @@ import type { Track } from "../data/demo";
  */
 
 export type Sample = { x: number; y: number; t: number };
-export type Run = { trackId: string; started: number; time: number; sectors: number[] };
+/**
+ * Uma descida de uma pista. `manual`: associada por ti dentro da volta (não passou pelas portas),
+ * por isso não tem setores e o tempo é o da gravação inteira; não entra nos melhores tempos.
+ */
+export type Run = { trackId: string; started: number; time: number; sectors: number[]; manual?: boolean };
 
 /** Raio das portas (partida, setores, meta). */
 const GATE_M = 35;

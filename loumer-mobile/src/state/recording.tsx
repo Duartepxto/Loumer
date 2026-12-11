@@ -241,7 +241,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
         summary.bests = summary.runs.map((r) => bestOf(all, r.trackId));
       }
       // Guarda a gravação na lista (no telemóvel: base de dados; no browser: memória, como Demo).
-      if (summary.points >= 2) saveRide(summary, state.mode, state.trail);
+      if (summary.points >= 2) summary.rideId = saveRide(summary, state.mode, state.trail) ?? summary.rideId;
       dispatch({ type: "finish", summary });
       return summary;
     };

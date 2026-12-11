@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Pt } from "../data/geo";
 import type { RideSummary } from "./recording";
 import type { MyRide } from "./myRidesShared";
+import type { Run } from "./detect";
 
 /*
  * No browser não há GPS nem base de dados: as gravações simuladas ficam só em memória
@@ -15,10 +16,17 @@ const notify = () => listeners.forEach((l) => l());
 
 export const listRides = () => rides;
 
-export function saveRide(s: RideSummary, mode: "descida" | "passeio", trail: Pt[]) {
+export function saveRide(s: RideSummary, mode: "descida" | "passeio", trail: Pt[]): number | null {
   const id = nextId++;
   trails.set(id, trail);
   rides = [{ id, started: Date.now() - s.seconds * 1000, mode, seconds: s.seconds, movingSeconds: s.movingSeconds, distanceM: s.distanceM, dropM: s.dropM, maxSpeed: s.maxSpeed, points: s.points, demo: true, runs: s.runs }, ...rides];
+  notify();
+  return id;
+}
+
+/** Junta uma pista a uma volta já guardada (associação feita por ti). */
+export function addRun(rideId: number, run: Run) {
+  rides = rides.map((r) => (r.id === rideId ? { ...r, runs: [...r.runs, run] } : r));
   notify();
 }
 

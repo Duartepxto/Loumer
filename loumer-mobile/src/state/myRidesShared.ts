@@ -25,7 +25,7 @@ export function bestOf(all: MyRide[], trackId: string, exceptRide?: number) {
   for (const r of all) {
     if (r.id === exceptRide) continue;
     for (const run of r.runs) {
-      if (run.trackId !== trackId) continue;
+      if (run.trackId !== trackId || run.manual) continue;
       if (best === null || run.time < best) best = run.time;
       sectors = sectors ? sectors.map((v, i) => Math.min(v, run.sectors[i] ?? v)) : [...run.sectors];
     }

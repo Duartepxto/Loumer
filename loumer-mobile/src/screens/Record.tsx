@@ -8,6 +8,7 @@ import Animated, {
   useSharedValue,
   withDelay,
   withRepeat,
+  withSpring,
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
@@ -17,12 +18,12 @@ import { smoothPath } from "../data/geo";
 import { usePosition } from "../state/position";
 import { useHideTabBar, useNav } from "../nav/nav";
 import { useRecording } from "../state/recording";
-import type { Run } from "../state/detect";
+import { useMyRides } from "../state/myRides";
+import { weekStart } from "../state/myRidesShared";
 import { haptic } from "../theme/haptics";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
 import { Seg } from "../ui/Design";
-import { DifficultyMark } from "../ui/DifficultyMark";
 import { Demo, Ico, Rise, Round, T } from "../ui/Kit";
 import { Lou } from "../ui/Lou";
 import { MapTiles } from "../ui/MapTiles";
@@ -253,234 +254,157 @@ function Live({ onFinish }: { onFinish: () => void }) {
 
 /* ---------- Guardado ---------- */
 
-/** Traço de um setor que cresce da esquerda. */
-function Grow({ tint, p }: { tint: string; p: SharedValue<number> }) {
-  const st = useAnimatedStyle(() => ({ transform: [{ scaleX: p.value }] }));
-  return <Animated.View style={[{ height: 4, borderRadius: 2, backgroundColor: tint, transformOrigin: "left" }, st]} />;
+/* ---------- Fim da volta: recompensa ---------- */
+
+const burstColors = [color.accent, color.accent, color.success, color.text, "#4FC3F7", "#FF8A3D"];
+const rnd = (i: number, n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+const pieces = Array.from({ length: 34 }, (_, i) => ({
+  angle: -Math.PI / 2 + (rnd(i, 1) - 0.5) * Math.PI * 1.5,
+  speed: 260 + rnd(i, 2) * 320,
+  spin: (rnd(i, 3) - 0.5) * 900,
+  w: 5 + rnd(i, 4) * 6,
+  h: 8 + rnd(i, 5) * 8,
+  tint: burstColors[i % burstColors.length],
+  delay: rnd(i, 6) * 120,
+}));
+
+/** Um papelinho que salta do centro e cai com a gravidade. */
+function Piece({ p, d }: { p: SharedValue<number>; d: (typeof pieces)[number] }) {
+  const st = useAnimatedStyle(() => {
+    const t = Math.max(0, p.value - d.delay / 1600);
+    const x = Math.cos(d.angle) * d.speed * t;
+    const y = Math.sin(d.angle) * d.speed * t + 420 * t * t;
+    return {
+      opacity: t <= 0 ? 0 : 1 - Math.max(0, (t - 0.55) / 0.4),
+      transform: [{ translateX: x }, { translateY: y }, { rotate: `${d.spin * t}deg` }],
+    };
+  });
+  return <Animated.View style={[{ position: "absolute", width: d.w, height: d.h, borderRadius: 2, backgroundColor: d.tint }, st]} />;
 }
 
-/** Diferença com sinal e décimas: −2,0 s / +0,4 s. */
-const delta = (d: number) => `${d < 0 ? "−" : "+"}${Math.abs(d).toFixed(1).replace(".", ",")}`;
-
-/** Uma descida encontrada: pista, tempo, diferença para o teu melhor e setores. */
-function RunResult({ run, best }: { run: Run; best: { best: number | null; sectors: number[] | null } }) {
-  const track = tracks.find((t) => t.id === run.trackId);
-  const secs = useCountUp(run.time, { duration: 1000, delay: 300 });
-  const grow = useSharedValue(0);
+/** O momento da recompensa: o Lou salta num círculo amarelo e rebentam papelinhos à volta. */
+function Burst() {
+  const pop = useSharedValue(0);
+  const fly = useSharedValue(0);
+  const ring = useSharedValue(0);
   useEffect(() => {
-    grow.value = withDelay(1200, withTiming(1, { duration: 600, easing: designEase }));
-  }, [grow]);
-  if (!track) return null;
-  const d = best.best === null ? null : run.time - best.best;
+    pop.value = withDelay(150, withSpring(1, { damping: 9, stiffness: 160 }));
+    ring.value = withDelay(150, withTiming(1, { duration: 900, easing: designEase }));
+    fly.value = withDelay(220, withTiming(1, { duration: 1600, easing: Easing.out(Easing.quad) }));
+    const t = setTimeout(() => haptic.success(), 220);
+    return () => clearTimeout(t);
+  }, [pop, fly, ring]);
+  const disc = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
+  const wave = useAnimatedStyle(() => ({ opacity: 0.5 * (1 - ring.value), transform: [{ scale: 0.6 + ring.value * 1.9 }] }));
   return (
-    <View>
-      <Rise i={3} style={[styles.inline, { marginTop: 22 }]}>
-        <DifficultyMark level={track.difficulty} size={12} />
-        <T s={17} w="600">{track.name}</T>
-        <T s={15} c={color.text2}>{track.zone}</T>
-      </Rise>
-      <T s={92} lh={92} w="800" ls={-0.06} num style={{ marginTop: 6, marginLeft: -3 }} adjustsFontSizeToFit numberOfLines={1}>
-        {fmt(secs)}
-      </T>
-      <Animated.View entering={rise(0, 1000)} style={[styles.inline, { alignItems: "baseline", gap: 10, marginTop: 8 }]}>
-        {d === null ? (
-          <T s={15} c={color.support}>A tua primeira descida nesta pista</T>
-        ) : (
-          <>
-            <T s={22} w="800" num c={d <= 0 ? color.accent : "#A8B2AA"}>{delta(d)} s</T>
-            <T s={15} c={color.support}>{d <= 0 ? "novo melhor pessoal" : "do teu melhor"}</T>
-          </>
-        )}
+    <View style={styles.burst}>
+      <Animated.View style={[styles.burstRing, wave]} />
+      {pieces.map((d, i) => <Piece key={i} p={fly} d={d} />)}
+      <Animated.View style={[styles.burstDisc, disc]}>
+        <Lou size={58} />
       </Animated.View>
-      <View style={{ flexDirection: "row", gap: 6, marginTop: 26 }}>
-        {run.sectors.map((v, i) => {
-          const b = best.sectors?.[i];
-          const good = b === undefined || v <= b;
-          return (
-            <Animated.View key={i} entering={rise(0, 1100 + i * 80)} style={{ flex: 1, gap: 8 }}>
-              <Grow tint={good ? color.accent : "#38433B"} p={grow} />
-              <T s={12} c={color.text2}>S{i + 1}</T>
-              <T s={15} w="700" num c={good ? color.accent : "#A8B2AA"}>{b === undefined ? fmt(v) : delta(v - b)}</T>
-            </Animated.View>
-          );
-        })}
-      </View>
     </View>
   );
 }
 
-/** Fim de uma gravação: só o que foi medido. Se passou por pistas conhecidas, mostra o tempo de cada descida. */
-function SavedReal({ onClose }: { onClose: () => void }) {
+/** Frase do Lou para o fim da volta, a partir do que foi medido (nada inventado). */
+function louLine(r: { distanceM: number; dropM: number; maxSpeed: number }, nthThisWeek: number) {
+  if (nthThisWeek === 1) return "Primeira da semana. Começou.";
+  if (nthThisWeek >= 3) return `${nthThisWeek}.ª esta semana. Estás lançado.`;
+  if (r.maxSpeed >= 45) return `${Math.round(r.maxSpeed)} km/h lá em baixo. Calma aí.`;
+  if (r.dropM >= 150) return `${Math.round(r.dropM)} m a descer. Bem pago.`;
+  return "Mais uma para o bolso.";
+}
+
+/** Número que conta até ao valor, para os dados da volta. */
+function Stat({ value, decimals = 0, prefix = "", unit, label, i }: { value: number; decimals?: number; prefix?: string; unit: string; label: string; i: number }) {
+  const v = useCountUp(value, { duration: 900, delay: 900 + i * 120 });
+  return (
+    <Animated.View entering={rise(0, 850 + i * 120)} style={{ flex: 1, gap: 2 }}>
+      <T s={28} w="800" ls={-0.03} num>
+        {prefix}{v.toFixed(decimals).replace(".", ",")}
+        <T s={14} w="600" c={color.text2}>{unit}</T>
+      </T>
+      <T s={12} c={color.text2}>{label}</T>
+    </Animated.View>
+  );
+}
+
+/**
+ * Fim de uma volta. Primeiro a recompensa (o Lou, os papelinhos, o tempo a contar), depois os números medidos.
+ * As pistas e os setores ficam para dentro da volta ("Ver volta"): aqui é só celebrar.
+ */
+function Finished({ onClose }: { onClose: () => void }) {
   const rec = useRecording();
+  const { push } = useNav();
   const top = useTopInset();
+  const mine = useMyRides();
   const r = rec.last;
-  const secs = useCountUp(r?.seconds ?? 0, { duration: 900, delay: 200 });
+  const secs = useCountUp(r?.seconds ?? 0, { duration: 1100, delay: 500 });
   if (!r) return null;
   const empty = r.points < 2;
-  const runs = r.runs;
-  // Com várias descidas, a grande é a mais rápida; as outras ficam numa lista por baixo.
-  const main = runs.length ? runs.reduce((a, b, i) => (b.time < runs[a].time ? i : a), 0) : -1;
+  const week = weekStart();
+  const nth = mine.filter((m) => m.started >= week && m.mode === rec.mode).length;
+  const close = onClose;
+  const open = () => {
+    onClose();
+    if (r.rideId !== null) push({ name: "myRide", id: String(r.rideId) });
+  };
+  if (empty) {
+    return (
+      <View style={styles.fill}>
+        <View style={[styles.closeRow, { top: top + 10 }]}>
+          <Round n="close" label="Fechar" iconSize={16} onPress={close} />
+          {r.real ? <View /> : <Demo />}
+        </View>
+        <View style={[styles.savedBody, { top: top + 80 }]}>
+          <T s={13} w="700" c={color.accent}>Sem pontos de GPS</T>
+          <T s={30} lh={33} w="800" ls={-0.03} style={{ marginTop: 8 }} accessibilityRole="header">Não deu para gravar</T>
+          <T s={15} lh={22} c={color.support} style={{ marginTop: 10 }}>
+            O GPS não chegou a dar a posição. Tenta num sítio com céu aberto e espera pelo sinal antes de começar.
+          </T>
+        </View>
+        <View style={styles.savedButtons}>
+          <Tap onPress={close} scaleTo={0.96} style={[styles.btn58, { backgroundColor: color.accent }]}>
+            <T s={17} w="800" c={color.onAccent}>Feito</T>
+          </Tap>
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={styles.fill}>
       <View style={[styles.closeRow, { top: top + 10 }]}>
-        <Round n="close" label="Fechar" iconSize={16} onPress={onClose} />
+        <Round n="close" label="Fechar" iconSize={16} onPress={close} />
         {r.real ? <View /> : <Demo />}
       </View>
-      <View style={[styles.savedBody, { top: top + 80 }]}>
-        <Rise>
-          <T s={13} w="700" c={empty ? color.accent : color.success}>
-            {empty ? "Sem pontos de GPS" : r.real ? "Guardada no telemóvel" : "Gravação simulada"}
+      <View style={[styles.savedBody, { top: top + 76, alignItems: "center" }]}>
+        <Burst />
+        <Animated.View entering={rise(0, 450)} style={{ alignItems: "center", marginTop: 6 }}>
+          <T s={13} w="700" c={color.success}>{r.real ? "Guardada no telemóvel" : "Gravação simulada"}</T>
+          <T s={30} lh={34} w="800" ls={-0.03} center style={{ marginTop: 6 }} accessibilityRole="header">
+            {rec.mode === "descida" ? "Descida feita!" : "Passeio feito!"}
           </T>
-        </Rise>
-        <Rise i={1}>
-          <T s={30} lh={33} w="800" ls={-0.03} style={{ marginTop: 8 }} accessibilityRole="header">
-            {empty
-              ? "Não deu para gravar"
-              : runs.length === 1
-                ? "Encontrámos 1 pista"
-                : runs.length > 1
-                  ? `Encontrámos ${runs.length} descidas`
-                  : rec.mode === "descida"
-                    ? "Descida gravada"
-                    : "Passeio gravado"}
-          </T>
-        </Rise>
-        {empty ? (
-          <Rise i={2}>
-            <T s={15} lh={22} c={color.support} style={{ marginTop: 10 }}>
-              O GPS não chegou a dar a posição. Tenta num sítio com céu aberto e espera pelo sinal antes de começar.
-            </T>
-          </Rise>
-        ) : main >= 0 ? (
-          <>
-            <RunResult run={runs[main]} best={r.bests[main]} />
-            {runs.length > 1 && (
-              <Rise i={5} style={{ marginTop: 22, gap: 8 }}>
-                {runs.map((run, i) =>
-                  i === main ? null : (
-                    <View key={i} style={styles.inline}>
-                      <T s={14} c={color.text2} style={{ flex: 1 }}>{tracks.find((t) => t.id === run.trackId)?.name}</T>
-                      <T s={14} w="700" num>{fmt(run.time)}</T>
-                    </View>
-                  ),
-                )}
-              </Rise>
-            )}
-            <Rise i={6}>
-              <T s={13} lh={19} num c={color.text2} style={{ marginTop: 22 }}>
-                {(r.distanceM / 1000).toFixed(2).replace(".", ",")} km · −{Math.round(r.dropM)} m · {Math.round(r.maxSpeed)} km/h máx. · {r.points} pontos de GPS
-              </T>
-            </Rise>
-          </>
-        ) : (
-          <>
-            <T s={92} lh={92} w="800" ls={-0.06} num style={{ marginTop: 18, marginLeft: -3 }} adjustsFontSizeToFit numberOfLines={1}>
-              {fmt(secs)}
-            </T>
-            <Rise i={3} style={{ flexDirection: "row", gap: 16, marginTop: 22 }}>
-              {[
-                [(r.distanceM / 1000).toFixed(2).replace(".", ","), " km", "Distância"],
-                [`−${Math.round(r.dropM)}`, " m", "Desnível"],
-                [String(Math.round(r.maxSpeed)), " km/h", "Máxima"],
-              ].map(([v, u, l]) => (
-                <View key={l} style={{ flex: 1, gap: 2 }}>
-                  <T s={28} w="800" ls={-0.03} num>
-                    {v}
-                    <T s={14} w="600" c={color.text2}>{u}</T>
-                  </T>
-                  <T s={12} c={color.text2}>{l}</T>
-                </View>
-              ))}
-            </Rise>
-            <Rise i={4}>
-              <T s={13} lh={19} num c={color.text2} style={{ marginTop: 26 }}>
-                {r.points} pontos de GPS. {rec.mode === "descida" ? "Não passaste pela partida e pela meta de nenhuma pista conhecida, por isso não há tempo de pista." : "No modo passeio não se procuram pistas."}
-              </T>
-            </Rise>
-          </>
-        )}
-      </View>
-      <View style={styles.savedButtons}>
-        <Tap onPress={onClose} scaleTo={0.96} style={[styles.btn58, { backgroundColor: color.accent }]}>
-          <T s={17} w="800" c={color.onAccent}>Feito</T>
-        </Tap>
-      </View>
-    </View>
-  );
-}
-
-function Saved({ onClose }: { onClose: () => void }) {
-  const { push } = useNav();
-  const top = useTopInset();
-  const secs = useCountUp(218.5, { duration: 1000, delay: 300 });
-  const grow = useSharedValue(0);
-  useEffect(() => {
-    grow.value = withDelay(1600, withTiming(1, { duration: 600, easing: designEase }));
-  }, [grow]);
-  const enter = useSharedValue(0);
-  useEffect(() => {
-    enter.value = withTiming(1, { duration: 500, easing: designEase });
-  }, [enter]);
-  const modal = useAnimatedStyle(() => ({ opacity: enter.value, transform: [{ translateY: (1 - enter.value) * 64 }] }));
-  const sectors = [
-    ["S1", "−0,8", true],
-    ["S2", "+0,3", false],
-    ["S3", "−1,9", true],
-    ["S4", "+0,4", false],
-  ] as const;
-  return (
-    <Animated.View style={[styles.fill, modal]}>
-      <View style={[styles.closeRow, { top: top + 10 }]}>
-        <Round n="close" label="Fechar" iconSize={16} onPress={onClose} />
-        <Demo />
-      </View>
-
-      <View style={[styles.savedBody, { top: top + 72 }]}>
-        <Rise style={styles.inline12}>
-          <View style={styles.louWrap}>
-            <Lou size={48} />
-          </View>
-          <View style={{ gap: 2, flex: 1 }}>
-            <T s={13} w="700" c={color.accent}>Novo melhor pessoal</T>
-            <T s={14} c={color.support}>“Limpaste as raízes. Finalmente.”</T>
-          </View>
-        </Rise>
-        <Rise i={2}>
-          <T s={30} lh={33} w="800" ls={-0.03} style={{ marginTop: 28 }} accessibilityRole="header">Encontrámos 1 pista</T>
-        </Rise>
-        <Rise i={3} style={[styles.inline, { marginTop: 26 }]}>
-          <DifficultyMark level={route.difficulty} size={12} />
-          <T s={17} w="600">{route.name}</T>
-          <T s={15} c={color.text2}>{route.zone}</T>
-        </Rise>
-        <T s={92} lh={92} w="800" ls={-0.06} num style={{ marginTop: 6, marginLeft: -3 }} adjustsFontSizeToFit numberOfLines={1}>
+          <T s={15} c={color.support} center style={{ marginTop: 4 }}>{louLine(r, nth)}</T>
+        </Animated.View>
+        <T s={88} lh={90} w="800" ls={-0.06} num center style={{ marginTop: 18 }} adjustsFontSizeToFit numberOfLines={1}>
           {fmt(secs)}
         </T>
-        <Animated.View entering={rise(0, 1300)} style={[styles.inline, { alignItems: "baseline", gap: 10, marginTop: 8 }]}>
-          <T s={22} w="800" num c={color.accent}>−2,0 s</T>
-          <T s={15} c={color.support}>do teu melhor</T>
-          <T s={15} num c={color.text2} style={{ marginLeft: "auto" }}>38.º de 412</T>
-        </Animated.View>
-        <View style={{ flexDirection: "row", gap: 6, marginTop: 30 }}>
-          {sectors.map(([s, v, good], i) => (
-            <Animated.View key={s} entering={rise(0, 1480 + i * 80)} style={{ flex: 1, gap: 8 }}>
-              <Grow tint={good ? color.accent : "#38433B"} p={grow} />
-              <T s={12} c={color.text2}>{s}</T>
-              <T s={15} w="700" num c={good ? color.accent : "#A8B2AA"}>{v}</T>
-            </Animated.View>
-          ))}
+        <View style={{ flexDirection: "row", gap: 16, marginTop: 18, alignSelf: "stretch" }}>
+          <Stat value={r.distanceM / 1000} decimals={2} unit=" km" label="Distância" i={0} />
+          <Stat value={r.dropM} prefix="−" unit=" m" label="Desnível" i={1} />
+          <Stat value={r.maxSpeed} unit=" km/h" label="Máxima" i={2} />
         </View>
       </View>
-
-      <Animated.View entering={rise(0, 1800)} style={styles.savedButtons}>
-        <Tap onPress={() => push({ name: "ride", id: "r1" })} scaleTo={0.96} style={[styles.btn58, { backgroundColor: color.accent }]}>
-          <T s={17} w="800" c={color.onAccent}>Ver análise</T>
+      <Animated.View entering={rise(0, 1300)} style={styles.savedButtons}>
+        <Tap onPress={open} scaleTo={0.96} style={[styles.btn58, { backgroundColor: color.accent }]}>
+          <T s={17} w="800" c={color.onAccent}>Ver volta</T>
         </Tap>
-        <Tap onPress={() => push({ name: "share", id: "r1", modal: true })} scaleTo={0.96} style={[styles.btn58, { backgroundColor: color.surface3 }]}>
-          <T s={17} w="600">Partilhar</T>
+        <Tap onPress={close} scaleTo={0.96} style={[styles.btn58, { backgroundColor: color.surface3 }]}>
+          <T s={17} w="600">Fechar</T>
         </Tap>
       </Animated.View>
-    </Animated.View>
+    </View>
   );
 }
 
@@ -491,7 +415,7 @@ export function RecordScreen() {
   const live = rec.phase === "recording" || rec.phase === "paused" || rec.phase === "countdown";
   // A gravar e no fim a barra de baixo sai: o ecrã é todo da gravação.
   useHideTabBar(tab === "record" && stack.length === 0 && (live || saved));
-  if (saved) return rec.real || (rec.last?.runs.length ?? 0) > 0 ? <SavedReal onClose={() => setSaved(false)} /> : <Saved onClose={() => setSaved(false)} />;
+  if (saved) return <Finished onClose={() => setSaved(false)} />;
   if (live) {
     return (
       <Live
@@ -526,6 +450,9 @@ const styles = StyleSheet.create({
   savedBody: { position: "absolute", left: 16, right: 16 },
   louWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.surface, alignItems: "center", justifyContent: "center" },
   error: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: "rgba(242,209,58,0.10)" },
+  burst: { width: 120, height: 120, alignItems: "center", justifyContent: "center" },
+  burstDisc: { width: 96, height: 96, borderRadius: 48, backgroundColor: color.accent, alignItems: "center", justifyContent: "center" },
+  burstRing: { position: "absolute", width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: color.accent },
   savedButtons: { position: "absolute", left: 16, right: 16, bottom: 44, gap: 10 },
   btn58: { height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
 });

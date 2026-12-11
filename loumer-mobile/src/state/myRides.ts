@@ -24,7 +24,9 @@ function loadRuns(): Map<number, Run[]> {
   const rows = db.getAllSync<{ rideId: number; trackId: string; started: number; time: number; sectors: string }>("SELECT rideId, trackId, started, time, sectors FROM ride_runs ORDER BY started");
   for (const r of rows) {
     const list = out.get(r.rideId) ?? [];
-    list.push({ trackId: r.trackId, started: r.started, time: r.time, sectors: JSON.parse(r.sectors) });
+    const sectors: number[] = JSON.parse(r.sectors);
+    // Sem setores = pista associada à mão.
+    list.push({ trackId: r.trackId, started: r.started, time: r.time, sectors, manual: sectors.length === 0 });
     out.set(r.rideId, list);
   }
   return out;
@@ -77,14 +79,21 @@ export function listRides(): MyRide[] {
   return snap;
 }
 
-export function saveRide(s: RideSummary, mode: "descida" | "passeio", _trail: Pt[]) {
-  if (s.rideId === null) return;
+export function saveRide(s: RideSummary, mode: "descida" | "passeio", _trail: Pt[]): number | null {
+  if (s.rideId === null) return null;
   const id = s.rideId;
   insertMeta(id, mode, s.seconds, s.movingSeconds, s.distanceM, s.dropM, s.maxSpeed, s.points);
   db.withTransactionSync(() => {
     db.runSync("DELETE FROM ride_runs WHERE rideId=?", id);
     for (const r of s.runs) db.runSync("INSERT INTO ride_runs (rideId,trackId,started,time,sectors) VALUES (?,?,?,?,?)", id, r.trackId, r.started, r.time, JSON.stringify(r.sectors));
   });
+  notify();
+  return id;
+}
+
+/** Junta uma pista a uma volta já guardada (associação feita por ti). */
+export function addRun(rideId: number, run: Run) {
+  db.runSync("INSERT INTO ride_runs (rideId,trackId,started,time,sectors) VALUES (?,?,?,?,?)", rideId, run.trackId, run.started, run.time, JSON.stringify(run.manual ? [] : run.sectors));
   notify();
 }
 
