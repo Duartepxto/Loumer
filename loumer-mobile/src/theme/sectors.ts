@@ -1,0 +1,15 @@
+/**
+ * Cores dos setores: cada setor tem a sua cor, sempre a mesma (S1 azul-céu, S2 laranja…).
+ * Não dizem se foste rápido ou lento: isso fica para as cores de tempo abaixo.
+ * Verde e roxo ficam de fora porque são as cores dos tempos.
+ */
+export const sectorColors = ["#4FC3F7", "#FF8A3D", "#FF5C8A", "#7B8CFF", "#E9DDB8"];
+export const sectorColor = (i: number) => sectorColors[i % sectorColors.length];
+
+/**
+ * Cores de tempo, como na Fórmula 1 (só na tua volta; o tempo com que comparas fica branco):
+ * - roxo: foste o mais rápido dos dois;
+ * - verde: é o teu melhor pessoal;
+ * - vermelho: não melhoraste.
+ */
+export const timeColor = { best: "#B26BFF", pb: "#3DDC84", slow: "#FF5A5A" } as const;

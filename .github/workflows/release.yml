@@ -1,0 +1,45 @@
+name: Publicar APK
+
+# Ao criar uma tag como v0.2.0, compila a APK e junta-a a uma Release do GitHub.
+# O site de download aponta para a última Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: loumer-mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: loumer-mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo prebuild --platform android --no-install
+      - name: Compilar APK (ARM64)
+        working-directory: loumer-mobile/android
+        run: bash ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=2
+      - name: Dar nome à APK
+        # loumer.apk tem sempre o mesmo nome: o site liga a .../releases/latest/download/loumer.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk loumer.apk
+      - name: Criar a Release com a APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" loumer.apk \
+            --title "Loumer $GITHUB_REF_NAME" \
+            --notes "APK de teste para Android (ARM64), assinada com a chave de debug. O Android pede para permitires instalar apps de fora da Play Store."
