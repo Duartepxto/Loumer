@@ -12,7 +12,8 @@ import Animated, {
   withDelay,
   withTiming,
 } from "react-native-reanimated";
-import { clock, num, rides, today, trackById, week } from "../data/demo";
+import { clock, num, rides, today, trackById, tracks, week } from "../data/demo";
+import { defaultTitle, useRideDetails } from "../state/rideDetails";
 import { skyName, useForecast } from "../data/weather";
 import { useMyRides } from "../state/myRides";
 import { weekStart, whenLabel, type MyRide } from "../state/myRidesShared";
@@ -60,12 +61,18 @@ function realWeek(mine: MyRide[]) {
 function LastMine({ r }: { r: MyRide }) {
   const { push } = useNav();
   const time = useCountUp(r.seconds);
+  const det = useRideDetails(r.id);
+  const track = r.runs[0] ? tracks.find((t) => t.id === r.runs[0].trackId) : undefined;
   return (
     <Animated.View entering={rise(5)}>
       <Tap onPress={() => push({ name: "myRide", id: String(r.id) })} scaleTo={0.98} style={styles.last} accessibilityLabel={`Última gravação, ${clock(r.seconds)}`}>
         <View style={styles.rowBetween}>
           <Txt style={styles.label}>{r.mode === "descida" ? "Última descida" : "Último passeio"}</Txt>
           <Txt tabular style={styles.label2}>{whenLabel(r.started)}{r.demo ? " · Exemplo" : ""}</Txt>
+        </View>
+        <View style={styles.trackLine}>
+          {track && <DifficultyMark level={track.difficulty} />}
+          <Txt style={styles.trackName} numberOfLines={1}>{det.title ?? defaultTitle(r.started, r.mode, track?.name)}</Txt>
         </View>
         <View style={styles.timeRow}>
           <Txt tabular style={styles.bigTime}>{clock(time)}</Txt>

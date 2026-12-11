@@ -17,6 +17,7 @@ import { TrackTile } from "../ui/Trace";
 import { clock, num } from "../data/demo";
 import { rideTrail, useMyRides } from "../state/myRides";
 import { whenLabel, type MyRide } from "../state/myRidesShared";
+import { defaultTitle, useRideDetails } from "../state/rideDetails";
 
 /** Miniatura 64 × 64: mapa real com o traçado na cor da dificuldade. */
 function Thumb({ trackId, tint }: { trackId: string; tint?: string }) {
@@ -111,7 +112,8 @@ function MyRow({ r, i, first }: { r: MyRide; i: number; first: boolean }) {
   const tint = r.mode === "descida" ? color.accent : color.success;
   // Se a gravação passou por pistas conhecidas, o título é a pista (e quantas mais houver).
   const track = r.runs.length ? tracks.find((t) => t.id === r.runs[0].trackId) : undefined;
-  const title = track ? `${track.name}${r.runs.length > 1 ? ` +${r.runs.length - 1}` : ""}` : r.mode === "descida" ? "Descida" : "Passeio";
+  const det = useRideDetails(r.id);
+  const title = det.title ?? (track ? `${track.name}${r.runs.length > 1 ? ` +${r.runs.length - 1}` : ""}` : defaultTitle(r.started, r.mode));
   return (
     <Animated.View entering={rise(i, 150)}>
       <Tap onPress={() => push({ name: "myRide", id: String(r.id) })} scaleTo={0.98} feedback="select" style={[styles.run, !first && kit.lineTop]}>

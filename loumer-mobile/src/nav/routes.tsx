@@ -16,6 +16,7 @@ import { EmailLoginScreen, EntryScreen, GpsPermissionScreen, NoGpsScreen, NoNetw
 import { BikeBuilderScreen } from "../screens/BikeBuilder";
 import { RideScreen } from "../screens/Ride";
 import { MyRideScreen } from "../screens/MyRide";
+import { EditRideScreen } from "../screens/SaveRide";
 import { SetupScreen } from "../screens/Setup";
 import { TrackScreen } from "../screens/Track";
 import type { Route, ScreenName } from "./nav";
@@ -24,6 +25,7 @@ import type { Route, ScreenName } from "./nav";
 export const routes: Partial<Record<ScreenName, (r: Route) => ReactNode>> = {
   ride: (r) => <RideScreen id={r.id ?? "r1"} />,
   myRide: (r) => <MyRideScreen id={Number(r.id)} />,
+  editRide: (r) => <EditRideScreen id={Number(r.id)} />,
   track: (r) => <TrackScreen id={r.id ?? "linha-do-vale"} />,
   setup: (r) => <SetupScreen id={r.id} />,
   garage: (r) => <GarageScreen id={r.id} />,

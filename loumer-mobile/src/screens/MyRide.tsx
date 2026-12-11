@@ -15,6 +15,9 @@ import type { Pt } from "../data/geo";
 import { METERS_PER_UNIT } from "../data/terrain";
 import { sectorColor, timeColor } from "../theme/sectors";
 import { bestOf, whenLabel } from "../state/myRidesShared";
+import { FEELS, defaultTitle, forgetRideDetails, useRideDetails } from "../state/rideDetails";
+import { useGarage } from "../state/garage";
+import { rateUnit } from "../state/setup";
 
 /**
  * Uma gravação tua: o percurso no mapa, os números medidos pelo GPS e,
@@ -102,6 +105,9 @@ export function MyRideScreen({ id }: { id: number }) {
   const ride = all.find((r) => r.id === id);
   const trail = useMemo(() => (ride ? rideTrail(ride.id) : []), [ride]);
   const [confirm, setConfirm] = useState(false);
+  const { push } = useNav();
+  const det = useRideDetails(id);
+  const garage = useGarage();
   if (!ride) {
     return (
       <Page title="Gravação">
@@ -110,6 +116,8 @@ export function MyRideScreen({ id }: { id: number }) {
     );
   }
   const mapW = width - layout.gutter * 2;
+  const firstTrack = ride.runs[0] ? tracks.find((t) => t.id === ride.runs[0].trackId) : undefined;
+  const bike = garage.find((b) => b.id === det.bikeId);
   const stats: [string, string, string][] = [
     [num(ride.distanceM / 1000, 2), " km", "Distância"],
     [`−${Math.round(ride.dropM)}`, " m", "Desnível"],
@@ -117,10 +125,24 @@ export function MyRideScreen({ id }: { id: number }) {
     [ride.seconds > 0 ? num(ride.distanceM / 1000 / (ride.seconds / 3600), 1) : "0", " km/h", "Média"],
   ];
   return (
-    <Page title={ride.mode === "descida" ? "Descida" : "Passeio"} right={ride.demo ? <Demo /> : undefined}>
+    <Page
+      title={ride.mode === "descida" ? "Descida" : "Passeio"}
+      right={
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          {ride.demo && <Demo />}
+          <Tap onPress={() => push({ name: "editRide", id: String(ride.id) })} hitSlop={10} scaleTo={0.94} accessibilityLabel="Editar volta">
+            <T s={15} w="600" c={color.accent}>Editar</T>
+          </Tap>
+        </View>
+      }
+    >
       <View style={{ paddingHorizontal: layout.gutter }}>
         <Animated.View entering={rise(0)}>
-          <T s={14} c={color.text2}>{whenLabel(ride.started)}</T>
+          <T s={26} lh={30} w="800" ls={-0.03}>{det.title ?? defaultTitle(ride.started, ride.mode, firstTrack?.name)}</T>
+          <T s={14} c={color.text2} style={{ marginTop: 4 }}>
+            {[whenLabel(ride.started), bike?.name, det.feel ? FEELS[det.feel - 1] : null, det.private ? "Só tu vês" : null].filter(Boolean).join(" · ")}
+          </T>
+          {det.notes ? <T s={15} lh={22} c={color.support} style={{ marginTop: 10 }}>{det.notes}</T> : null}
           <T s={80} lh={84} w="800" ls={-0.06} num style={{ marginLeft: -3 }} adjustsFontSizeToFit numberOfLines={1}>
             {clock(ride.seconds)}
           </T>
@@ -141,6 +163,21 @@ export function MyRideScreen({ id }: { id: number }) {
             </View>
           ))}
         </Animated.View>
+        {det.setup && (
+          <Animated.View entering={rise(3)} style={styles.setup}>
+            <T s={13} w="600" c={color.text2}>Setup nesta volta{bike ? ` · ${bike.name}` : ""}</T>
+            {[
+              ["Pneus", `${det.setup.frontPsi} psi frente · ${det.setup.rearPsi} psi trás`],
+              ["Forqueta", `${det.setup.forkRate} ${rateUnit("fork", det.setup.forkSpring)} · SAG ${det.setup.forkSag} % · ret. ${det.setup.forkRebound} · comp. ${det.setup.forkComp}`],
+              ["Amortecedor", `${det.setup.shockRate} ${rateUnit("shock", det.setup.shockSpring)} · SAG ${det.setup.shockSag} % · ret. ${det.setup.shockRebound} · comp. ${det.setup.shockComp}`],
+            ].map(([k, v]) => (
+              <View key={k} style={{ flexDirection: "row", gap: 10, paddingVertical: 6 }}>
+                <T s={14} c={color.text2} style={{ width: 96 }}>{k}</T>
+                <T s={14} w="600" num style={{ flex: 1 }}>{v}</T>
+              </View>
+            ))}
+          </Animated.View>
+        )}
         <Animated.View entering={rise(3)} style={{ marginTop: 30 }}>
           {ride.runs.length > 0 ? (
             <View style={{ gap: 22 }}>
@@ -160,6 +197,7 @@ export function MyRideScreen({ id }: { id: number }) {
           onPress={() => {
             if (!confirm) return setConfirm(true);
             deleteRide(ride.id);
+            forgetRideDetails(ride.id);
             pop();
           }}
           scaleTo={0.97}
@@ -175,6 +213,7 @@ export function MyRideScreen({ id }: { id: number }) {
 }
 
 const styles = StyleSheet.create({
+  setup: { marginTop: 24, padding: 14, borderRadius: 16, backgroundColor: color.surface, gap: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 18, marginTop: 22 },
   cell: { width: "50%", gap: 2 },
   row: { flexDirection: "row", alignItems: "center", gap: 10 },

@@ -18,7 +18,8 @@ import { smoothPath } from "../data/geo";
 import { usePosition } from "../state/position";
 import { useHideTabBar, useNav } from "../nav/nav";
 import { useRecording } from "../state/recording";
-import { useMyRides } from "../state/myRides";
+import { deleteRide, useMyRides } from "../state/myRides";
+import { RideForm } from "./SaveRide";
 import { weekStart } from "../state/myRidesShared";
 import { haptic } from "../theme/haptics";
 import { designEase, rise } from "../theme/motion";
@@ -341,6 +342,8 @@ function Finished({ onClose }: { onClose: () => void }) {
   const mine = useMyRides();
   const r = rec.last;
   const secs = useCountUp(r?.seconds ?? 0, { duration: 1100, delay: 500 });
+  const [form, setForm] = useState(false);
+  const [discard, setDiscard] = useState(false);
   if (!r) return null;
   const empty = r.points < 2;
   const week = weekStart();
@@ -350,6 +353,18 @@ function Finished({ onClose }: { onClose: () => void }) {
     onClose();
     if (r.rideId !== null) push({ name: "myRide", id: String(r.rideId) });
   };
+  if (form && r.rideId !== null) {
+    return (
+      <View style={[styles.fill, { paddingTop: top + 64 }]}>
+        <View style={[styles.closeRow, { top: top + 10 }]}>
+          <Round n="back" label="Voltar" iconSize={18} onPress={() => setForm(false)} />
+          <T s={17} w="700">Guardar volta</T>
+          {r.real ? <View style={{ width: 44 }} /> : <Demo />}
+        </View>
+        <RideForm rideId={r.rideId} onDone={open} />
+      </View>
+    );
+  }
   if (empty) {
     return (
       <View style={styles.fill}>
@@ -397,11 +412,19 @@ function Finished({ onClose }: { onClose: () => void }) {
         </View>
       </View>
       <Animated.View entering={rise(0, 1300)} style={styles.savedButtons}>
-        <Tap onPress={open} scaleTo={0.96} style={[styles.btn58, { backgroundColor: color.accent }]}>
-          <T s={17} w="800" c={color.onAccent}>Ver volta</T>
+        <Tap onPress={() => (r.rideId !== null ? setForm(true) : close())} scaleTo={0.96} style={[styles.btn58, { backgroundColor: color.accent }]}>
+          <T s={17} w="800" c={color.onAccent}>Dar nome e guardar</T>
         </Tap>
-        <Tap onPress={close} scaleTo={0.96} style={[styles.btn58, { backgroundColor: color.surface3 }]}>
-          <T s={17} w="600">Fechar</T>
+        <Tap
+          onPress={() => {
+            if (!discard) return setDiscard(true);
+            if (r.rideId !== null) deleteRide(r.rideId);
+            close();
+          }}
+          scaleTo={0.96}
+          style={[styles.btn58, { backgroundColor: discard ? "rgba(230,90,70,0.16)" : color.surface3 }]}
+        >
+          <T s={17} w="600" c={discard ? "#F08A78" : color.text}>{discard ? "Toca outra vez para descartar" : "Descartar"}</T>
         </Tap>
       </Animated.View>
     </View>

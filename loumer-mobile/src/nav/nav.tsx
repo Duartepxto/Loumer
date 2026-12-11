@@ -29,6 +29,7 @@ export type ScreenName =
   | "rider"
   | "friends"
   | "garage"
+  | "editRide"
   | "addBike"
   | "achievement"
   | "weather"
