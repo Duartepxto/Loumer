@@ -130,6 +130,9 @@ export function MyRideScreen({ id }: { id: number }) {
       right={
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           {ride.demo && <Demo />}
+          <Tap onPress={() => push({ name: "share", id: `my:${ride.id}`, modal: true })} hitSlop={10} scaleTo={0.94} accessibilityLabel="Partilhar volta">
+            <T s={15} w="600" c={color.accent}>Partilhar</T>
+          </Tap>
           <Tap onPress={() => push({ name: "editRide", id: String(ride.id) })} hitSlop={10} scaleTo={0.94} accessibilityLabel="Editar volta">
             <T s={15} w="600" c={color.accent}>Editar</T>
           </Tap>

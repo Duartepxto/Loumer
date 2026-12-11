@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Image, Share, StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeIn, FadeOut, SlideInDown, ZoomIn, useAnimatedProps, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -7,7 +7,13 @@ import { useHideTabBar, useNav } from "../nav/nav";
 import { designEase, rise } from "../theme/motion";
 import { color } from "../theme/tokens";
 import { Wordmark } from "../ui/Brand";
-import { Pill, Seg } from "../ui/Design";
+import { BigButton, Pill, Seg } from "../ui/Design";
+import { clock, num, rides, trackById, tracks } from "../data/demo";
+import type { Pt } from "../data/geo";
+import { timeColor } from "../theme/sectors";
+import { rideTrail, useMyRides } from "../state/myRides";
+import { whenLabel } from "../state/myRidesShared";
+import { defaultTitle, useRideDetails } from "../state/rideDetails";
 import { Demo, Ico, ModalTop, T, Toast, fillImg } from "../ui/Kit";
 import { Lou } from "../ui/Lou";
 import { MorphButton, type MorphState } from "../ui/Morph";
@@ -132,38 +138,95 @@ export function ReportScreen() {
 }
 
 const APath = Animated.createAnimatedComponent(Path);
-const ROUTE = "M60 20 C90 50 70 80 110 100 S160 120 150 150 S180 180 210 190";
-function Route({ under, top }: { under: string; top: string }) {
+/** O percurso a desenhar-se no cartão, ajustado à caixa (a partir dos pontos reais da volta). */
+function Route({ points, under, top }: { points: Pt[]; under: string; top: string }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withDelay(400, withTiming(1, { duration: 1200, easing: designEase }));
   }, [p]);
-  const props = useAnimatedProps(() => ({ strokeDashoffset: 300 * (1 - p.value) }));
+  const d = useMemo(() => {
+    if (points.length < 2) return "";
+    const xs = points.map((q) => q[0]);
+    const ys = points.map((q) => q[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const k = Math.min(220 / (x1 - x0 || 1), 170 / (y1 - y0 || 1));
+    const ox = (264 - (x1 - x0) * k) / 2;
+    const oy = (200 - (y1 - y0) * k) / 2;
+    return points.map((q, i) => `${i ? "L" : "M"}${(ox + (q[0] - x0) * k).toFixed(1)} ${(oy + (q[1] - y0) * k).toFixed(1)}`).join(" ");
+  }, [points]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: 1200 * (1 - p.value) }));
+  if (!d) return null;
   return (
     <Svg width={264} height={200} viewBox="0 0 264 200" fill="none" style={{ position: "absolute", left: 0, top: 60 }}>
-      <APath d={ROUTE} stroke={under} strokeWidth={9} strokeLinecap="round" strokeDasharray="300 300" animatedProps={props} />
-      <APath d={ROUTE} stroke={top} strokeWidth={4.5} strokeLinecap="round" strokeDasharray="300 300" animatedProps={props} />
+      <APath d={d} stroke={under} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1200 1200" animatedProps={props} />
+      <APath d={d} stroke={top} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1200 1200" animatedProps={props} />
     </Svg>
   );
 }
 
-/** Cartão para partilhar uma descida: fundo foto, mapa ou liso. Os destinos são simulados. */
-export function ShareScreen() {
+type Card = { title: string; place: string; time: string; badge?: string; stats: string; points: Pt[]; example: boolean };
+
+/** O que vai no cartão: uma volta tua gravada ("my:12"), uma descida de exemplo ("r1") ou a mais recente. */
+function useCard(id: string | undefined): Card | null {
+  const mine = useMyRides();
+  const detId = id?.startsWith("my:") ? Number(id.slice(3)) : -1;
+  const det = useRideDetails(detId);
+  if (id?.startsWith("my:")) {
+    const r = mine.find((x) => x.id === detId);
+    if (!r) return null;
+    const run = r.runs.filter((x) => !x.manual).sort((a, b) => a.time - b.time)[0];
+    const t = run ? tracks.find((x) => x.id === run.trackId) : undefined;
+    return {
+      title: det.title ?? defaultTitle(r.started, r.mode, t?.name),
+      place: t ? `${t.name} · ${t.zone}` : whenLabel(r.started),
+      time: run ? clock(run.time, true) : clock(r.seconds),
+      stats: `${num(r.distanceM / 1000, 1)} km · −${Math.round(r.dropM)} m · ${Math.round(r.maxSpeed)} km/h`,
+      points: rideTrail(r.id),
+      example: r.demo,
+    };
+  }
+  // Um id de pista partilha a tua melhor descida nela.
+  const onTrack = rides.filter((x) => x.trackId === id).sort((a, b) => (a.trackTime ?? 1e9) - (b.trackTime ?? 1e9))[0];
+  const r = rides.find((x) => x.id === id) ?? onTrack ?? rides[0];
+  const t = trackById(r.trackId ?? "");
+  return {
+    title: t.name,
+    place: `${t.name} · ${t.zone}`,
+    time: clock(r.trackTime ?? r.totalTime, true),
+    badge: r.deltaBest === null ? "Primeira vez" : r.pr ? `−${num(Math.abs(r.deltaBest))} s melhor pessoal` : undefined,
+    stats: `${num(r.distanceKm, 1)} km · −${r.dropM} m · ${Math.round(r.maxSpeed)} km/h`,
+    points: r.points,
+    example: true,
+  };
+}
+
+/** Cartão para partilhar uma volta: fundo foto, mapa ou liso, com o percurso e o tempo. */
+export function ShareScreen({ id }: { id?: string }) {
   useHideTabBar(true);
   const top = useTopInset();
+  const card = useCard(id);
   const [bg, setBg] = useState<"foto" | "mapa" | "liso">("foto");
-  const [saved, setSaved] = useState(false);
   const [toast, setToast] = useState("");
   const t = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(t.current), []);
+  if (!card) return null;
   const plain = bg === "liso";
   const fg = plain ? color.onAccent : color.text;
-  const targets = [
-    { name: "Stories", icon: "◎", msg: "A abrir as Stories…" },
-    { name: "Mensagens", icon: "✉", msg: "A abrir as mensagens…" },
-    { name: saved ? "Guardado" : "Guardar", icon: saved ? "✓" : "↓", msg: "Guardado nas fotos" },
-    { name: "Mais", icon: "···", msg: "A abrir a folha de partilha…" },
-  ];
+  const say = (msg: string) => {
+    clearTimeout(t.current);
+    setToast(msg);
+    t.current = setTimeout(() => setToast(""), 2000);
+  };
+  // A folha de partilha do telemóvel com o texto da volta (WhatsApp, Mensagens, Instagram…).
+  const share = async () => {
+    const text = [`${card.title} — ${card.time}`, card.badge, card.stats, "Gravado com o Loumer"].filter(Boolean).join("\n");
+    try {
+      const res = await Share.share({ message: text, title: card.title });
+      if (res.action === Share.sharedAction) say("Partilhado");
+    } catch {
+      say("Não deu para abrir a partilha");
+    }
+  };
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
       <ModalTop />
@@ -175,47 +238,22 @@ export function ShareScreen() {
               <LinearGradient colors={["rgba(11,15,12,0.1)", "rgba(11,15,12,0)", "rgba(11,15,12,0.85)"]} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
             </Animated.View>
           )}
-          <Route key={bg} under={plain ? color.accent : color.bg} top={plain ? color.onAccent : color.text} />
+          <Route key={bg} points={card.points} under={plain ? color.accent : color.bg} top={plain ? color.onAccent : color.text} />
           <View style={{ position: "absolute", left: 18, top: 18, flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Wordmark size={20} tint={plain ? color.onAccent : color.accent} text={fg} />
           </View>
           <View style={{ position: "absolute", left: 18, right: 18, bottom: 20 }}>
-            <T s={13} w="600" c={fg} style={{ opacity: 0.8 }}>Linha do Vale · Sameiro</T>
-            <T s={58} lh={58} w="800" ls={-0.05} num c={fg}>3:38,5</T>
-            <View style={{ flexDirection: "row", gap: 12, marginTop: 8 }}>
-              <T s={13} w="700" num c={plain ? color.onAccent : color.accent}>−2,0 s melhor pessoal</T>
-              <T s={13} w="700" num c={fg} style={{ opacity: 0.8 }}>38.º</T>
-            </View>
+            <T s={13} w="600" c={fg} style={{ opacity: 0.8 }} numberOfLines={1}>{card.title === card.place.split(" · ")[0] ? card.place : `${card.title} · ${card.place}`}</T>
+            <T s={58} lh={58} w="800" ls={-0.05} num c={fg} adjustsFontSizeToFit numberOfLines={1}>{card.time}</T>
+            {card.badge && <T s={13} w="700" num c={plain ? color.onAccent : timeColor.pb} style={{ marginTop: 6 }}>{card.badge}</T>}
+            <T s={13} w="600" num c={fg} style={{ opacity: 0.8, marginTop: 4 }}>{card.stats}</T>
           </View>
         </Animated.View>
       </View>
-      <Animated.View entering={rise(1)} style={{ position: "absolute", left: 16, right: 16, bottom: 44, gap: 20 }}>
+      <Animated.View entering={rise(1)} style={{ position: "absolute", left: 16, right: 16, bottom: 44, gap: 16 }}>
         <Seg value={bg} onChange={setBg} bg={color.surface} options={[{ value: "foto", label: "Foto" }, { value: "mapa", label: "Mapa" }, { value: "liso", label: "Liso" }]} />
-        <View style={{ flexDirection: "row" }}>
-          {targets.map((x, k) => (
-            <Tap
-              key={k}
-              onPress={() => {
-                clearTimeout(t.current);
-                if (k === 2) setSaved(true);
-                setToast("");
-                setTimeout(() => setToast(x.msg), 20);
-                t.current = setTimeout(() => {
-                  setToast("");
-                  setSaved(false);
-                }, 2100);
-              }}
-              scaleTo={0.9}
-              accessibilityLabel={x.name}
-              style={{ flex: 1, alignItems: "center", gap: 8 }}
-            >
-              <View style={[styles.target, k === 2 && saved && { backgroundColor: color.accent }]}>
-                <T s={20} w="700" c={k === 2 && saved ? color.onAccent : color.text}>{x.icon}</T>
-              </View>
-              <T s={12} w="600" c={color.support}>{x.name}</T>
-            </Tap>
-          ))}
-        </View>
+        <BigButton label="Partilhar" height={56} onPress={() => void share()} />
+        <T s={12} lh={17} c={color.text2} center>Por agora partilha o texto da volta. Partilhar o cartão como imagem precisa de dois pacotes novos.</T>
       </Animated.View>
       {!!toast && <Toast text={toast} top={top + 10} />}
     </View>
@@ -230,5 +268,4 @@ const styles = StyleSheet.create({
   photo: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 18, height: 52 },
   x: { width: 36, height: 36, borderRadius: 18, backgroundColor: color.surface3, alignItems: "center", justifyContent: "center" },
   card: { width: 264, height: 470, borderRadius: 22, overflow: "hidden" },
-  target: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.surface3, alignItems: "center", justifyContent: "center" },
 });

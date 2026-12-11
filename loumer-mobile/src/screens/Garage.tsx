@@ -122,7 +122,7 @@ export function GarageScreen({ id }: { id?: string }) {
       </Page>
       <View pointerEvents="box-none" style={[styles.top, { top: top + 10 }]}>
         <Round n="back" label="Voltar" iconSize={20} onPress={pop} />
-        <Round n="share" label="Partilhar" onPress={() => push({ name: "share", id: "bike", modal: true })} />
+        <View />
       </View>
     </View>
   );
