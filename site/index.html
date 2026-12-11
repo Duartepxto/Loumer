@@ -3,101 +3,530 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loumer — descidas de downhill e enduro</title>
-<meta name="description" content="App Android para gravar descidas de downhill e enduro, com tempos por setor e comparação com os amigos. Projeto de portfólio.">
-<link rel="icon" href="icon.png">
+<title>Loumer · descidas de downhill e enduro</title>
+<meta name="description" content="Grava a descida com o telemóvel no bolso. A Loumer encontra a pista, separa os setores e mostra onde ganhaste tempo. App Android, projeto de portfólio.">
+<meta name="theme-color" content="#070907">
+<link rel="icon" href="logo.svg">
 <style>
-  :root { --bg:#0B0F0C; --surface:#141A16; --line:#1E2620; --text:#EEF0E8; --text2:#8C978E; --accent:#F2D13A; --pb:#3DDC84; --best:#B26BFF; --slow:#FF5A5A; }
-  * { box-sizing:border-box; margin:0; }
-  body { background:var(--bg); color:var(--text); font:16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased; }
-  main { max-width:960px; margin:0 auto; padding:28px 22px 60px; }
-  header { display:flex; align-items:center; gap:12px; }
-  header img { width:40px; height:40px; border-radius:10px; }
-  header b { font-size:20px; font-style:italic; font-weight:800; letter-spacing:-.02em; }
-  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; padding:72px 0 56px; }
-  h1 { font-size:clamp(40px,7vw,68px); line-height:1; font-weight:800; letter-spacing:-.045em; }
-  h1 em { color:var(--accent); font-style:italic; }
-  .lead { color:var(--text2); font-size:18px; margin-top:18px; max-width:30em; }
-  .cta { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; align-items:center; }
-  .btn { display:inline-flex; align-items:center; gap:10px; height:56px; padding:0 26px; border-radius:28px; background:var(--accent); color:#0B0F0C; font-weight:800; font-size:17px; text-decoration:none; transition:transform .15s; }
-  .btn:hover { transform:translateY(-1px); }
-  .btn:active { transform:scale(.97); }
-  .ghost { color:var(--text); font-weight:600; text-decoration:none; padding:0 6px; }
-  .note { color:var(--text2); font-size:13px; margin-top:12px; }
-  /* Cartão de tempos: o que a app mostra no fim de uma descida. */
-  .card { background:var(--surface); border-radius:24px; padding:22px; border:1px solid var(--line); }
-  .card small { color:var(--text2); font-size:13px; }
-  .time { font-size:64px; font-weight:800; letter-spacing:-.05em; line-height:1.05; font-variant-numeric:tabular-nums; }
-  .pb { color:var(--pb); font-weight:700; font-size:14px; }
-  .sectors { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:20px; }
-  .sectors div { font-variant-numeric:tabular-nums; font-weight:700; }
-  .sectors i { display:block; height:4px; border-radius:2px; margin-bottom:8px; }
-  .sectors span { display:block; color:var(--text2); font-size:12px; font-weight:500; }
-  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-  .feat { background:var(--surface); border-radius:20px; padding:20px; border:1px solid var(--line); }
-  .feat h3 { font-size:17px; margin-bottom:6px; }
-  .feat p { color:var(--text2); font-size:15px; }
-  h2 { font-size:28px; letter-spacing:-.03em; margin:56px 0 18px; }
-  ol { color:var(--text2); padding-left:20px; }
-  ol li { margin:6px 0; }
-  ol b { color:var(--text); }
-  footer { color:var(--text2); font-size:13px; border-top:1px solid var(--line); margin-top:56px; padding-top:20px; display:flex; flex-wrap:wrap; gap:8px 18px; }
-  footer a { color:var(--text2); }
-  @media (max-width:760px) { .hero { grid-template-columns:1fr; padding:44px 0 36px; } .grid { grid-template-columns:1fr; } }
+@font-face { font-family: "Chakra"; src: url("chakra.ttf") format("truetype"); font-weight: 700; font-style: italic; font-display: swap; }
+:root {
+  --bg: #070907; --surface: #0E120F; --line: rgba(238,240,232,.08); --line2: rgba(238,240,232,.14);
+  --text: #EEF0E8; --text2: #8C978E; --text3: #555E57; --accent: #F2D13A;
+  --green: #3DDC84; --blue: #4EA8FF; --red: #FF5A5A; --pro: #B98CFF;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font: 17px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+.wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+.mono { font-family: var(--mono); }
+h1, h2, h3 { letter-spacing: -.035em; line-height: 1.04; font-weight: 750; }
+h2 { font-size: clamp(34px, 5vw, 56px); }
+.muted { color: var(--text2); }
+
+/* ---------- Barra de cima: cápsula que flutua ---------- */
+.nav { position: fixed; z-index: 50; top: 14px; left: 50%; translate: -50% 0; width: min(1120px, 100% - 24px); height: 60px; padding: 0 10px 0 18px; display: flex; align-items: center; justify-content: space-between; border-radius: 30px; border: 1px solid transparent; transition: background .4s, border-color .4s, backdrop-filter .4s; }
+.nav.on { background: rgba(10,13,11,.72); border-color: var(--line); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+.word { display: inline-flex; align-items: flex-end; text-decoration: none; }
+.word img { width: 30px; height: 30px; }
+.word span { font: 700 italic 26px/1 "Chakra", system-ui; letter-spacing: -.02em; margin-left: -3px; margin-bottom: 1px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 26px; font-weight: 700; font-size: 16px; text-decoration: none; transition: transform .25s var(--ease), background .25s, box-shadow .25s; white-space: nowrap; }
+.btn:active { transform: scale(.96); }
+.btn.solid { background: var(--accent); color: #0B0F0C; box-shadow: 0 0 0 0 rgba(242,209,58,.0); }
+.btn.solid:hover { transform: translateY(-2px); box-shadow: 0 10px 40px -8px rgba(242,209,58,.45); }
+.btn.ghost { background: rgba(238,240,232,.06); border: 1px solid var(--line2); color: var(--text); }
+.btn.ghost:hover { background: rgba(238,240,232,.1); }
+.btn.small { height: 40px; padding: 0 18px; font-size: 14px; }
+
+/* ---------- Topo ---------- */
+.hero { position: relative; min-height: 100svh; padding: 150px 0 0; text-align: center; overflow: hidden; }
+#topo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; -webkit-mask-image: radial-gradient(ellipse 95% 80% at 50% 35%, #000 35%, transparent 80%); mask-image: radial-gradient(ellipse 95% 80% at 50% 35%, #000 35%, transparent 80%); }
+.hero .wrap { position: relative; }
+.hero h1 { font-size: clamp(46px, 8.4vw, 104px); margin: 22px auto 0; max-width: 11ch; }
+.hero h1 em { font: 700 italic 1em/1 "Chakra", system-ui; letter-spacing: -.02em; color: var(--accent); }
+.hero p.lead { font-size: clamp(17px, 2vw, 20px); color: var(--text2); max-width: 36em; margin: 26px auto 0; }
+.cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+.note { font: 12px/1.6 var(--mono); color: var(--text3); margin-top: 18px; }
+
+/* Três telemóveis: o do meio sobe, os outros abrem para os lados com o scroll */
+.phones { position: relative; height: clamp(520px, 64vw, 760px); margin-top: 70px; perspective: 1600px; }
+.phone { position: absolute; left: 50%; top: 0; width: clamp(220px, 25vw, 300px); aspect-ratio: 390/844; border-radius: 44px; padding: 9px; background: linear-gradient(160deg, #2a2f2b, #121512 40%, #1b1f1c); box-shadow: 0 0 0 1px rgba(255,255,255,.07) inset, 0 40px 120px -20px rgba(0,0,0,.9), 0 0 0 1px #000; translate: -50% 0; will-change: transform; }
+.phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 36px; background: #0B0F0C; }
+.phone::after { content: ""; position: absolute; top: 20px; left: 50%; translate: -50% 0; width: 28%; height: 22px; border-radius: 12px; background: #000; }
+.phone.mid { z-index: 3; }
+.phone.l, .phone.r { z-index: 2; filter: brightness(.7); }
+.glow { position: absolute; left: 50%; top: 18%; width: 70%; height: 60%; translate: -50% 0; background: radial-gradient(closest-side, rgba(242,209,58,.16), transparent); filter: blur(30px); pointer-events: none; }
+
+/* ---------- Faixa de pistas que corre ---------- */
+.marquee { border-block: 1px solid var(--line); padding: 22px 0; overflow: hidden; margin-top: 40px; }
+.marquee div { display: flex; gap: 56px; width: max-content; animation: run 38s linear infinite; }
+.marquee span { display: inline-flex; align-items: center; gap: 12px; font: 600 15px var(--mono); color: var(--text2); letter-spacing: .04em; white-space: nowrap; }
+.marquee svg { width: 14px; height: 14px; }
+@keyframes run { to { transform: translateX(-50%); } }
+
+/* ---------- Frase que se acende palavra a palavra ---------- */
+.statement { padding: 180px 0; }
+.statement p { font-size: clamp(30px, 4.4vw, 54px); line-height: 1.16; font-weight: 700; letter-spacing: -.035em; max-width: 21ch; }
+.statement .w { color: var(--text3); transition: color .35s; }
+.statement .w.lit { color: var(--text); }
+.statement .w.hl.lit { color: var(--accent); }
+
+/* ---------- Do topo à análise: telemóvel fixo e passos ---------- */
+.flow { padding: 40px 0 120px; }
+.flow-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 70px; }
+.flow-steps { display: flex; flex-direction: column; }
+.step { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; opacity: .25; transition: opacity .5s; }
+.step.on { opacity: 1; }
+.step .num { font: 500 13px var(--mono); color: var(--accent); }
+.step h3 { font-size: clamp(28px, 3.4vw, 40px); margin: 14px 0 16px; }
+.step p { color: var(--text2); max-width: 26em; font-size: 18px; }
+.step kbd { font: 500 13px var(--mono); padding: 3px 8px; border-radius: 6px; background: rgba(238,240,232,.08); border: 1px solid var(--line2); color: var(--text); }
+.flow-stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; justify-content: center; }
+.flow-stage .phone { position: relative; left: auto; translate: none; width: clamp(240px, 24vw, 310px); }
+.flow-stage .phone img { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); opacity: 0; transform: scale(1.04); transition: opacity .6s var(--ease), transform .8s var(--ease); }
+.flow-stage .phone img.on { opacity: 1; transform: none; }
+.step-shot { display: none; }
+.bar { position: absolute; left: 50%; bottom: 7vh; translate: -50% 0; display: flex; gap: 6px; }
+.bar i { width: 34px; height: 3px; border-radius: 2px; background: var(--line2); overflow: hidden; position: relative; }
+.bar i::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; }
+
+/* ---------- Grelha de cartões ---------- */
+.bento-head { padding-top: 60px; }
+.bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 56px; }
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 28px; overflow: hidden; min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; transition: border-color .4s; }
+.card:hover { border-color: var(--line2); }
+.card h3 { font-size: 22px; margin-bottom: 8px; letter-spacing: -.02em; }
+.card p { color: var(--text2); font-size: 15px; max-width: 28em; }
+.card .art { flex: 1; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; min-height: 150px; }
+.c4 { grid-column: span 4; } .c3 { grid-column: span 3; } .c2 { grid-column: span 2; }
+.shot-card { padding-bottom: 0; flex-direction: row; align-items: stretch; gap: 28px; }
+.shot-card .txt { padding-bottom: 28px; display: flex; flex-direction: column; justify-content: flex-end; flex: 1; }
+.shot-card .crop { width: 46%; max-width: 300px; align-self: flex-end; border-radius: 26px 26px 0 0; overflow: hidden; border: 1px solid var(--line2); border-bottom: 0; transform: translateY(30px); transition: transform .8s var(--ease); }
+.shot-card:hover .crop { transform: translateY(8px); }
+.shot-card .crop img { width: 100%; aspect-ratio: 390/600; object-fit: cover; object-position: top; }
+
+/* Fantasma: dois pontos a descer o mesmo traçado */
+.ghost-svg { width: 100%; max-width: 360px; height: 170px; overflow: visible; }
+.ghost-svg .trail { fill: none; stroke: rgba(238,240,232,.12); stroke-width: 5; stroke-linecap: round; }
+.ghost-svg .lead-line { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.tag { font: 600 11px var(--mono); letter-spacing: .06em; }
+
+/* Dificuldades */
+.marks { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.marks .pill { height: 46px; min-width: 46px; padding: 0 14px; border-radius: 23px; display: grid; place-items: center; background: rgba(238,240,232,.06); border: 1px solid var(--line2); transform: translateY(20px); opacity: 0; transition: transform .7s var(--ease), opacity .7s, background .3s; }
+.marks .pill svg { width: 16px; height: 16px; }
+.marks .pill.wide svg { width: 30px; }
+.in .marks .pill { transform: none; opacity: 1; }
+.marks .pill.sel { background: rgba(238,240,232,.9); }
+
+/* Setores: portas que se acendem */
+.gates { width: 100%; max-width: 420px; height: 120px; overflow: visible; }
+
+/* Privado */
+.vault { position: relative; width: 120px; height: 120px; display: grid; place-items: center; }
+.vault::before, .vault::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(242,209,58,.35); animation: ping 3s var(--ease) infinite; }
+.vault::after { animation-delay: 1.5s; }
+@keyframes ping { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.vault svg { width: 46px; height: 46px; }
+
+/* ---------- Instalar ---------- */
+.install { padding: 150px 0 40px; }
+.steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 50px; counter-reset: s; }
+.steps3 div { border-top: 1px solid var(--line2); padding-top: 22px; }
+.steps3 b { display: block; font-size: 19px; margin: 12px 0 6px; letter-spacing: -.02em; }
+.steps3 p { color: var(--text2); font-size: 15px; }
+
+/* ---------- Final ---------- */
+.final { position: relative; text-align: center; padding: 200px 0 180px; overflow: hidden; }
+.final h2 { font-size: clamp(44px, 7.5vw, 96px); max-width: 12ch; margin: 0 auto; }
+.final .mark { width: 92px; height: 92px; margin: 0 auto 36px; filter: drop-shadow(0 0 40px rgba(242,209,58,.45)); }
+.final .mark path { transform-box: fill-box; }
+.final.in .mark .stem { animation: drop 1s var(--ease) both; }
+.final.in .mark .foot { animation: slide 1s .25s var(--ease) both; }
+@keyframes drop { from { transform: translate(14px,-40px); opacity: 0; } }
+@keyframes slide { from { transform: translateX(-40px); opacity: 0; } }
+.final::before { content: ""; position: absolute; left: 50%; top: 30%; width: 900px; height: 600px; translate: -50% 0; background: radial-gradient(closest-side, rgba(242,209,58,.10), transparent); pointer-events: none; }
+
+footer { border-top: 1px solid var(--line); padding: 30px 0 44px; color: var(--text3); font-size: 13px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 28px; }
+footer a { color: var(--text2); text-decoration: none; }
+footer a:hover { color: var(--text); }
+
+/* Entradas suaves */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+.d1 { transition-delay: .08s; } .d2 { transition-delay: .16s; } .d3 { transition-delay: .24s; }
+
+@media (max-width: 860px) {
+  .flow-grid { grid-template-columns: 1fr; gap: 0; margin-top: 30px; }
+  .flow-stage { display: none; }
+  .step { min-height: 0; opacity: 1; padding: 48px 0; }
+  .step-shot { display: block; width: 72%; max-width: 280px; margin: 30px auto 0; border-radius: 30px; border: 1px solid var(--line2); box-shadow: 0 30px 80px -20px #000; }
+  .shot-card { flex-direction: column; gap: 0; }
+  .shot-card .txt { padding-bottom: 24px; }
+  .shot-card .crop { width: 78%; align-self: center; transform: translateY(20px); }
+  .bento { grid-template-columns: 1fr; }
+  .c4, .c3, .c2 { grid-column: auto; }
+  .steps3 { grid-template-columns: 1fr; }
+  .statement { padding: 120px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal, .marks .pill { opacity: 1; transform: none; }
+}
 </style>
 </head>
 <body>
-<main>
-  <header><img src="icon.png" alt=""><b>Loumer</b></header>
 
-  <section class="hero">
-    <div>
-      <h1>Grava a descida.<br><em>Vê onde perdes tempo.</em></h1>
-      <p class="lead">App Android para downhill e enduro. Desces com o telemóvel no bolso e, no fim, a app reconhece a pista, mede cada setor e compara com o teu melhor e com os teus amigos.</p>
-      <div class="cta">
-        <a class="btn" id="download" href="https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-          Descarregar APK
-        </a>
-        <a class="ghost" href="https://github.com/Duartepxto/Loumer">Código no GitHub →</a>
-      </div>
-      <p class="note">Só para Android. Versão de teste, fora da Play Store.</p>
+<nav class="nav" id="nav">
+  <a class="word" href="#" aria-label="Loumer, início"><img src="logo.svg" alt=""><span>oumer</span></a>
+  <a class="btn solid small" href="https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk">Descarregar</a>
+</nav>
+
+<header class="hero">
+  <svg id="topo" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div class="eyebrow reveal">Downhill e enduro · Android</div>
+    <h1 class="reveal d1">Desce. <em>Nós contamos.</em></h1>
+    <p class="lead reveal d2">Guardas o telemóvel no bolso e desces. No fim, a Loumer encontra a pista, separa os setores e mostra onde ganhaste tempo e onde o perdeste.</p>
+    <div class="cta reveal d3">
+      <a class="btn solid" href="https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        Descarregar APK
+      </a>
+      <a class="btn ghost" href="#como">Ver como funciona</a>
     </div>
-    <div class="card" aria-label="Exemplo de uma descida analisada">
-      <small>Linha do Vale · tempo na pista · exemplo</small>
-      <div class="time">3:38,5</div>
-      <div class="pb">−3,9 s melhor pessoal</div>
-      <div class="sectors">
-        <div><i style="background:#4FC3F7"></i><span>S1</span><b style="color:var(--best)">0:47,4</b></div>
-        <div><i style="background:#FF8A3D"></i><span>S2</span><b style="color:var(--pb)">0:58,2</b></div>
-        <div><i style="background:#FF5C8A"></i><span>S3</span><b style="color:var(--pb)">1:00,4</b></div>
-        <div><i style="background:#7B8CFF"></i><span>S4</span><b style="color:var(--slow)">0:52,5</b></div>
+    <p class="note reveal d3">Versão de teste para Android · grátis · projeto de portfólio</p>
+
+    <div class="phones" id="phones">
+      <div class="glow"></div>
+      <div class="phone l"><img src="shots/explore.webp" alt="Ecrã Explorar: mapa com as pistas e filtros por dificuldade" loading="lazy"></div>
+      <div class="phone r"><img src="shots/track.webp" alt="Página da pista com os setores marcados no mapa" loading="lazy"></div>
+      <div class="phone mid"><img src="shots/home.webp" alt="Ecrã Início: tempo na serra e as descidas da semana"></div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div id="marquee"></div></div>
+
+<section class="statement wrap">
+  <p id="statement">Sem ecrãs a piscar a meio da descida. Só tu, a pista e o telemóvel no bolso. Quando paras, a análise já está pronta.</p>
+</section>
+
+<section class="flow wrap" id="como">
+  <div class="eyebrow reveal">Como funciona</div>
+  <h2 class="reveal d1">Do topo à análise.</h2>
+  <div class="flow-grid">
+    <div class="flow-steps" id="steps">
+      <div class="step" data-i="0">
+        <span class="num">01</span>
+        <h3>Grava e esquece.</h3>
+        <p>Carregas em <kbd>Gravar</kbd> e guardas o telemóvel. O GPS continua com o ecrã bloqueado, sem números ao vivo a distrair.</p>
+        <img class="step-shot" src="shots/record.webp" alt="" loading="lazy">
+      </div>
+      <div class="step" data-i="1">
+        <span class="num">02</span>
+        <h3>A pista aparece sozinha.</h3>
+        <p>Quando a volta passa pela partida, pelos setores e pela meta, a Loumer reconhece a pista. Não marcas nada à mão.</p>
+        <img class="step-shot" src="shots/track.webp" alt="" loading="lazy">
+      </div>
+      <div class="step" data-i="2">
+        <span class="num">03</span>
+        <h3>Setor a setor.</h3>
+        <p>Cada setor tem a sua cor. Vês onde foste mais rápido, onde bateste o teu melhor e onde ficaste atrás de um amigo.</p>
+        <img class="step-shot" src="shots/ride.webp" alt="" loading="lazy">
+      </div>
+      <div class="step" data-i="3">
+        <span class="num">04</span>
+        <h3>Dá-lhe um nome.</h3>
+        <p>Nome, descrição, a bike que levaste e como correu. A volta guarda o setup desse dia. Depois partilhas com o percurso desenhado.</p>
+        <img class="step-shot" src="shots/save.webp" alt="" loading="lazy">
       </div>
     </div>
-  </section>
+    <div class="flow-stage">
+      <div class="phone" id="flowPhone">
+        <img class="on" src="shots/record.webp" alt="Ecrã Gravar com o mapa e o botão Gravar" loading="lazy">
+        <img src="shots/track.webp" alt="Pista reconhecida com os setores" loading="lazy">
+        <img src="shots/ride.webp" alt="Análise da descida com os setores coloridos" loading="lazy">
+        <img src="shots/save.webp" alt="Guardar a volta com nome, descrição, bike e como correu" loading="lazy">
+      </div>
+      <div class="bar" id="bar"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</section>
 
-  <section class="grid">
-    <div class="feat"><h3>Telemóvel no bolso</h3><p>GPS em segundo plano, com o ecrã bloqueado. Nada de números ao vivo a distrair.</p></div>
-    <div class="feat"><h3>Setores a sério</h3><p>Cada passagem pelo início de um setor recomeça a contagem. Repetiste um troço? Vês a volta potencial.</p></div>
-    <div class="feat"><h3>Contra os amigos</h3><p>Fantasma ao longo da descida e tempos com as cores da F1: roxo, verde e vermelho.</p></div>
-    <div class="feat"><h3>Bike e setup</h3><p>Cada volta guarda as pressões e a suspensão desse dia, para saberes o que resultou.</p></div>
-    <div class="feat"><h3>Guardar e partilhar</h3><p>Nome, descrição e como correu. Partilha a volta com o percurso e o tempo.</p></div>
-    <div class="feat"><h3>Tempo para rolar</h3><p>Previsão hora a hora e a melhor janela sem chuva, com um céu que muda com o tempo.</p></div>
-  </section>
+<section class="wrap bento-head">
+  <div class="eyebrow reveal">Na app</div>
+  <h2 class="reveal d1">Feita para quem desce.</h2>
+  <div class="bento">
+    <article class="card c4 shot-card reveal">
+      <div class="txt">
+        <h3>A tua garagem</h3>
+        <p>Pressões, forqueta e amortecedor, de ar ou de mola. Cada volta guarda o setup desse dia, para saberes o que resultou.</p>
+      </div>
+      <div class="crop"><img src="shots/garage.webp" alt="Garagem com a bike e o setup" loading="lazy"></div>
+    </article>
 
-  <h2>Instalar</h2>
-  <ol>
-    <li><b>Descarrega a APK</b> no telemóvel Android, no botão acima.</li>
-    <li>Abre o ficheiro. O Android pede para <b>permitires instalar apps desta origem</b>: aceita só para o navegador que usaste.</li>
-    <li>Na primeira gravação, dá acesso à <b>localização "sempre"</b>, para gravar com o ecrã bloqueado.</li>
-  </ol>
-  <p class="note">As pistas, as descidas e os amigos que vêm na app são exemplos e estão marcados como tal. O que gravas fica só no teu telemóvel.</p>
+    <article class="card c2 reveal d1" id="ghostCard">
+      <div class="art">
+        <svg class="ghost-svg" viewBox="0 0 360 170" aria-hidden="true">
+          <path id="gpath" class="trail" d="M14 22 C70 20 80 70 130 74 S200 40 236 92 S300 150 346 148"/>
+          <path id="glead" class="lead-line" d="M14 22 C70 20 80 70 130 74 S200 40 236 92 S300 150 346 148"/>
+          <g id="gOther"><circle r="7" fill="#EEF0E8"/><text class="tag" y="-14" text-anchor="middle" fill="#8C978E">INÊS</text></g>
+          <g id="gMe"><circle r="7" fill="#F2D13A"/><circle r="13" fill="none" stroke="#F2D13A" stroke-opacity=".35"/><text class="tag" y="-18" text-anchor="middle" fill="#F2D13A">TU</text></g>
+        </svg>
+      </div>
+      <h3>Contra um amigo</h3>
+      <p>O fantasma desce ao teu lado. Vês em que curva ganhaste.</p>
+    </article>
 
-  <footer>
+    <article class="card c2 reveal" id="marksCard">
+      <div class="art">
+        <div class="marks" id="marks">
+          <div class="pill"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="#3DDC84"/></svg></div>
+          <div class="pill"><svg viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" fill="#4EA8FF"/></svg></div>
+          <div class="pill"><svg viewBox="0 0 12 12"><path d="M6 .8 11.5 11H.5z" fill="#FF5A5A"/></svg></div>
+          <div class="pill"><svg viewBox="0 0 12 12"><path d="M6 .5 11.5 6 6 11.5.5 6z" fill="#EEF0E8"/></svg></div>
+          <div class="pill wide"><svg viewBox="0 0 23 12"><path d="M6 .5 11.5 6 6 11.5.5 6z" fill="#B98CFF"/><path d="M17 .5 22.5 6 17 11.5 11.5 6z" fill="#B98CFF"/></svg></div>
+        </div>
+      </div>
+      <h3>Cor e forma</h3>
+      <p>Verde, azul, vermelha, preta e pro. Filtra o mapa por dificuldade.</p>
+    </article>
+
+    <article class="card c4 shot-card reveal d1">
+      <div class="txt">
+        <h3>O céu da serra</h3>
+        <p>Previsão hora a hora e a melhor janela sem chuva. O fundo muda com o tempo: nuvens, sol, lua e chuva a escorrer no vidro.</p>
+      </div>
+      <div class="crop"><img src="shots/weather.webp" alt="Meteorologia com o céu animado" loading="lazy"></div>
+    </article>
+
+    <article class="card c3 reveal" id="gatesCard">
+      <div class="art">
+        <svg class="gates" viewBox="0 0 420 120" aria-hidden="true">
+          <line x1="20" y1="60" x2="400" y2="60" stroke="rgba(238,240,232,.12)" stroke-width="4" stroke-linecap="round"/>
+          <line id="gfill" x1="20" y1="60" x2="20" y2="60" stroke="#F2D13A" stroke-width="4" stroke-linecap="round"/>
+          <g id="gateMarks"></g>
+          <circle id="gdot" cx="20" cy="60" r="8" fill="#F2D13A"/>
+        </svg>
+      </div>
+      <h3>Setores que recomeçam</h3>
+      <p>Voltaste atrás e repetiste um troço? Esse setor recomeça. A volta conta tudo, e a volta potencial junta os teus melhores setores.</p>
+    </article>
+
+    <article class="card c3 reveal d1">
+      <div class="art">
+        <div class="vault">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#F2D13A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="#F2D13A"/></svg>
+        </div>
+      </div>
+      <h3>Fica no teu telemóvel</h3>
+      <p>Sem conta e sem nuvem. As tuas descidas, a garagem e o perfil ficam guardados só no aparelho.</p>
+    </article>
+  </div>
+</section>
+
+<section class="install wrap" id="instalar">
+  <div class="eyebrow reveal">Instalar</div>
+  <h2 class="reveal d1">Três passos.</h2>
+  <div class="steps3">
+    <div class="reveal"><span class="eyebrow">01</span><b>Descarrega a APK</b><p>No telemóvel Android, no botão desta página.</p></div>
+    <div class="reveal d1"><span class="eyebrow">02</span><b>Permite a instalação</b><p>O Android pede para aceitares apps de fora da Play Store. Aceita só para o navegador que usaste.</p></div>
+    <div class="reveal d2"><span class="eyebrow">03</span><b>Localização "sempre"</b><p>Na primeira gravação, para o GPS continuar com o ecrã bloqueado.</p></div>
+  </div>
+</section>
+
+<section class="final" id="final">
+  <div class="wrap">
+    <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path class="stem" d="M34 8H54L42 70 22 76Z" fill="#F2D13A"/><path class="foot" d="M46 76 94 70 88 92H30Z" fill="#F2D13A"/></svg>
+    <h2 class="reveal">Até à próxima descida.</h2>
+    <div class="cta reveal d1">
+      <a class="btn solid" href="https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk">Descarregar APK</a>
+      <a class="btn ghost" href="https://github.com/Duartepxto/Loumer">Ver o código</a>
+    </div>
+    <p class="note reveal d2">As pistas, as descidas e os amigos que vêm na app são exemplos e estão marcados como tal.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
     <span>Loumer · projeto de portfólio, não comercial</span>
-    <a href="https://github.com/Duartepxto/Loumer">GitHub</a>
-    <span>Chuva no vidro: "Heartfelt", de Martijn Steinrucken, CC BY-NC-SA 3.0</span>
-  </footer>
-</main>
+    <span><a href="https://github.com/Duartepxto/Loumer">GitHub</a> · Mapas © Esri, OpenStreetMap · Chuva: "Heartfelt", Martijn Steinrucken, CC BY-NC-SA 3.0</span>
+  </div>
+</footer>
+
+<script>
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+/* Barra de cima ganha vidro depois de sair do topo */
+const nav = document.getElementById("nav");
+addEventListener("scroll", () => nav.classList.toggle("on", scrollY > 30), { passive: true });
+
+/* Entradas suaves quando os blocos aparecem */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .18 });
+document.querySelectorAll(".reveal, #marksCard, #final").forEach((el) => io.observe(el));
+
+/* Curvas de nível no fundo do topo: anéis ondulados que respiram devagar */
+(() => {
+  const svg = document.getElementById("topo");
+  const W = 1400, H = 900, rings = 18;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  const paths = [];
+  for (let i = 0; i < rings; i++) {
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", i % 5 === 0 ? "rgba(238,240,232,.22)" : "rgba(238,240,232,.09)");
+    p.setAttribute("stroke-width", i % 5 === 0 ? 1.4 : 1);
+    svg.appendChild(p); paths.push(p);
+  }
+  const trail = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  trail.setAttribute("fill", "none"); trail.setAttribute("stroke", "#F2D13A"); trail.setAttribute("stroke-width", 3);
+  trail.setAttribute("stroke-linecap", "round"); trail.setAttribute("opacity", ".8");
+  trail.setAttribute("d", "M1130 60 C 1070 150 1180 210 1110 300 S 1000 400 1070 490 S 1210 580 1140 680 S 1030 800 1090 920");
+  svg.appendChild(trail);
+  const len = trail.getTotalLength();
+  trail.style.strokeDasharray = len; trail.style.strokeDashoffset = len;
+  trail.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: reduce ? 0 : 2600, delay: 500, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" });
+  const cx = 760, cy = 330;
+  function draw(t) {
+    paths.forEach((p, i) => {
+      const r = 40 + i * 46; let d = "";
+      for (let k = 0; k <= 64; k++) {
+        const a = (k / 64) * Math.PI * 2;
+        const wob = 1 + .16 * Math.sin(a * 3 + i * .5 + t * .00012) + .08 * Math.sin(a * 5 - i * .3 - t * .0002);
+        const x = cx + Math.cos(a) * r * wob * 1.35, y = cy + Math.sin(a) * r * wob;
+        d += (k ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+      }
+      p.setAttribute("d", d + "Z");
+    });
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  draw(0);
+})();
+
+/* Três telemóveis: com o scroll, o do meio sobe e os dos lados abrem */
+(() => {
+  const box = document.getElementById("phones");
+  const [l, r, m] = [box.querySelector(".l"), box.querySelector(".r"), box.querySelector(".mid")];
+  function update() {
+    const rect = box.getBoundingClientRect();
+    const p = reduce ? 1 : clamp(1 - (rect.top - innerHeight * .25) / (innerHeight * .7));
+    const e = 1 - Math.pow(1 - p, 3);
+    const spread = Math.min(innerWidth * .23, 300) * e;
+    m.style.transform = `translateY(${(1 - e) * 80}px) rotateX(${(1 - e) * 22}deg)`;
+    l.style.transform = `translateX(${-spread}px) translateY(${40 + (1 - e) * 80}px) rotateY(${18 * e}deg) rotateZ(${-5 * e}deg)`;
+    r.style.transform = `translateX(${spread}px) translateY(${40 + (1 - e) * 80}px) rotateY(${-18 * e}deg) rotateZ(${5 * e}deg)`;
+    l.style.opacity = r.style.opacity = .3 + .7 * e;
+  }
+  addEventListener("scroll", update, { passive: true }); addEventListener("resize", update); update();
+})();
+
+/* Faixa com os nomes das pistas de exemplo e das dificuldades */
+(() => {
+  const marks = {
+    v: '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="#3DDC84"/></svg>',
+    a: '<svg viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" fill="#4EA8FF"/></svg>',
+    r: '<svg viewBox="0 0 12 12"><path d="M6 .8 11.5 11H.5z" fill="#FF5A5A"/></svg>',
+    p: '<svg viewBox="0 0 12 12"><path d="M6 .5 11.5 6 6 11.5.5 6z" fill="#EEF0E8"/></svg>',
+  };
+  const items = [["p", "GPS COM O ECRÃ BLOQUEADO"], ["r", "SETORES COM CORES DA F1"], ["a", "FANTASMA CONTRA AMIGOS"], ["v", "SETUP GUARDADO EM CADA VOLTA"], ["p", "PREVISÃO HORA A HORA"], ["r", "SEM CONTA, SEM NUVEM"]];
+  const html = items.map(([k, t]) => `<span>${marks[k]}${t}</span>`).join("");
+  document.getElementById("marquee").innerHTML = html + html;
+})();
+
+/* Frase que se acende palavra a palavra com o scroll */
+(() => {
+  const el = document.getElementById("statement");
+  const hl = new Set(["pista,", "pronta."]);
+  el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w${hl.has(w) ? " hl" : ""}">${w}</span>`).join(" ");
+  const words = [...el.querySelectorAll(".w")];
+  function update() {
+    const r = el.getBoundingClientRect();
+    const p = reduce ? 1 : clamp((innerHeight * .85 - r.top) / (r.height + innerHeight * .35));
+    const n = Math.round(p * words.length);
+    words.forEach((w, i) => w.classList.toggle("lit", i < n));
+  }
+  addEventListener("scroll", update, { passive: true }); update();
+})();
+
+/* Do topo à análise: o passo no meio do ecrã escolhe a imagem do telemóvel */
+(() => {
+  const steps = [...document.querySelectorAll(".step")];
+  const imgs = [...document.querySelectorAll("#flowPhone img")];
+  const bars = [...document.querySelectorAll("#bar i")];
+  function update() {
+    const mid = innerHeight / 2; let cur = 0;
+    steps.forEach((s, i) => {
+      const r = s.getBoundingClientRect();
+      if (r.top < mid) cur = i;
+      bars[i].style.setProperty("--p", clamp((mid - r.top) / r.height).toFixed(3));
+    });
+    steps.forEach((s, i) => s.classList.toggle("on", i === cur));
+    imgs.forEach((im, i) => im.classList.toggle("on", i === cur));
+  }
+  addEventListener("scroll", update, { passive: true }); update();
+})();
+
+/* Fantasma: tu e a Inês descem o mesmo traçado; tu ganhas no fim */
+(() => {
+  const path = document.getElementById("gpath"), lead = document.getElementById("glead");
+  const me = document.getElementById("gMe"), other = document.getElementById("gOther");
+  const L = path.getTotalLength();
+  lead.style.strokeDasharray = L;
+  const at = (g, f) => { const p = path.getPointAtLength(f * L); g.setAttribute("transform", `translate(${p.x} ${p.y})`); };
+  const T = 5200;
+  function frame(t) {
+    const k = (t % (T + 1400)) / T, f = clamp(k);
+    const mine = f < .5 ? f * .94 : .47 + (f - .5) * 1.06;  // começa atrás, recupera na segunda metade
+    at(other, f); at(me, clamp(mine));
+    lead.style.strokeDashoffset = L * (1 - clamp(mine));
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  reduce ? (at(other, .7), at(me, .74), lead.style.strokeDashoffset = L * .26) : requestAnimationFrame(frame);
+})();
+
+/* Dificuldades: a seleção passa de bolinha em bolinha */
+(() => {
+  const pills = [...document.querySelectorAll("#marks .pill")];
+  pills.forEach((p, i) => (p.style.transitionDelay = `${i * 80}ms, ${i * 80}ms, 0ms`));
+  if (reduce) return;
+  let i = 0;
+  setInterval(() => { pills.forEach((p, k) => p.classList.toggle("sel", k === i)); i = (i + 1) % (pills.length + 1); }, 1100);
+})();
+
+/* Setores: o ponto passa as portas; no S3 volta atrás e o setor recomeça */
+(() => {
+  const g = document.getElementById("gateMarks"), dot = document.getElementById("gdot"), fill = document.getElementById("gfill");
+  const xs = [20, 115, 210, 305, 400], cols = ["#4FC3F7", "#FF8A3D", "#FF5C8A", "#7B8CFF"];
+  const gates = xs.map((x, i) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    el.innerHTML = `<line x1="${x}" y1="38" x2="${x}" y2="82" stroke="#555E57" stroke-width="3" stroke-linecap="round"/>` +
+      `<text class="tag" x="${x}" y="104" text-anchor="middle" fill="#555E57">${i === 0 ? "PARTIDA" : i === 4 ? "META" : "S" + (i + 1)}</text>`;
+    g.appendChild(el); return el;
+  });
+  // percurso do ponto (x ao longo do tempo): vai, volta atrás no S3, repete e acaba
+  const keys = [[0, 20], [.18, 115], [.36, 210], [.48, 270], [.58, 215], [.76, 305], [1, 400]];
+  const xAt = (t) => { for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [t0, x0] = keys[i - 1], [t1, x1] = keys[i]; return x0 + (x1 - x0) * ((t - t0) / (t1 - t0)); } return 400; };
+  const T = 6000;
+  function frame(t) {
+    const k = clamp((t % (T + 1200)) / T), x = xAt(k);
+    dot.setAttribute("cx", x);
+    fill.setAttribute("x2", Math.max(20, x));
+    let s = 0; while (s < 3 && x >= xs[s + 1]) s++;
+    fill.setAttribute("stroke", cols[s]);
+    dot.setAttribute("fill", cols[s]);
+    gates.forEach((el, i) => { const lit = x >= xs[i] - 1; el.querySelectorAll("line,text").forEach((n) => { n.setAttribute(n.tagName === "line" ? "stroke" : "fill", lit ? "#EEF0E8" : "#555E57"); }); });
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  reduce ? frame(T * .9) : requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
