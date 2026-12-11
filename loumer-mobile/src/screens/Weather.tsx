@@ -82,6 +82,11 @@ export function WeatherScreen() {
   const [sky, phase, sunPos] = preview >= 0 ? previews[preview] : [f?.sky ?? "sun", real.phase, real.sun];
   const next = () => setPreview((i) => (i + 1 >= previews.length ? -1 : i + 1));
   const night = phase === "night";
+  // Céus claros de dia (sol, nuvens, nublado): texto escuro. Chuva, noite e pôr do sol: texto claro com sombra.
+  const bright = phase === "day" && sky !== "rain";
+  const ink = bright ? "#10160F" : color.text;
+  const ink2 = bright ? "rgba(16,22,15,0.72)" : "rgba(238,240,232,0.85)";
+  const onSky = bright ? styles.onBright : styles.onSky;
   const hourRows: [string, Sky, number, boolean][] = f
     ? f.hours.map((h) => [h.label, h.sky, h.temp, !h.day])
     : hours.map(([l, k, t]) => [l, k, t, parseInt(l, 10) >= 18]);
@@ -91,11 +96,11 @@ export function WeatherScreen() {
         <ShaderSky sky={sky} phase={phase} sun={sunPos} />
         <Tap onPress={next} scaleTo={0.98} accessibilityLabel="Pré-visualizar outro céu">
           <Animated.View entering={rise(0)} style={styles.hero}>
-            <T s={30} w="600" ls={-0.02}>{f?.place ?? "Braga"}</T>
-            <T s={96} lh={100} w="300" ls={-0.04} num style={{ marginLeft: 22 }}>{Math.round(temp)}°</T>
-            <T s={18} w="600">{night && sky === "sun" ? "Limpo" : night && sky === "part" ? "Pouco nublado" : skyText[sky]}</T>
-            <T s={16} num c={color.text2}>Máx. {f?.max ?? 13}°  Mín. {f?.min ?? 5}°</T>
-            <T s={11} c="#7C887F" style={{ marginTop: 8 }}>
+            <T s={30} w="600" ls={-0.02} c={ink} style={onSky}>{f?.place ?? "Braga"}</T>
+            <T s={96} lh={100} w="300" ls={-0.04} num c={ink} style={[onSky, { marginLeft: 22 }]}>{Math.round(temp)}°</T>
+            <T s={18} w="600" c={ink} style={onSky}>{night && sky === "sun" ? "Limpo" : night && sky === "part" ? "Pouco nublado" : skyText[sky]}</T>
+            <T s={16} num c={ink2} style={onSky}>Máx. {f?.max ?? 13}°  Mín. {f?.min ?? 5}°</T>
+            <T s={12} w="500" c={ink2} style={[onSky, { marginTop: 8 }]}>
               {preview >= 0 ? `Pré-visualização · ${skyText[sky]}, ${phaseText[phase].toLowerCase()} · toca para seguir` : f ? "Toca para pré-visualizar outros céus" : "Demo · toca para pré-visualizar outros céus"}
             </T>
           </Animated.View>
@@ -166,6 +171,9 @@ export function WeatherScreen() {
 }
 
 const styles = StyleSheet.create({
+  // Sombra escura atrás do texto do topo, para se ler em qualquer céu (sol claro ou noite).
+  onSky: { textShadowColor: "rgba(0,0,0,0.55)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 8 },
+  onBright: { textShadowColor: "rgba(255,255,255,0.45)", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10 },
   hero: { alignItems: "center", marginTop: 4, marginBottom: 26 },
   body: { paddingHorizontal: 16 },
   card: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },

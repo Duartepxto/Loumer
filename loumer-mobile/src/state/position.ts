@@ -14,7 +14,7 @@ export type Here = {
   accuracy: number | null;
   /** true se é a posição de demonstração (sem GPS, sem permissão, ou fora da zona do mapa). */
   demo: boolean;
-  /** true se o GPS deu posição mas fora da zona que o mapa cobre (os montes de Braga). */
+  /** true se o GPS deu posição real, mas longe das pistas de exemplo (os montes de Braga). */
   outside: boolean;
 };
 
@@ -31,7 +31,8 @@ const set = (h: Here) => {
 function onFix(p: Location.LocationObject) {
   const q = fromLatLon(p.coords.latitude, p.coords.longitude);
   const inside = q.x >= 0 && q.y >= 0 && q.x <= MAP_W && q.y <= MAP_H;
-  set(inside ? { x: q.x, y: q.y, accuracy: p.coords.accuracy ?? null, demo: false, outside: false } : { ...DEMO, outside: true });
+  // A posição é sempre a real: o mapa acompanha-te para onde fores.
+  set({ x: q.x, y: q.y, accuracy: p.coords.accuracy ?? null, demo: false, outside: !inside });
 }
 
 async function start() {

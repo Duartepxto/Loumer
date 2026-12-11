@@ -88,8 +88,6 @@ function Ready({ onStart }: { onStart: () => void }) {
           <T s={15} num c={color.text2} numberOfLines={1} style={{ flexShrink: 1 }}>
             {rec.real && !here.demo && here.accuracy !== null
               ? `± ${Math.round(here.accuracy)} m · grava com o ecrã bloqueado`
-              : rec.real && here.outside
-                ? "fora da zona do mapa · grava na mesma"
               : rec.real
               ? descent
                 ? "liga ao começar · grava com o ecrã bloqueado"
