@@ -67,7 +67,7 @@ function Ready({ onStart }: { onStart: () => void }) {
   return (
     <View style={styles.fill}>
       <View style={{ height: H, opacity: 0.85 }}>
-        <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} veil={0.55} />
+        <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} veil={0.12} />
       </View>
       <LinearGradient colors={["rgba(11,15,12,0)", color.bg]} style={{ position: "absolute", left: 0, right: 0, top: H - 140, height: 140 }} pointerEvents="none" />
       <View style={[styles.center, { top: H / 2 - 7, left: width / 2 - 7 }]} pointerEvents="none">
@@ -202,7 +202,7 @@ function Live({ onFinish }: { onFinish: () => void }) {
 
       <View style={[styles.mapCard, { top: top + 356, width: mapW, height: mapH }]}>
         <View style={[StyleSheet.absoluteFill, { opacity: 0.85 }]}>
-          <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={mapW / region.w} veil={0.5} />
+          <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={mapW / region.w} veil={0.12} />
         </View>
         <Svg width={mapW} height={mapH} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={StyleSheet.absoluteFill} accessibilityLabel="Percurso gravado até agora">
           {!rec.real && <Path d={smoothPath(route.points)} stroke={color.text} strokeWidth={3 * k} strokeDasharray={`${1 * k} ${7 * k}`} strokeLinecap="round" fill="none" opacity={0.6} />}

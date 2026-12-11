@@ -31,7 +31,7 @@ function Hero({ track, width }: { track: Track; width: number }) {
   const end = pts[pts.length - 1];
   return (
     <View style={{ height: HERO, backgroundColor: color.mapBg, overflow: "hidden" }}>
-      <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} veil={0.55} />
+      <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} veil={0.12} />
       <Svg width={width} height={HERO} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={StyleSheet.absoluteFill} accessibilityLabel={`Traçado da ${track.name} no mapa`}>
         <DrawPath points={pts} tint={color.bg} width={11 * k} ms={1400} delay={150} />
         <DrawPath points={pts} tint={color.text} width={5.5 * k} ms={1400} delay={150} />

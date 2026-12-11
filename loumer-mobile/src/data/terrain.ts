@@ -39,17 +39,14 @@ export function fromLatLon(lat: number, lon: number) {
 }
 
 /**
- * Fornecedor dos tiles. OpenTopoMap tem relevo e curvas de nível, bom para montanha.
- * Serve para o protótipo; para publicar a app é preciso um fornecedor com chave
- * (os servidores gratuitos não aceitam uso intenso).
+ * Mapa de ruas escuro (Esri Dark Gray Canvas): estradas, caminhos e zonas, como um mapa de
+ * navegação em modo escuro. Por cima vai uma segunda camada transparente só com os nomes
+ * das ruas e dos lugares, para saberes onde estás.
  */
-/**
- * Relevo escuro (só sombras do terreno, sem cores nem estradas), como o mapa do design.
- * Serve para o protótipo; o produto terá um estilo próprio com curvas de nível.
- */
-export const tileUrl = (tx: number, ty: number) =>
-  `https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade_Dark/MapServer/tile/${TILE_Z}/${ty}/${tx}`;
-export const ATTRIBUTION = "Relevo © Esri, USGS";
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas";
+export const tileUrl = (tx: number, ty: number) => `${ESRI}/World_Dark_Gray_Base/MapServer/tile/${TILE_Z}/${ty}/${tx}`;
+export const labelUrl = (tx: number, ty: number) => `${ESRI}/World_Dark_Gray_Reference/MapServer/tile/${TILE_Z}/${ty}/${tx}`;
+export const ATTRIBUTION = "Mapa © Esri, HERE, Garmin, OpenStreetMap";
 
 /** Tiles que cobrem uma região da folha, com a posição de cada um em unidades da folha. */
 export function tilesFor(x0: number, y0: number, w: number, h: number) {
@@ -57,10 +54,10 @@ export function tilesFor(x0: number, y0: number, w: number, h: number) {
   const ty0 = Math.floor((y0 + ORIGIN.y) / TILE);
   const tx1 = Math.floor((x0 + w + ORIGIN.x) / TILE);
   const ty1 = Math.floor((y0 + h + ORIGIN.y) / TILE);
-  const out: { key: string; url: string; x: number; y: number }[] = [];
+  const out: { key: string; url: string; label: string; x: number; y: number }[] = [];
   for (let ty = ty0; ty <= ty1; ty++) {
     for (let tx = tx0; tx <= tx1; tx++) {
-      out.push({ key: `${tx}/${ty}`, url: tileUrl(tx, ty), x: tx * TILE - ORIGIN.x, y: ty * TILE - ORIGIN.y });
+      out.push({ key: `${tx}/${ty}`, url: tileUrl(tx, ty), label: labelUrl(tx, ty), x: tx * TILE - ORIGIN.x, y: ty * TILE - ORIGIN.y });
     }
   }
   return out;

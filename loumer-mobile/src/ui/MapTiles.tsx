@@ -10,7 +10,7 @@ const headers = Platform.OS === "web" ? undefined : { "User-Agent": "Loumer-prot
 /**
  * Mapa real em tiles: imagens de 256 × 256 postas em grelha.
  * A região está em unidades da folha do mapa e `scale` diz quantos píxeis tem cada unidade.
- * Por cima vai um véu verde-escuro, para o relevo cinzento combinar com a app
+ * Por cima vai um véu leve, para o mapa combinar com a app
  * e os traçados coloridos sobressaírem. Se um tile não carregar, vê-se o fundo do mapa.
  */
 export const MapTiles = memo(function MapTiles({
@@ -19,7 +19,7 @@ export const MapTiles = memo(function MapTiles({
   w,
   h,
   scale,
-  veil = 0.5,
+  veil = 0.12,
 }: {
   x: number;
   y: number;
@@ -42,6 +42,15 @@ export const MapTiles = memo(function MapTiles({
         />
       ))}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: color.bg, opacity: veil }]} />
+      {/* Nomes das ruas e dos lugares por cima do véu, para se lerem bem. */}
+      {tiles.map((t) => (
+        <Image
+          key={`l${t.key}`}
+          source={{ uri: t.label, headers }}
+          style={{ position: "absolute", left: (t.x - x) * scale, top: (t.y - y) * scale, width: size + 0.5, height: size + 0.5 }}
+          fadeDuration={150}
+        />
+      ))}
     </View>
   );
 });

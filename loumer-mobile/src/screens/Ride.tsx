@@ -57,7 +57,7 @@ function Hero({ ride, width, sectors, full }: { ride: Ride; width: number; secto
   const ghost = pts[Math.min(pts.length - 1, Math.floor(pts.length * 0.55) + 1)];
   return (
     <View style={{ height: HERO, backgroundColor: color.mapBg, overflow: "hidden" }}>
-      <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} veil={0.55} />
+      <MapTiles x={region.x} y={region.y} w={region.w} h={region.h} scale={width / region.w} veil={0.12} />
       <Svg key={full ? "full" : "track"} width={width} height={HERO} viewBox={`${region.x} ${region.y} ${region.w} ${region.h}`} style={StyleSheet.absoluteFill} accessibilityLabel="Percurso com cada setor na sua cor">
         {full && <DrawPath points={approach} tint="#8C978E" width={4 * k} delay={0} ms={600} />}
         <DrawPath points={pts} tint={color.bg} width={12 * k} animate={false} />
