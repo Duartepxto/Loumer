@@ -113,7 +113,7 @@ export function SettingsScreen() {
             ).map(([l, r]) => (
               <Row key={l} onPress={() => push(r)} right={<Chev />}>{l}</Row>
             ))}
-            <T s={12} num c="#58655B" style={{ marginTop: 18 }}>Loumer 0.2.0 · projeto de portfólio</T>
+            <T s={12} num c="#58655B" style={{ marginTop: 18 }}>Loumer 0.2.1 · projeto de portfólio</T>
           </Animated.View>
         </View>
       </Page>
