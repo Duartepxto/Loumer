@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loumer · Identidade</title>
+<meta name="description" content="A identidade do Loumer: símbolo, ícone, cores, letra, voz e a marca na pista.">
+<link rel="icon" href="../logo.svg">
+<style>
+@font-face { font-family: "Chakra"; src: url("../chakra.ttf") format("truetype"); font-weight: 700; font-style: italic; font-display: swap; }
+:root {
+  --pinhal: #0B0F0C; --pinhal2: #141A16; --baliza: #F2D13A; --osso: #EEF0E8; --liquen: #8C978E; --lama: #C77B3B;
+  --line: rgba(238,240,232,.1); --ink-line: rgba(11,15,12,.12);
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.2,0,0,1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--pinhal); color: var(--osso); font: 17px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+.chakra { font-family: "Chakra", system-ui; font-weight: 700; font-style: italic; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.wrap { width: min(1200px, 100% - 48px); margin: 0 auto; }
+
+/* Topo */
+.top { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; mix-blend-mode: difference; color: #fff; }
+.top a { color: inherit; text-decoration: none; }
+.word { display: inline-flex; align-items: flex-end; gap: 0; font: 700 italic 22px/1 "Chakra", system-ui; }
+.word svg { width: 26px; height: 26px; margin-right: -2px; }
+.word svg { fill: currentColor; }
+.top small { font: 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+
+/* Etiquetas de secção */
+.tag { display: flex; gap: 14px; align-items: baseline; font: 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--liquen); margin-bottom: 28px; }
+.tag b { color: var(--baliza); font-weight: 500; }
+.light .tag { color: #5d675f; }
+.light .tag b { color: var(--pinhal); }
+h2 { font: 700 italic clamp(40px, 7vw, 92px)/.95 "Chakra", system-ui; letter-spacing: -.02em; }
+.lede { max-width: 560px; color: var(--liquen); font-size: 19px; margin-top: 22px; }
+.light .lede { color: #4a544c; }
+section { position: relative; padding: 140px 0; }
+.light { background: var(--osso); color: var(--pinhal); }
+
+/* 1. Abertura com o L em 3D */
+.hero { height: 100svh; min-height: 640px; padding: 0; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 110%, #1a2119 0%, var(--pinhal) 60%); }
+.stage { perspective: 1100px; width: min(46vmin, 420px); aspect-ratio: 1; }
+.solid { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(8deg) rotateY(-22deg); }
+.solid svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.solid .face path { fill: var(--baliza); }
+.piece-a, .piece-b { transform-box: fill-box; }
+.hero .intro .piece-a { animation: drop .7s var(--ease) both .2s; }
+.hero .intro .piece-b { animation: slide .6s var(--ease) both .75s; }
+@keyframes drop { from { transform: translateY(-140%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slide { from { transform: translateX(160%); opacity: 0; } to { transform: none; opacity: 1; } }
+.hero-cap { position: absolute; left: 24px; right: 24px; bottom: 32px; display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+.hero-cap .name { font: 700 italic clamp(54px, 10vw, 140px)/.8 "Chakra", system-ui; letter-spacing: -.03em; }
+.hero-cap .name span { display: inline-block; opacity: 0; transform: translateY(30%); animation: up .5s var(--ease) forwards; }
+@keyframes up { to { opacity: 1; transform: none; } }
+.hero-cap p { max-width: 300px; color: var(--liquen); font-size: 15px; text-align: right; }
+
+/* 2. Símbolo */
+.sym { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; }
+.build { position: relative; aspect-ratio: 1; background: #e4e7de; border-radius: 4px; }
+.build svg { width: 100%; height: 100%; }
+.build .grid line { stroke: rgba(11,15,12,.08); stroke-width: .25; }
+.build .guide { stroke: #b0412b; stroke-width: .35; stroke-dasharray: 1.4 1.2; fill: none; }
+.build text { font: 2.6px var(--mono); fill: #b0412b; letter-spacing: .05em; }
+.notes { list-style: none; margin-top: 36px; border-top: 1px solid var(--ink-line); }
+.notes li { display: grid; grid-template-columns: 44px 1fr; padding: 16px 0; border-bottom: 1px solid var(--ink-line); font-size: 16px; }
+.notes li b { font: 12px/1.9 var(--mono); color: #b0412b; font-weight: 500; }
+.sizes { display: flex; gap: 40px; align-items: flex-end; margin-top: 44px; }
+.sizes figure { display: grid; gap: 10px; justify-items: start; }
+.sizes figcaption { font: 11px var(--mono); color: #5d675f; }
+.sizes svg { fill: var(--pinhal); }
+
+/* 3. Ícone */
+.icon-row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 72px; align-items: center; }
+.phone { position: relative; width: min(340px, 100%); aspect-ratio: 9/19.5; margin: 0 auto; border-radius: 52px; padding: 11px; background: #1d211e; box-shadow: 0 0 0 1px #2c322e, 0 40px 80px -30px #000; }
+.screen { position: relative; height: 100%; border-radius: 42px; overflow: hidden; background: url(img/serra-noite.webp) center/cover; }
+.screen::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#0007, #0002 30%, #0005); }
+.island { position: absolute; top: 12px; left: 50%; width: 96px; height: 28px; margin-left: -48px; border-radius: 20px; background: #000; z-index: 2; }
+.clock { position: relative; text-align: center; padding-top: 70px; font: 600 64px/1 system-ui; letter-spacing: -.03em; color: #fff; }
+.date { position: relative; text-align: center; color: #ffffffcc; font-size: 14px; margin-top: 6px; }
+.apps { position: absolute; left: 22px; right: 22px; bottom: 120px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 16px; }
+.app { aspect-ratio: 1; border-radius: 23%; background: rgba(255,255,255,.14); backdrop-filter: blur(10px); }
+.app.lou { background: var(--pinhal); display: grid; place-items: center; box-shadow: 0 0 0 1px #ffffff1f; position: relative; }
+.app.lou svg { width: 66%; }
+.app.lou::after { content: "Loumer"; position: absolute; top: 106%; font-size: 10px; color: #fff; }
+.dock { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 84px; border-radius: 32px; background: rgba(255,255,255,.16); backdrop-filter: blur(16px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 14px 18px; }
+.dock .app { background: rgba(255,255,255,.2); }
+.variants { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 44px; }
+.variants figure { display: grid; gap: 10px; }
+.variants .ic { aspect-ratio: 1; display: grid; place-items: center; }
+.variants .ic svg { width: 58%; }
+.variants figcaption { font: 11px/1.4 var(--mono); color: var(--liquen); }
+
+/* 4. Cores */
+.swatches { display: grid; grid-template-columns: 2.2fr 1.4fr 1fr 1fr .8fr; height: 520px; margin-top: 56px; }
+.sw { position: relative; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+.sw h3 { font: 700 italic clamp(26px, 3vw, 44px)/1 "Chakra", system-ui; }
+.sw p { font: 12px/1.6 var(--mono); opacity: .75; }
+.sw em { font-style: normal; display: block; font-size: 14px; font-family: Inter, system-ui; opacity: .9; margin-bottom: 10px; max-width: 220px; }
+.strips { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 56px; }
+.strip h4 { font: 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--liquen); margin-bottom: 14px; font-weight: 500; }
+.chips { display: flex; height: 64px; border-radius: 4px; overflow: hidden; }
+.chips span { flex: 1; display: flex; align-items: flex-end; padding: 8px 10px; font: 12px var(--mono); color: var(--pinhal); }
+.strip p { font-size: 14px; color: var(--liquen); margin-top: 12px; }
+
+/* 5. Letra */
+.type { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: end; }
+.aa { font: 700 italic clamp(200px, 30vw, 420px)/.78 "Chakra", system-ui; letter-spacing: -.04em; }
+.glyphs { font: 700 italic clamp(22px, 2.6vw, 34px)/1.3 "Chakra", system-ui; word-break: break-all; }
+.fam { border-top: 1px solid var(--ink-line); padding: 18px 0; display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: baseline; }
+.fam small { font: 11px/1.5 var(--mono); color: #5d675f; }
+.times { display: flex; gap: 22px; margin-top: 64px; flex-wrap: wrap; align-items: baseline; }
+.times span { font: 500 clamp(40px, 6vw, 76px)/1 var(--mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.times .p { color: #8a3fe0; } .times .g { color: #1f9d58; } .times .r { color: #d63d3d; }
+.times small { font: 12px var(--mono); color: #5d675f; }
+
+/* 6. Voz */
+.voice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 56px; background: var(--line); }
+.voice article { background: var(--pinhal); padding: 30px 28px 36px; }
+.voice h3 { font: 700 italic 30px/1.05 "Chakra", system-ui; margin-bottom: 14px; }
+.voice p { color: var(--liquen); font-size: 15px; }
+.say { margin-top: 22px; display: grid; gap: 8px; font-size: 15px; }
+.say .y::before { content: "Sim  "; font: 11px var(--mono); color: var(--baliza); }
+.say .n { color: #6b766e; text-decoration: line-through; text-decoration-color: #ff5a5a99; }
+.say .n::before { content: "Não  "; font: 11px var(--mono); color: #ff5a5a; display: inline-block; text-decoration: none; }
+
+/* 7. Na pista */
+.field { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 300px; gap: 14px; margin-top: 56px; }
+.tile { position: relative; overflow: hidden; border-radius: 4px; background: var(--pinhal2); }
+.tile .cap { position: absolute; left: 16px; bottom: 14px; font: 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #ffffffb0; z-index: 3; }
+.t-plate { grid-column: span 3; grid-row: span 2; background: url(img/estudio.webp) center/cover; display: grid; place-items: center; }
+.plate { width: 62%; aspect-ratio: 1.12; background: var(--osso); color: var(--pinhal); clip-path: polygon(8% 0, 92% 0, 100% 12%, 100% 100%, 0 100%, 0 12%); padding: 9% 9% 7%; display: grid; grid-template-rows: auto 1fr auto; transform: rotate(-4deg) translateY(4%); box-shadow: 0 40px 60px -20px #000; filter: drop-shadow(0 30px 30px #000a); }
+.plate .holes { display: flex; justify-content: space-between; }
+.plate .holes i { width: 9px; height: 9px; border-radius: 50%; background: #0007; }
+.plate .num { font: 700 italic clamp(90px, 13vw, 190px)/.9 "Chakra", system-ui; letter-spacing: -.05em; text-align: center; align-self: center; }
+.plate .foot { display: flex; justify-content: space-between; align-items: center; border-top: 3px solid var(--pinhal); padding-top: 10px; }
+.plate .foot .word { font-size: 22px; } .plate .foot .word svg { fill: var(--pinhal); }
+.plate .foot small { font: 10px var(--mono); letter-spacing: .08em; }
+.t-tape { grid-column: span 3; background: url(img/inicio-serra.webp) center 70%/cover; }
+.tape { position: absolute; left: -10%; right: -10%; height: 54px; background: var(--baliza); color: var(--pinhal); display: flex; align-items: center; white-space: nowrap; overflow: hidden; box-shadow: 0 10px 24px -8px #0009; }
+.tape.a { top: 38%; transform: rotate(-8deg); }
+.tape.b { top: 58%; transform: rotate(5deg); background: var(--pinhal); color: var(--baliza); }
+.tape span { font: 700 italic 26px/1 "Chakra", system-ui; letter-spacing: .02em; animation: run 18s linear infinite; padding-left: 0; }
+.tape.b span { animation-direction: reverse; }
+@keyframes run { to { transform: translateX(-50%); } }
+.t-sign { grid-column: span 3; background: url(img/serra-laranja.webp) center/cover; }
+.sign { position: absolute; right: 12%; bottom: 0; width: 120px; display: grid; justify-items: center; }
+.sign .board { width: 120px; padding: 12px 10px 10px; background: var(--pinhal); color: var(--osso); border-top: 5px solid #FF8A3D; text-align: center; box-shadow: 0 20px 30px -10px #000; }
+.sign .board b { display: block; font: 700 italic 46px/1 "Chakra", system-ui; color: #FF8A3D; }
+.sign .board small { font: 10px var(--mono); letter-spacing: .08em; color: var(--liquen); }
+.sign .post { width: 8px; height: 90px; background: linear-gradient(90deg, #2a302b, #4a524b); }
+.t-sticker { grid-column: span 2; background: #23292a; display: grid; place-items: center; }
+.stickers { position: relative; width: 82%; aspect-ratio: 1.4; }
+.st { position: absolute; display: grid; place-items: center; filter: drop-shadow(0 6px 8px #0008); }
+.st.s1 { left: 0; top: 6%; width: 46%; aspect-ratio: 1; background: var(--baliza); border-radius: 22%; transform: rotate(-9deg); outline: 6px solid #fff; outline-offset: -1px; }
+.st.s1 svg { fill: var(--pinhal); }
+.st.s1 svg, .st.s2 svg { width: 62%; }
+.st.s2 { right: 4%; top: 0; width: 38%; aspect-ratio: 1; border-radius: 50%; background: var(--pinhal); transform: rotate(8deg); border: 6px solid #fff; }
+.st.s3 { left: 30%; bottom: 0; padding: 10px 18px; background: #fff; color: var(--pinhal); font: 700 italic 30px/1 "Chakra", system-ui; transform: rotate(-3deg); border-radius: 8px; display: flex; align-items: flex-end; }
+.st.s3 svg { width: 30px; height: 30px; margin-right: -2px; }
+.st.s3 svg { fill: var(--pinhal); }
+.t-card { grid-column: span 2; background: url(img/curvas-nivel.webp) center/cover; display: grid; place-items: center; }
+.share { width: 74%; padding: 18px; border-radius: 18px; background: rgba(11,15,12,.88); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px #ffffff14, 0 30px 50px -20px #000; }
+.share header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.share header .word { font-size: 16px; } .share header .word svg { width: 18px; height: 18px; } .share header .word svg { fill: var(--baliza); }
+.share .ex { font: 10px var(--mono); padding: 3px 7px; border-radius: 6px; background: #ffffff14; color: var(--liquen); }
+.share .t { font: 500 44px/1 var(--mono); letter-spacing: -.04em; }
+.share .row { display: flex; gap: 18px; margin-top: 12px; font: 12px var(--mono); color: var(--liquen); }
+.share .row b { display: block; color: var(--osso); font-size: 15px; font-weight: 500; }
+.share .bar { display: flex; height: 6px; gap: 3px; margin-top: 16px; }
+.share .bar i { flex: 1; border-radius: 3px; }
+.t-cap { grid-column: span 2; background: var(--baliza); display: grid; place-items: center; }
+.cap-mark { position: relative; width: 70%; }
+.cap-mark .bill { font: 700 italic clamp(60px, 7vw, 96px)/.85 "Chakra", system-ui; color: var(--pinhal); letter-spacing: -.04em; }
+.cap-mark p { font: 12px/1.5 var(--mono); color: #0b0f0caa; margin-top: 14px; }
+.t-cap .cap { color: #0b0f0c99; }
+
+/* 8. App */
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 56px; align-items: start; }
+.shots figure:nth-child(2) { transform: translateY(60px); }
+.shots .shell { border-radius: 38px; padding: 8px; background: #1a1f1b; box-shadow: 0 0 0 1px #2a302b; }
+.shots img { border-radius: 30px; width: 100%; }
+.shots figcaption { font: 12px var(--mono); color: var(--liquen); margin-top: 16px; padding-left: 6px; }
+
+/* 9. Redes */
+.posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 56px; }
+.post { position: relative; aspect-ratio: 4/5; overflow: hidden; border-radius: 4px; }
+.post .ex { position: absolute; top: 14px; right: 14px; z-index: 3; font: 10px var(--mono); padding: 4px 8px; border-radius: 6px; background: #0b0f0c99; color: #fff; }
+.p1 { background: url(img/serra-noite.webp) center/cover; }
+.p1::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 40%, #0b0f0ce6); }
+.p1 .in { position: absolute; left: 22px; right: 22px; bottom: 22px; z-index: 2; }
+.p1 h3 { font: 700 italic clamp(28px, 2.8vw, 38px)/.95 "Chakra", system-ui; }
+.p1 .row { display: flex; gap: 22px; margin-top: 16px; font: 12px var(--mono); color: var(--liquen); }
+.p1 .row b { display: block; color: var(--osso); font: 500 22px/1.2 var(--mono); }
+.p2 { background: var(--baliza); color: var(--pinhal); padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
+.p2 .big svg { width: 46%; margin-left: -3%; }
+.p2 .big svg { fill: var(--pinhal); }
+.p2 h3 { font: 700 italic clamp(26px, 2.6vw, 36px)/.95 "Chakra", system-ui; letter-spacing: -.02em; }
+.p2 p { font: 12px var(--mono); margin-top: 10px; }
+.p3 { background: var(--osso); color: var(--pinhal); padding: 26px; display: flex; flex-direction: column; }
+.p3 small { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #5d675f; }
+.p3 h3 { font: 700 italic clamp(24px, 2.4vw, 32px)/1 "Chakra", system-ui; margin-top: 10px; }
+.p3 ol { list-style: none; margin-top: auto; border-top: 2px solid var(--pinhal); }
+.p3 li { display: grid; grid-template-columns: 26px 1fr auto; padding: 12px 0; border-bottom: 1px solid var(--ink-line); font-size: 15px; align-items: baseline; }
+.p3 li b { font: 700 italic 18px "Chakra", system-ui; }
+.p3 li span:last-child { font: 15px var(--mono); }
+.p3 li:first-child span:last-child { color: #8a3fe0; }
+
+/* 10. Fecho */
+.end { height: 100svh; min-height: 560px; padding: 0; background: var(--baliza); color: var(--pinhal); overflow: hidden; }
+.end svg.huge { position: absolute; width: 150vmax; left: -22vmax; top: -40vmax; }
+.end svg.huge { fill: var(--pinhal); }
+.end .foot { position: absolute; left: 24px; right: 24px; bottom: 26px; display: flex; justify-content: space-between; font: 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--baliza); }
+.end .foot a { color: inherit; }
+
+/* Entradas ao fazer scroll */
+.rv { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.rv.on { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  section { padding: 96px 0; }
+  .sym, .icon-row, .type, .strips { grid-template-columns: 1fr; gap: 44px; }
+  .swatches { grid-template-columns: 1fr 1fr; grid-auto-rows: 170px; height: auto; }
+  .swatches .sw:first-child { grid-column: span 2; }
+  .voice, .posts, .shots { grid-template-columns: 1fr; }
+  .shots figure:nth-child(2) { transform: none; }
+  .field { grid-template-columns: 1fr; grid-auto-rows: 320px; }
+  .field .tile { grid-column: auto; grid-row: auto; }
+  .t-plate { min-height: 460px; }
+  .variants { grid-template-columns: repeat(2, 1fr); }
+  .stage { width: 66vw; }
+  .post { aspect-ratio: auto; min-height: 440px; }
+  .hero-cap { flex-direction: column; align-items: start; }
+  .hero-cap p { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .rv, .hero-cap .name span { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="L" viewBox="0 0 100 100"><path d="M34 8H54L42 70 22 76Z"/><path d="M46 76 94 70 88 92H30Z"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="word" href="../"><svg viewBox="0 0 100 100"><use href="#L"/></svg>oumer</a>
+  <small>Identidade · 2026</small>
+</header>
+
+<!-- 1. Abertura -->
+<section class="hero">
+  <div class="stage"><div class="solid" id="solid"></div></div>
+  <div class="hero-cap">
+    <div class="name chakra" id="name">Loumer</div>
+    <p>Grava a descida com o telemóvel no bolso. Depois mostra-te a pista, os setores e o tempo.</p>
+  </div>
+</section>
+
+<!-- 2. Símbolo -->
+<section class="light">
+  <div class="wrap sym">
+    <div class="build rv">
+      <svg viewBox="0 0 100 100">
+        <g class="grid" id="grid"></g>
+        <path d="M34 8H54L42 70 22 76Z" fill="#0B0F0C"/>
+        <path d="M46 76 94 70 88 92H30Z" fill="#0B0F0C"/>
+        <line class="guide" x1="38" y1="-10" x2="18" y2="100"/>
+        <line class="guide" x1="10" y1="79.5" x2="100" y2="68.3"/>
+        <path class="guide" d="M42 70 L22 76"/>
+        <text x="57" y="12">10° · inclinação da haste</text>
+        <text x="60" y="65">7° · linha do pé</text>
+        <text x="4" y="86">corte aberto</text>
+      </svg>
+    </div>
+    <div>
+      <div class="tag"><b>02</b><span>Símbolo</span></div>
+      <h2>Um L de corrida, em duas peças.</h2>
+      <p class="lede">A haste cai a direito, o pé entra de lado e o corte entre os dois fica aberto. É o L de Loumer, mas também a curva: travar em cima, sair em baixo.</p>
+      <ul class="notes">
+        <li><b>01</b>Inclinado a 10°, como a letra Chakra Petch. O símbolo e o nome leem-se como uma só palavra.</li>
+        <li><b>02</b>O corte nunca fecha. Se a marca ficar pequena demais para se ver o corte, usa-se só a cor.</li>
+        <li><b>03</b>Sempre de uma cor: Baliza sobre Pinhal, ou Pinhal sobre Baliza e Osso. Nunca com gradiente nem brilho.</li>
+      </ul>
+      <div class="sizes">
+        <figure><svg width="96" height="96" viewBox="0 0 100 100"><use href="#L"/></svg><figcaption>96 px</figcaption></figure>
+        <figure><svg width="40" height="40" viewBox="0 0 100 100"><use href="#L"/></svg><figcaption>40 px</figcaption></figure>
+        <figure><svg width="18" height="18" viewBox="0 0 100 100"><use href="#L"/></svg><figcaption>18 px · mínimo</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Ícone -->
+<section>
+  <div class="wrap icon-row">
+    <div class="phone rv">
+      <div class="screen">
+        <div class="island"></div>
+        <div class="clock">7:42</div>
+        <div class="date">sábado, 12 de dezembro</div>
+        <div class="apps">
+          <i class="app"></i><i class="app"></i><i class="app lou"><svg viewBox="0 0 100 100"><use href="#L" fill="#F2D13A"/></svg></i><i class="app"></i>
+          <i class="app"></i><i class="app"></i><i class="app"></i><i class="app"></i>
+        </div>
+        <div class="dock"><i class="app"></i><i class="app"></i><i class="app"></i><i class="app"></i></div>
+      </div>
+    </div>
+    <div>
+      <div class="tag"><b>03</b><span>Ícone</span></div>
+      <h2>Ao lado das outras, vê-se logo.</h2>
+      <p class="lede">Fundo Pinhal e o L amarelo, sem mais nada. Num ecrã cheio de ícones claros e coloridos, é o único escuro com um traço de cor.</p>
+      <div class="variants">
+        <figure><div class="ic" style="background:#0B0F0C;border-radius:23%;box-shadow:0 0 0 1px #ffffff1a"><svg viewBox="0 0 100 100"><use href="#L" fill="#F2D13A"/></svg></div><figcaption>Principal</figcaption></figure>
+        <figure><div class="ic" style="background:#0B0F0C;border-radius:50%;box-shadow:0 0 0 1px #ffffff1a"><svg viewBox="0 0 100 100"><use href="#L" fill="#F2D13A"/></svg></div><figcaption>Android adaptável</figcaption></figure>
+        <figure><div class="ic" style="background:#F2D13A;border-radius:23%"><svg viewBox="0 0 100 100"><use href="#L" fill="#0B0F0C"/></svg></div><figcaption>Invertido</figcaption></figure>
+        <figure><div class="ic" style="background:#2a302b;border-radius:50%"><svg viewBox="0 0 100 100"><use href="#L" fill="#C8CFC6"/></svg></div><figcaption>Monocromático</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Cores -->
+<section class="light">
+  <div class="wrap">
+    <div class="tag"><b>04</b><span>Cores</span></div>
+    <h2>Cores da serra.</h2>
+    <p class="lede">Cinco cores com nome, tiradas do que se vê numa descida: o pinhal escuro, a fita amarela que marca a pista, a pedra clara, o líquen e a lama.</p>
+  </div>
+  <div class="wrap swatches rv">
+    <div class="sw" style="background:#0B0F0C;color:#EEF0E8"><h3>Pinhal</h3><p><em>Fundo de tudo. Quase preto, com um pouco de verde.</em>#0B0F0C · 11 15 12</p></div>
+    <div class="sw" style="background:#F2D13A;color:#0B0F0C"><h3>Baliza</h3><p><em>O único destaque. Ações, seleção e a marca.</em>#F2D13A · 242 209 58</p></div>
+    <div class="sw" style="background:#EEF0E8;color:#0B0F0C;box-shadow:inset 0 0 0 1px #0b0f0c1f"><h3>Osso</h3><p><em>Texto e fundos claros.</em>#EEF0E8</p></div>
+    <div class="sw" style="background:#8C978E;color:#0B0F0C"><h3>Líquen</h3><p><em>Texto de apoio.</em>#8C978E</p></div>
+    <div class="sw" style="background:#C77B3B;color:#0B0F0C"><h3>Lama</h3><p>#C77B3B</p></div>
+  </div>
+  <div class="wrap strips">
+    <div class="strip">
+      <h4>Setores</h4>
+      <div class="chips"><span style="background:#4FC3F7">S1</span><span style="background:#FF8A3D">S2</span><span style="background:#FF5C8A">S3</span><span style="background:#7B8CFF">S4</span><span style="background:#E9DDB8">S5</span></div>
+      <p>Cada setor tem sempre a mesma cor. A cor diz qual é o setor, não se foste rápido.</p>
+    </div>
+    <div class="strip">
+      <h4>Tempos</h4>
+      <div class="chips"><span style="background:#B26BFF">mais rápido</span><span style="background:#3DDC84">recorde pessoal</span><span style="background:#FF5A5A">não melhorou</span></div>
+      <p>Como na Fórmula 1, e só na tua volta. O tempo com que comparas fica branco.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Letra -->
+<section class="light" style="padding-top:0">
+  <div class="wrap">
+    <div class="tag"><b>05</b><span>Letra</span></div>
+    <div class="type">
+      <div class="aa rv">Aa</div>
+      <div>
+        <div class="glyphs">ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz 0123456789</div>
+        <div class="fam" style="margin-top:32px"><small>Títulos</small><span class="chakra" style="font-size:22px">Chakra Petch Bold Italic</span></div>
+        <div class="fam"><small>Texto</small><span style="font-size:18px">Letra do sistema, regular e semibold</span></div>
+        <div class="fam"><small>Tempos e dados</small><span class="mono" style="font-size:17px">Monoespaçada, números tabulares</span></div>
+      </div>
+    </div>
+    <div class="times">
+      <span class="p">2:41.08</span><span class="g">0:38.4</span><span class="r">+1.27</span>
+      <small>Os números têm todos a mesma largura, para não saltarem enquanto mudam.</small>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Voz -->
+<section>
+  <div class="wrap">
+    <div class="tag"><b>06</b><span>Voz</span></div>
+    <h2>Diz o que mediu.<br>Nada mais.</h2>
+    <div class="voice rv">
+      <article>
+        <h3>Honesto</h3>
+        <p>Se não foi medido, não aparece como medido. O que é exemplo diz que é exemplo.</p>
+        <div class="say"><span class="y">Exemplo · 2:41.08</span><span class="n">Recorde da pista!</span></div>
+      </article>
+      <article>
+        <h3>Curto</h3>
+        <p>Lês a meio da subida, com luvas. Uma ideia por frase, palavras de quem anda.</p>
+        <div class="say"><span class="y">Pista guardada.</span><span class="n">A tua atividade foi processada com sucesso.</span></div>
+      </article>
+      <article>
+        <h3>Do teu lado</h3>
+        <p>Fala contigo, não para uma multidão. Sem pressão nem alarmes inventados.</p>
+        <div class="say"><span class="y">Mais 1,27 s no S3.</span><span class="n">Estás a perder tempo!</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Na pista -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="tag"><b>07</b><span>Na pista</span></div>
+    <h2>A marca fora do ecrã.</h2>
+    <p class="lede">Onde o Loumer apareceria numa descida a sério. São maquetes, feitas só com código e as cores da marca.</p>
+    <div class="field">
+      <div class="tile t-plate rv">
+        <div class="plate">
+          <div class="holes"><i></i><i></i></div>
+          <div class="num">27</div>
+          <div class="foot"><span class="word"><svg viewBox="0 0 100 100"><use href="#L"/></svg>oumer</span><small>DH · BRAGA</small></div>
+        </div>
+        <span class="cap">Placa de dorsal</span>
+      </div>
+      <div class="tile t-tape rv">
+        <div class="tape a"><span id="tapeA"></span></div>
+        <div class="tape b"><span id="tapeB"></span></div>
+        <span class="cap">Fita da pista</span>
+      </div>
+      <div class="tile t-sign rv">
+        <div class="sign"><div class="board"><b>S2</b><small>INÍCIO · 340 m</small></div><div class="post"></div></div>
+        <span class="cap">Marcador de setor</span>
+      </div>
+      <div class="tile t-sticker rv">
+        <div class="stickers">
+          <div class="st s1"><svg viewBox="0 0 100 100"><use href="#L"/></svg></div>
+          <div class="st s2"><svg viewBox="0 0 100 100"><use href="#L" fill="#F2D13A"/></svg></div>
+          <div class="st s3"><svg viewBox="0 0 100 100"><use href="#L"/></svg>oumer</div>
+        </div>
+        <span class="cap">Autocolantes</span>
+      </div>
+      <div class="tile t-card rv">
+        <div class="share">
+          <header><span class="word"><svg viewBox="0 0 100 100"><use href="#L"/></svg>oumer</span><span class="ex">Exemplo</span></header>
+          <div class="t">2:41.08</div>
+          <div class="row"><span><b>1,9 km</b>distância</span><span><b>412 m</b>descida</span></div>
+          <div class="bar"><i style="background:#4FC3F7"></i><i style="background:#FF8A3D"></i><i style="background:#FF5C8A"></i><i style="background:#7B8CFF"></i></div>
+        </div>
+        <span class="cap">Cartão para partilhar</span>
+      </div>
+      <div class="tile t-cap rv">
+        <div class="cap-mark"><div class="bill">Grava.<br>Desce.<br>Vê.</div><p>Frase para pala de boné, t-shirt e fim de vídeo.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. App -->
+<section class="light">
+  <div class="wrap">
+    <div class="tag"><b>08</b><span>Na app</span></div>
+    <h2>A mesma marca, ecrã a ecrã.</h2>
+    <div class="shots">
+      <figure class="rv"><div class="shell"><img src="../shots/home.webp" alt="Início da app Loumer" loading="lazy"></div><figcaption>Início</figcaption></figure>
+      <figure class="rv"><div class="shell"><img src="../shots/record.webp" alt="Gravar uma descida" loading="lazy"></div><figcaption>Gravar</figcaption></figure>
+      <figure class="rv"><div class="shell"><img src="../shots/ride.webp" alt="Página de uma descida" loading="lazy"></div><figcaption>Descida</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Redes -->
+<section>
+  <div class="wrap">
+    <div class="tag"><b>09</b><span>Redes</span></div>
+    <h2>Três posts, três tons.</h2>
+    <p class="lede">Uma foto com a descida, uma novidade em amarelo e uma tabela clara. Os tempos são de exemplo.</p>
+    <div class="posts">
+      <div class="post p1 rv"><span class="ex">Exemplo</span><div class="in"><h3>Descida de sábado de manhã</h3><div class="row"><span><b>2:41.08</b>tempo</span><span><b>412 m</b>descida</span><span><b>4</b>setores</span></div></div></div>
+      <div class="post p2 rv"><div class="big"><svg viewBox="0 0 100 100"><use href="#L"/></svg></div><div><h3>Nova versão: a meteorologia sabe onde estás.</h3><p>Loumer 0.2.3 · Android</p></div></div>
+      <div class="post p3 rv"><span class="ex" style="background:#0b0f0c">Exemplo</span><small>Pista · Fojo</small><h3>Mais rápidos da semana</h3>
+        <ol><li><b>1</b><span>Rita M.</span><span>2:38.91</span></li><li><b>2</b><span>Tiago A.</span><span>2:41.08</span></li><li><b>3</b><span>Inês C.</span><span>2:44.30</span></li><li><b>4</b><span>João P.</span><span>2:47.12</span></li></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Fecho -->
+<section class="end">
+  <svg class="huge" viewBox="0 0 100 100"><use href="#L"/></svg>
+  <div class="foot"><span>Loumer · projeto de portfólio</span><a href="../">Voltar ao site</a></div>
+</section>
+
+<script>
+// L em 3D: a face amarela à frente e camadas mais escuras atrás, que fazem a espessura.
+const solid = document.getElementById("solid");
+const D = 18;
+for (let i = D; i >= 0; i--) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 100 100");
+  const front = i === 0;
+  const shade = front ? "#F2D13A" : `hsl(50 ${70 - i}% ${38 - i * .6}%)`;
+  s.innerHTML = `<path class="piece-a" fill="${shade}" d="M34 8H54L42 70 22 76Z"/><path class="piece-b" fill="${shade}" d="M46 76 94 70 88 92H30Z"/>`;
+  s.style.transform = `translateZ(${-i * 1.6}px)`;
+  s.classList.add("intro");
+  if (front) s.classList.add("face");
+  solid.appendChild(s);
+}
+// O nome entra letra a letra depois de o L encaixar.
+const name = document.getElementById("name");
+name.innerHTML = [...name.textContent].map((c, i) => `<span style="animation-delay:${1.25 + i * .06}s">${c}</span>`).join("");
+
+// Balanço lento e seguir o rato.
+let mx = 0, my = 0, t0 = performance.now();
+addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function loop(t) {
+  const k = (t - t0) / 1000;
+  const ry = -22 + Math.sin(k * .5) * 14 + mx * 24;
+  const rx = 8 + Math.cos(k * .4) * 4 - my * 14;
+  solid.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  if (!still) requestAnimationFrame(loop);
+})(t0);
+
+// Grelha de construção.
+const g = document.getElementById("grid");
+for (let v = 0; v <= 100; v += 5) g.insertAdjacentHTML("beforeend", `<line x1="${v}" y1="0" x2="${v}" y2="100"/><line x1="0" y1="${v}" x2="100" y2="${v}"/>`);
+
+// Fita da pista com o nome a repetir.
+const rep = (txt, n) => Array(n).fill(txt).join("");
+document.getElementById("tapeA").textContent = rep("LOUMER  ⁄  PISTA  ⁄  ", 16);
+document.getElementById("tapeB").textContent = rep("GRAVA  ⁄  DESCE  ⁄  VÊ  ⁄  ", 16);
+
+// Entradas ao fazer scroll.
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll(".rv").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
