@@ -5,6 +5,7 @@ Publicado em **<https://duartepxto.github.io/Loumer/>**. É HTML, CSS e JavaScri
 | Ficheiro | O que tem |
 | --- | --- |
 | `index.html` | Página principal, com as demonstrações |
+| `demo3d.js` | Descida em 3D da página principal, em WebGL2 sem bibliotecas |
 | `projeto/` | Como funciona a app e a deteção para experimentar |
 | `download/` | Download da APK, instalação e perguntas |
 | `instalar/` | Só reencaminha para `download/` |
