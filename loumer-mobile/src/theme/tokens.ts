@@ -2,8 +2,8 @@ import { type TextStyle } from "react-native";
 
 /**
  * Tokens do Loumer. Todas as cores, tamanhos e raios saem daqui.
- * Grafite quase preto, texto claro e um único coral para ações e seleção.
- * Verde, âmbar e vermelho são reservados para estado (sucesso, aviso, erro).
+ * Pinhal quase preto, texto cor de osso e um único amarelo para ações e seleção.
+ * Verde e vermelho são reservados para estado (sucesso, erro).
  */
 export const color = {
   // Pinhal: fundo quase preto com um toque de verde.
