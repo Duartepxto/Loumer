@@ -6,14 +6,15 @@ Publicado em **<https://duartepxto.github.io/Loumer/>**. É HTML, CSS e JavaScri
 | --- | --- |
 | `index.html` | Página principal, com as demonstrações |
 | `projeto/` | Como funciona a app e a deteção para experimentar |
-| `instalar/` | Guia de instalação e dúvidas |
+| `download/` | Download da APK, instalação e perguntas |
+| `instalar/` | Só reencaminha para `download/` |
 | `marca/` | Identidade visual, com estilos próprios |
 | `base.css` | Cores, botões, menu e rodapé |
 | `base.js` | Menu, entradas suaves, peças do telemóvel e fundo de pontos |
 | `shots/` | Capturas da app. As `-ios` têm o topo ajustado à moldura do site |
 | `ceu/` | Os cinco céus da meteorologia, animados |
 
-`index.html`, `projeto/` e `instalar/` usam `base.css` e `base.js`. O menu e o rodapé estão escritos em cada uma: se mudares um, muda os três.
+`index.html`, `projeto/` e `download/` usam `base.css` e `base.js`. O menu e o rodapé estão escritos em cada uma: se mudares um, muda os três.
 
 ## Ver no computador
 

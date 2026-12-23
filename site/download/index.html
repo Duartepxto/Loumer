@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loumer · Download</title>
+<meta name="description" content="Download da Loumer para Android: versão, tamanho, como instalar e o que a app pede.">
+<meta name="theme-color" content="#070907">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../base.css">
+<style>
+.dl { display: grid; grid-template-columns: 1.35fr 1fr; gap: 60px; align-items: center; }
+.ph.top-dl { padding: 160px 0 70px; } .ph.top-dl h1 { font-size: clamp(42px, 6vw, 78px); max-width: 12ch; }
+.btn.big { height: 68px; padding: 0 34px; border-radius: 34px; font-size: 20px; } .btn.big small { font: 500 14px var(--mono); opacity: .7; }
+.aviso { margin-top: 20px; color: var(--text2); font-size: 15.5px; max-width: 34em; min-height: 3em; } .aviso b { color: var(--text); }
+.qr { justify-self: end; width: min(330px, 100%); padding: 26px; border-radius: 32px; background: var(--surface); border: 1px solid var(--line2); } .qr svg { display: block; width: 100%; height: auto; border-radius: 16px; } .qr b { display: block; margin-top: 20px; font-size: 18px; letter-spacing: -.02em; } .qr p { color: var(--text2); font-size: 15px; margin-top: 4px; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line2); } .facts div { padding: 26px 20px 26px 0; } .facts div + div { padding-left: 24px; border-left: 1px solid var(--line); } .facts dt { color: var(--text2); font-size: 14px; } .facts dd { font-size: 21px; font-weight: 700; letter-spacing: -.02em; margin-top: 4px; }
+.steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 50px; counter-reset: s; }
+.steps3 > div { border-top: 1px solid var(--line2); padding-top: 22px; }
+.ins { height: 150px; margin-bottom: 24px; border-radius: 22px; background: var(--card, #0d120e); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; }
+.ins svg { width: 200px; height: 110px; overflow: visible; }
+.ins .cx { fill: #171e19; stroke: rgba(238,240,232,.12); } .ins text { font: 600 11px system-ui, sans-serif; fill: var(--text); }
+.i-bar { transform-origin: 30px 0; animation: iBar 4s ease-in-out infinite; } @keyframes iBar { 0%, 10% { transform: scaleX(0); } 65%, 100% { transform: scaleX(1); } }
+.i-ok { stroke-dasharray: 1; animation: iOk 4s ease infinite; } @keyframes iOk { 0%, 65% { stroke-dashoffset: 1; } 78%, 100% { stroke-dashoffset: 0; } }
+.i-knob { animation: iKnob 4s var(--ease) infinite; } @keyframes iKnob { 0%, 30% { transform: none; } 42%, 90% { transform: translateX(20px); } 100% { transform: none; } }
+.i-tr { animation: iTr 4s ease infinite; } @keyframes iTr { 0%, 30% { fill: #39423b; } 42%, 90% { fill: #F2D13A; } 100% { fill: #39423b; } }
+.i-on { transform-box: fill-box; transform-origin: center; animation: ping 2.6s var(--ease) infinite; } .i-on.b { animation-delay: 1.3s; }
+.steps3 b { display: block; font-size: 19px; margin: 12px 0 6px; letter-spacing: -.02em; }
+.steps3 p { color: var(--text2); font-size: 15px; }
+.steps3 p b { display: inline; font-size: inherit; margin: 0; color: var(--text); letter-spacing: 0; }
+.pede { margin-top: 40px; border-bottom: 1px solid var(--line2); } .pede div { display: grid; grid-template-columns: 1fr 1.7fr; gap: 24px; padding: 22px 0; border-top: 1px solid var(--line2); } .pede dt { font-weight: 700; font-size: 19px; letter-spacing: -.02em; } .pede dd { color: var(--text2); }
+.faq { margin-top: 36px; border-bottom: 1px solid var(--line2); } .faq details { border-top: 1px solid var(--line2); } .faq summary { list-style: none; cursor: pointer; padding: 24px 0; font-weight: 650; font-size: 20px; letter-spacing: -.02em; display: flex; justify-content: space-between; gap: 20px; } .faq summary::-webkit-details-marker { display: none; } .faq summary::after { content: "+"; color: var(--accent); font: 400 26px/1 var(--mono); transition: transform .4s var(--ease); } .faq details[open] summary::after { transform: rotate(45deg); } .faq p { color: var(--text2); max-width: 40em; padding-bottom: 26px; }
+@keyframes ping { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+@media (max-width: 860px) { .dl, .steps3 { grid-template-columns: 1fr; } .steps3 { gap: 34px; } .qr { display: none; } .btn.big { width: 100%; justify-content: center; } .facts { grid-template-columns: 1fr 1fr; } .facts div + div { padding-left: 0; border-left: 0; } .pede div { grid-template-columns: 1fr; gap: 6px; } }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <a class="word" href="../" aria-label="Loumer, início"><img src="../logo.svg" alt=""><span>oumer</span></a>
+  <div class="links" id="links">
+    <a href="../#como">Como funciona</a>
+    <a href="../projeto/">Projeto</a>
+    <a href="../marca/">Identidade</a>
+    <a class="btn ghost small" href="https://github.com/Duartepxto/Loumer"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Ver no GitHub</a>
+    <a class="btn solid small" href="../download/" aria-current="page">Download</a>
+  </div>
+  <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6h14M2 12h14"/></svg></button>
+</nav>
+
+<header class="ph top-dl">
+  <canvas data-pontos="1.1" aria-hidden="true"></canvas>
+  <div class="wrap dl">
+    <div>
+      <div class="eyebrow reveal">Para Android</div>
+      <h1 class="reveal d1">Download da Loumer</h1>
+      <p class="lead reveal d2">É grátis e não precisa de conta. É uma versão de teste, por isso instala-se com um ficheiro APK, fora da Play Store.</p>
+      <div class="cta-l reveal d3"><a class="btn solid big" id="dl" href="https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download <small id="dlMb">44 MB</small></a></div>
+      <p class="aviso reveal d3" id="aviso" aria-live="polite">Abre esta página no telemóvel onde queres a app.</p>
+    </div>
+    <div class="qr reveal d2"><svg viewBox="0 0 35 35" shape-rendering="crispEdges" role="img" aria-label="CÃ³digo QR para esta pÃ¡gina"><rect width="35" height="35" fill="#EEF0E8"/><path fill="#0B0F0C" d="M3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM13 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM31 3h1v1h-1zM3 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM31 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM21 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM29 5h1v1h-1zM31 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM31 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM22 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM31 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM25 8h1v1h-1zM31 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM11 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM29 11h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM31 12h1v1h-1zM3 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM30 14h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM31 15h1v1h-1zM4 16h1v1h-1zM8 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM19 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM28 16h1v1h-1zM31 16h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM3 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM8 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM19 20h1v1h-1zM25 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM3 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM21 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM3 23h1v1h-1zM5 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM19 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM27 24h1v1h-1zM29 24h1v1h-1zM30 24h1v1h-1zM31 24h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM3 26h1v1h-1zM9 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM3 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM30 27h1v1h-1zM3 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM9 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM22 28h1v1h-1zM27 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM3 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM9 29h1v1h-1zM11 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM31 29h1v1h-1zM3 30h1v1h-1zM9 30h1v1h-1zM11 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM30 30h1v1h-1zM3 31h1v1h-1zM4 31h1v1h-1zM5 31h1v1h-1zM6 31h1v1h-1zM7 31h1v1h-1zM8 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM30 31h1v1h-1zM31 31h1v1h-1z"/></svg><b>Estás no computador?</b><p>Aponta a câmara do telemóvel para abrires esta página lá.</p></div>
+  </div>
+</header>
+
+<section class="wrap">
+  <dl class="facts reveal">
+    <div><dt>Versão</dt><dd id="fV">0.2.3</dd></div>
+    <div><dt>Publicada</dt><dd id="fD">11 de dezembro de 2026</dd></div>
+    <div><dt>Precisas de</dt><dd>Android de 64 bits</dd></div>
+    <div><dt>Código</dt><dd><a href="https://github.com/Duartepxto/Loumer">Aberto no GitHub</a></dd></div>
+  </dl>
+</section>
+
+<section class="sec wrap" id="instalar">
+  <h2 class="reveal">Depois do download</h2>
+  <div class="steps3">
+    <div class="reveal d0"><div class="ins" aria-hidden="true"><svg viewBox="0 0 200 110"><rect class="cx" x="10" y="25" width="180" height="60" rx="16"/><text x="30" y="52">loumer.apk</text><path d="M30 68H170" stroke="rgba(238,240,232,.12)" stroke-width="5" stroke-linecap="round"/><path class="i-bar" d="M30 68H170" stroke="#F2D13A" stroke-width="5" stroke-linecap="round"/><path class="i-ok" pathLength="1" d="M152 47l5 5 11-11" fill="none" stroke="#3DDC84" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="eyebrow">01</span><b>Abre o ficheiro</b><p>Quando o download acabar, toca na notificação do <b>loumer.apk</b> ou procura-o na pasta Download.</p></div>
+    <div class="reveal d1"><div class="ins" aria-hidden="true"><svg viewBox="0 0 200 110"><rect class="cx" x="10" y="25" width="180" height="60" rx="16"/><text x="28" y="59">Permitir</text><rect class="i-tr" x="126" y="42" width="46" height="26" rx="13"/><circle class="i-knob" cx="139" cy="55" r="10" fill="#fff"/></svg></div><span class="eyebrow">02</span><b>Permite a instalação</b><p>O Android pergunta se aceitas apps deste navegador, porque a Loumer não está na Play Store. Aceita e toca em Instalar. Depois podes voltar a desligar.</p></div>
+    <div class="reveal d2"><div class="ins" aria-hidden="true"><svg viewBox="0 0 200 110"><circle class="i-on" cx="100" cy="55" r="22" fill="none" stroke="#4EA8FF" stroke-width="1.5"/><circle class="i-on b" cx="100" cy="55" r="22" fill="none" stroke="#4EA8FF" stroke-width="1.5"/><circle cx="100" cy="55" r="13" fill="#fff"/><circle cx="100" cy="55" r="9" fill="#4EA8FF"/></svg></div><span class="eyebrow">03</span><b>Permite a localização</b><p>Na primeira gravação, escolhe a localização <b>exata</b> e <b>Permitir sempre</b>. Sem isso, a app não grava com o ecrã bloqueado.</p></div>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <h2 class="reveal">O que a app te pede, e porquê</h2>
+  <dl class="pede">
+    <div class="reveal"><dt>Localização exata</dt><dd>Para gravar o percurso e saber a que distância passaste de cada setor.</dd></div>
+    <div class="reveal"><dt>Localização sempre</dt><dd>Para continuar a gravar com o ecrã bloqueado e o telemóvel no bolso. Enquanto grava, há uma notificação.</dd></div>
+    <div class="reveal"><dt>Internet</dt><dd>Para a previsão do tempo e as imagens do mapa. As tuas gravações não são enviadas.</dd></div>
+  </dl>
+</section>
+
+<section class="sec wrap">
+  <h2 class="reveal">Perguntas antes de instalar</h2>
+  <div class="faq reveal d1">
+    <details><summary>Porque é que o Android mostra um aviso?</summary><p>Mostra-o em qualquer app que não venha da Play Store. A Loumer é um projeto de portfólio e não está lá. O código está todo no <a href="https://github.com/Duartepxto/Loumer">GitHub</a>, e a APK é compilada lá automaticamente.</p></details>
+    <details><summary>Funciona no meu telemóvel?</summary><p>Funciona em telemóveis Android de 64 bits (ARM64), que são quase todos os recentes. Se o Android disser que a app não é compatível, o teu usa outro tipo de processador.</p></details>
+    <details><summary>Há versão para iPhone?</summary><p>Não. O telemóvel que vês no site serve só para mostrar os ecrãs.</p></details>
+    <details><summary>O que acontece se desinstalar?</summary><p>Perdes as descidas, a garagem e o perfil. Estão só no telemóvel e não há cópia.</p></details>
+    <details><summary>Posso confiar nela numa saída importante?</summary><p>Não a uses como único registo. Faltam testes de gravações longas, de bateria e de perdas de GPS. Não dá navegação nem deteta acidentes.</p></details>
+    <details><summary>Encontrei um erro. Onde digo?</summary><p>Abre uma issue no <a href="https://github.com/Duartepxto/Loumer/issues">GitHub</a> com o modelo do telemóvel e o que estavas a fazer.</p></details>
+  </div>
+  <div class="cta-l reveal"><a class="btn ghost" href="https://github.com/Duartepxto/Loumer/releases"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Ver versões anteriores no GitHub</a></div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Loumer · projeto de portfólio, não comercial</span>
+    <span><a href="../projeto/">Projeto</a> · <a href="../download/">Download</a> · <a href="../marca/">Identidade</a> · <a href="https://github.com/Duartepxto/Loumer">Ver no GitHub</a></span>
+    <span>Mapas © Esri, OpenStreetMap · Chuva: "Heartfelt", Martijn Steinrucken, CC BY-NC-SA 3.0</span>
+  </div>
+</footer>
+
+<script src="../base.js"></script>
+<script>
+/* Diz o que fazer conforme o aparelho e o que vem a seguir ao download */
+(() => {
+  const a = document.getElementById("aviso"), ua = navigator.userAgent;
+  const android = /Android/i.test(ua), ios = /iPhone|iPad/i.test(ua);
+  if (android) a.textContent = "Depois do download, abre o ficheiro para instalar.";
+  else if (ios) a.innerHTML = "<b>Estás num iPhone ou iPad.</b> A Loumer só funciona em Android.";
+  document.getElementById("dl").addEventListener("click", () => {
+    a.innerHTML = android ? '<b>O download está a começar.</b> A seguir, abre o loumer.apk. <a href="#instalar">Ver os passos</a>'
+      : '<b>O download está a começar.</b> O ficheiro só abre num Android: passa-o para o telemóvel. <a href="#instalar">Ver os passos</a>';
+  });
+})();
+/* Versão, data e tamanho da última Release. Se o GitHub não responder, ficam os valores escritos na página. */
+fetch("https://api.github.com/repos/Duartepxto/Loumer/releases/latest").then((r) => r.ok ? r.json() : Promise.reject()).then((v) => {
+  const f = v.assets.find((x) => x.name === "loumer.apk"); if (!f) return;
+  document.getElementById("fV").textContent = v.tag_name.replace(/^v/, "");
+  document.getElementById("fD").textContent = new Date(v.published_at).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" });
+  document.getElementById("dlMb").textContent = Math.round(f.size / 1e6) + " MB";
+}).catch(() => {});
+</script>
+</body>
+</html>

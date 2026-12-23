@@ -8,7 +8,9 @@ As versões da app, da mais recente para a mais antiga. As APK estão nas [Relea
 
 - Site novo: fundo de pontos, telemóveis redesenhados, demonstração setor a setor e ecrãs animados.
 - Página Projeto, onde desenhas uma descida e vês se a volta conta.
-- Página Instalar, com guia e dúvidas.
+- Página principal mais curta e direta.
+- "Como funciona" numa cena que anda com o scroll: gravar, guardar no bolso, descer e ver os tempos.
+- Página Download, com versão, instalação e permissões.
 - Página de identidade da marca.
 - Documentação reescrita, com um guia da arquitetura.
 
