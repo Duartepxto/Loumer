@@ -74,11 +74,11 @@
 
 /* ---------- Como funciona: uma cena que anda com o scroll ---------- */
 .como { padding: 40px 0 60px; }
-.como-pista { height: 480vh; margin-top: 50px; }
+.como-pista { height: 580vh; margin-top: 50px; }
 .cena { position: sticky; top: 88px; width: min(1440px, 100% - 24px); height: calc(100svh - 104px); min-height: 520px; margin: 0 auto; border-radius: 36px; overflow: hidden; background: #0a0e0b; border: 1px solid var(--line2); perspective: 1500px; }
 .cena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cena::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(7,9,7,.92), rgba(7,9,7,.6) 22%, transparent 38%), linear-gradient(transparent 70%, rgba(7,9,7,.75)); }
-.cena > .ex { position: absolute; z-index: 6; right: 26px; top: 24px; }
+.cena > .ex { position: absolute; z-index: 6; right: 26px; top: 24px; background: rgba(8,11,9,.78); color: #cfd6cd; }
 .falas { position: absolute; z-index: 5; left: clamp(26px, 5vw, 76px); top: 50%; width: min(430px, 40%); }
 .fala { position: absolute; left: 0; top: 0; translate: 0 -58%; opacity: 0; will-change: transform, opacity; }
 .fala span { display: block; font: 700 italic clamp(56px, 7vw, 104px)/.8 "Chakra", system-ui; color: var(--accent); }
@@ -87,71 +87,58 @@
 .passos button { width: 118px; padding: 12px 0 0; background: none; border: 0; border-top: 3px solid var(--line2); position: relative; text-align: left; color: var(--text2); font: 550 14px/1 inherit; font-family: inherit; cursor: pointer; transition: color .3s; }
 .passos button::before { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 3px; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; }
 .passos button.on { color: var(--text); }
-.cena .phone { z-index: 2; left: 0; top: 0; translate: none; width: var(--w, 280px); }
-.bolso { position: absolute; z-index: 3; left: 0; top: 0; will-change: transform; filter: drop-shadow(0 -18px 40px rgba(0,0,0,.6)); }
-.bolso svg { display: block; width: 100%; height: auto; }
-.dedo { position: absolute; z-index: 5; left: 50%; bottom: 13%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: rgba(255,255,255,.28); border: 2px solid rgba(255,255,255,.75); opacity: 0; }
-/* Ecrãs do telemóvel: medidas em % da largura do ecrã (cqw); o JS mostra um de cada vez */
-.scr { position: absolute; inset: var(--b); border-radius: 39px; overflow: hidden; background: #0B0F0C; container-type: inline-size; text-align: left; opacity: 0; }
-.scr > * { position: absolute; left: 7cqw; right: 7cqw; }
-.scr small { font: 500 4.2cqw/1.3 var(--mono); color: var(--text2); }
-.scr .rel { inset: 0; background: url(relevo.webp) center/cover; opacity: .75; -webkit-mask-image: linear-gradient(#000 50%, transparent 85%); mask-image: linear-gradient(#000 50%, transparent 85%); }
-.scr .tt { top: 20cqw; font-weight: 750; font-size: 9cqw; line-height: 1; letter-spacing: -.03em; }
-.scr .bt { height: 16cqw; border-radius: 8cqw; background: var(--accent); color: #0B0F0C; display: grid; place-items: center; font-weight: 700; font-size: 5.8cqw; }
-.scr .gps { left: 50%; right: auto; top: 84cqw; width: 5.5cqw; height: 5.5cqw; margin-left: -2.75cqw; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 1.1cqw #fff; }
-.scr .gps::after { content: ""; position: absolute; inset: -3cqw; border-radius: 50%; border: 2px solid var(--blue); animation: ping 2.4s var(--ease) infinite; }
-.s1 .pre { bottom: 13cqw; } .s1 .pre small { display: block; margin-bottom: 4cqw; color: var(--green); }
-.s1 .rec { bottom: 15cqw; } .s1 .rec small { display: flex; align-items: center; gap: 2cqw; } .s1 .rec i { width: 3cqw; height: 3cqw; border-radius: 50%; background: var(--red); animation: pisca 1.2s steps(2) infinite; } @keyframes pisca { 50% { opacity: .25; } }
-.s1 .rec b { font: 500 24cqw/1.1 var(--mono); letter-spacing: -.06em; }
-.s2 .hora { top: 40cqw; text-align: center; font-weight: 600; font-size: 26cqw; line-height: 1; letter-spacing: -.04em; }
-.s2 .nt { top: 78cqw; padding: 4.5cqw; border-radius: 6cqw; background: #1a211c; display: flex; gap: 4cqw; align-items: center; font-size: 5cqw; line-height: 1.35; } .s2 .nt svg { width: 11cqw; flex: none; } .s2 .nt em { display: block; font-style: normal; color: var(--text2); }
-.s3 .nome { top: 21cqw; } .s3 .nome b { display: block; font-size: 8.6cqw; letter-spacing: -.03em; line-height: 1.25; }
-.s3 .tempo { top: 44cqw; font: 500 20cqw/1 var(--mono); letter-spacing: -.07em; }
-.s3 .setores { top: 73cqw; display: grid; gap: 6cqw; } .s3 .setores div { display: grid; grid-template-columns: 12cqw 1fr 18cqw; gap: 3.5cqw; align-items: center; }
-.s3 u { width: 12cqw; height: 12cqw; border-radius: 3.4cqw; background: var(--c); color: #0B0F0C; display: grid; place-items: center; text-decoration: none; font: 700 italic 5.4cqw "Chakra", system-ui; }
-.s3 .setores p { height: 3cqw; border-radius: 2cqw; background: rgba(238,240,232,.08); } .s3 .setores i { display: block; height: 100%; border-radius: inherit; background: var(--c); transform-origin: left; } .s3 .setores em { font: 500 5.4cqw var(--mono); text-align: right; }
-.s3 .bike { bottom: 34cqw; font-size: 4.8cqw; color: var(--text2); } .s3 .bt { bottom: 12cqw; }
+.sem3d { position: absolute; right: 12%; top: 8%; height: 84%; border-radius: 34px; }
 @keyframes salta { from { opacity: 0; transform: scale(.2); } 60% { transform: scale(1.25); } }
 @media (max-width: 860px) {
-  .como-pista { height: 420vh; }
-  .cena::before { background: linear-gradient(rgba(7,9,7,.94), rgba(7,9,7,.75) 30%, transparent 48%), linear-gradient(transparent 82%, rgba(7,9,7,.85)); }
+  .como-pista { height: 480vh; }
+  .cena::before { background: linear-gradient(rgba(7,9,7,.94), rgba(7,9,7,.72) 19%, transparent 30%), linear-gradient(transparent 82%, rgba(7,9,7,.85)); }
   .falas { top: 26px; left: 24px; right: 24px; width: auto; } .fala { translate: none; right: 0; padding-right: 10px; }
   .fala span { position: absolute; font-size: 34px; line-height: 1; } .fala h3 { font-size: 27px; margin: 0 0 8px 40px; } .fala p { font-size: 15.5px; line-height: 1.45; }
   .cena > .ex { top: auto; right: 22px; bottom: 12px; } .passos { left: 22px; right: 22px; bottom: 30px; } .passos button { flex: 1; width: auto; font-size: 0; padding: 12px 0; }
 }
 
-/* ---------- Demonstração: uma descida analisada em direto ---------- */
-.demo { padding: 40px 0 150px; }
-.demo-card { margin-top: 56px; display: grid; grid-template-columns: 1.25fr 1fr; border: 1px solid var(--line); border-radius: 32px; overflow: hidden; background: var(--surface); }
-.demo-map { position: relative; min-height: 520px; background: #0A0D0B; overflow: hidden; }
-.demo-map .relief { position: absolute; inset: -6%; background: url(relevo.webp) center/cover; opacity: .55; filter: contrast(1.15) brightness(.9); transform: scale(1.08); transition: transform 12s linear; }
-.demo-card.play .relief { transform: scale(1.0) translate(-1%, 1%); }
-.demo-map::after { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 70% at 50% 50%, transparent 40%, rgba(10,13,11,.9)); pointer-events: none; }
-.demo-map svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
-.demo-panel { padding: 34px 34px 30px; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
-.demo-panel .top { display: flex; justify-content: space-between; align-items: center; }
+/* ---------- Demonstração: a descida em 3D (demo3d.js) ---------- */
+.demo { padding: 40px 0 110px; }
 .k { font: 500 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--text2); }
 .ex { font: 500 11px/1 var(--mono); padding: 6px 9px; border-radius: 8px; background: rgba(238,240,232,.07); color: var(--text2); }
-.demo-time { font: 400 clamp(56px, 6vw, 84px)/1 var(--mono); letter-spacing: -.05em; margin-top: 16px; font-variant-numeric: tabular-nums; }
-.demo-delta { font: 500 18px var(--mono); margin-top: 10px; color: var(--text2); min-height: 1.5em; transition: color .3s; }
-.secs { list-style: none; margin-top: 26px; border-top: 1px solid var(--line); }
-.secs li { display: grid; grid-template-columns: 44px 1fr auto 74px; align-items: center; gap: 12px; height: 60px; border-bottom: 1px solid var(--line); font: 16px var(--mono); color: var(--text3); transition: color .4s; }
-.secs li b { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font: 700 italic 16px "Chakra", system-ui; color: #0B0F0C; opacity: .3; transition: opacity .4s, box-shadow .4s, transform .5s var(--ease); }
-.secs li .nm { font-family: inherit; font-size: 14px; letter-spacing: .02em; }
-.secs li .dl { text-align: right; }
-.secs li.done { color: var(--text); }
-.secs li.done b { opacity: 1; transform: scale(1.06); }
-.secs li.cur b { opacity: .75; animation: beat 1s ease-in-out infinite; }
-@keyframes beat { 50% { transform: scale(1.12); } }
-.demo-foot { margin-top: auto; padding-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
-.demo-foot small { font: 12px/1.5 var(--mono); color: var(--text3); }
-.replay { height: 42px; padding: 0 18px; border-radius: 21px; background: rgba(238,240,232,.06); border: 1px solid var(--line2); color: var(--text); font: 600 14px inherit; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
-.replay:hover { background: rgba(238,240,232,.1); }
+.demo-pista { height: 500vh; margin-top: 50px; }
+.demo-pista .cena { background: radial-gradient(90% 55% at 38% 34%, #1b2a25, transparent 70%), linear-gradient(#070b0c, #0e1613 42%, #080b09); }
+.demo-pista .cena::before { opacity: calc(1 - var(--e, 1)); background: linear-gradient(270deg, rgba(4,6,5,.82), rgba(4,6,5,.5) 28%, transparent 52%), radial-gradient(120% 100% at 40% 45%, transparent 60%, rgba(4,6,5,.5)); }
+.tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; left: 0; top: 0; opacity: 0; padding: 7px 11px; border-radius: 10px; font: 600 13px/1 var(--mono); white-space: nowrap; will-change: transform; }
+.tag.eu { background: var(--accent); color: #0B0F0C; } .tag.ela { background: rgba(238,240,232,.9); color: #0B0F0C; }
+.tag.porta { background: rgba(10,14,11,.82); color: var(--c); border: 1px solid var(--c); } .tag.porta b { font: 700 italic 14px/1 "Chakra", system-ui; margin-right: 8px; color: var(--text); }
+/* mapa pequeno, deitado como em cima de uma mesa */
+.demo-mini { position: absolute; z-index: 3; left: 34px; bottom: 22px; width: 190px; opacity: 0; overflow: visible; transform: perspective(500px) rotateX(48deg) rotateZ(-8deg); filter: drop-shadow(0 9px 0 rgba(0,0,0,.45)); }
+.demo-mini path { fill: none; stroke-width: 13; stroke-linecap: round; } .demo-mini .fundo { stroke: rgba(238,240,232,.3); } .demo-mini circle { stroke: #0B0F0C; stroke-width: 7; }
+/* gráficos soltos com profundidade: o JS inclina-os com as curvas */
+.demo-painel { --lado: #050706; position: absolute; z-index: 4; right: clamp(24px, 3.6vw, 60px); top: 50%; width: min(400px, 36%); opacity: 0; perspective: 900px; perspective-origin: 20% 50%; transform: translate(calc(var(--e, 1) * 90px), -50%); }
+.hud { transform-style: preserve-3d; will-change: transform; } .hud > * { transform-style: preserve-3d; }
+.hud-topo { display: flex; align-items: center; gap: 12px; transform: translateZ(10px); } .hud .k { color: #cfd6cd; } .hud .ex { background: rgba(8,11,9,.6); color: #cfd6cd; }
+.demo-time { font: italic 700 clamp(70px, 7.6vw, 112px)/.95 "Chakra", system-ui; letter-spacing: -.03em; margin: 12px 0 0 -4px; font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateZ(60px); text-shadow: 1px 1px 0 #a9aea5, 2px 2px 0 #8b9088, 3px 3px 0 #6b7069, 4px 4px 0 #474b46, 5px 5px 0 #2a2d2a, 0 16px 34px rgba(0,0,0,.65); }
+.hud-dif { display: flex; align-items: baseline; gap: 12px; margin-top: 14px; transform: translateZ(34px); text-shadow: 0 2px 12px rgba(0,0,0,.8); } .hud-dif b { font: italic 700 34px/1 "Chakra", system-ui; font-variant-numeric: tabular-nums; } .hud-dif span { font-size: 16px; color: #e2e6dc; }
+.bom { color: #4fe795 !important; } .mau { color: #ff7f78 !important; }
+.hud-graf { display: block; width: 100%; height: auto; margin: 12px 0 16px; overflow: visible; transform: translateZ(18px); } .hud-graf path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.hud-graf .eixo { stroke: rgba(238,240,232,.5); stroke-width: 1.5; } .hud-graf .tick { stroke: rgba(238,240,232,.16); stroke-width: 1.5; stroke-dasharray: 2 6; } .hud-graf .futuro { stroke: rgba(238,240,232,.16); stroke-width: 2; }
+.hud-graf .traco { stroke: var(--g); stroke-width: 5; } .hud-graf .fundo { stroke: rgba(0,0,0,.55); stroke-width: 5; } .hud-graf .area { fill: var(--g); opacity: .26; } .bomg { --g: #3DDC84; } .maug { --g: #FF5A5A; } .hud-graf circle { fill: #fff; stroke: #0B0F0C; stroke-width: 3; }
+.secs { list-style: none; display: grid; gap: 11px; }
+.secs li { position: relative; display: grid; grid-template-columns: 52px 1fr auto 62px; align-items: center; gap: 10px; height: 54px; padding: 0 16px 0 14px; border-radius: 12px; opacity: 0; transform: translate3d(150px, 0, -160px) rotateY(-75deg); transition: opacity .4s, transform .8s var(--ease);
+  background: linear-gradient(95deg, color-mix(in srgb, var(--c) 78%, #000) 0 52px, color-mix(in srgb, var(--c) 26%, rgba(9,13,11,.9)) 53px, rgba(9,13,11,.8)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 1px 1px 0 var(--lado), 2px 2px 0 var(--lado), 3px 3px 0 var(--lado), 4px 4px 0 var(--lado), 5px 5px 0 var(--lado), 6px 6px 0 var(--lado), 0 22px 34px rgba(0,0,0,.42); }
+.secs li.in { opacity: 1; transform: translate3d(-12px, 0, 58px); } .secs li.done { transform: translate3d(calc(var(--k) * 5px), 0, calc(12px + var(--k) * 7px)); }
+.secs b { font: 700 italic 24px "Chakra", system-ui; color: #0B0F0C; margin-left: -4px; } .secs .nm { font-size: 15px; font-weight: 600; white-space: nowrap; } .secs .tm { font: italic 700 22px "Chakra", system-ui; font-variant-numeric: tabular-nums; } .secs .dl { font: 600 15px var(--mono); text-align: right; }
+.secs i { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 0 0 12px 12px; background: var(--c); transform-origin: left; transition: opacity .4s; } .secs li.done i { opacity: 0; }
+.demo-nota { margin-top: 32px; font-size: 12.5px; line-height: 1.45; color: #b9c2b8; text-shadow: 0 1px 6px #000; }
+@media (max-height: 780px) and (min-width: 861px) { .demo-time { font-size: 72px; } .secs li { height: 46px; } .secs { gap: 9px; } .hud-graf { width: 84%; margin: 6px 0 12px; } .demo-nota { margin-top: 14px; } }
 @media (max-width: 860px) {
-  .demo-card { grid-template-columns: 1fr; }
-  .demo-map { min-height: 340px; }
-  .demo-panel { border-left: 0; border-top: 1px solid var(--line); padding: 26px 22px; }
+  .demo-pista { height: 430vh; } .demo-pista .cena::before { background: linear-gradient(transparent 46%, rgba(4,6,5,.88) 74%); }
+  .demo-painel { left: 18px; right: 18px; width: auto; top: auto; bottom: 16px; perspective-origin: 50% 0; transform: translateY(calc(var(--e, 1) * 60px)); }
+  .demo-time { font-size: 62px; margin-top: 8px; } .hud-dif { margin-top: 6px; } .hud-dif b { font-size: 24px; } .hud-dif span { font-size: 14px; } .hud-graf { height: 62px; margin: 8px 0 10px; }
+  .secs { grid-template-columns: repeat(4, 1fr); gap: 9px; } .secs li { display: block; height: auto; padding: 7px 8px 10px; background: linear-gradient(color-mix(in srgb, var(--c) 78%, #000) 0 27px, color-mix(in srgb, var(--c) 24%, rgba(9,13,11,.92)) 28px); } .secs li.done { transform: translateZ(8px); } .secs li.in:not(.done) { transform: translateZ(26px); }
+  .secs b { display: block; font-size: 16px; line-height: 16px; margin: 0 0 9px; } .secs .nm { display: none; } .secs .tm, .secs .dl { display: block; text-align: left; font-size: 16px; line-height: 1.3; min-height: 1.3em; } .secs .dl { font-size: 12.5px; }
+  .demo-nota { font-size: 11.5px; margin-top: 14px; } .demo-mini { left: 16px; top: 8px; bottom: auto; width: 96px; }
+  .tag { font-size: 11px; padding: 6px 8px; } .tag.porta b { font-size: 12px; margin-right: 5px; }
 }
+@media (prefers-reduced-motion: reduce) { .demo-pista { height: auto; } .demo-pista .cena { position: relative; top: 0; } }
 
 /* ---------- Grelha de cartões ---------- */
 .bento-head { padding-top: 60px; }
@@ -184,7 +171,6 @@
 .in .marks .pill { transform: none; opacity: 1; }
 
 /* Setores: portas que se acendem */
-.cores { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 18px; font-size: 12.5px; color: var(--text2); } .cores span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 7px; }
 .cria { width: 100%; max-width: 360px; height: 170px; overflow: visible; } .cria path { fill: none; stroke-width: 5; stroke-linecap: round; } .cria .a { stroke: rgba(238,240,232,.14); }
 .cria .b { stroke: var(--accent); stroke-dasharray: 0 100; stroke-dashoffset: -25; } .cria circle { fill: #0B0F0C; stroke: var(--accent); stroke-width: 4; } .cria text { font: 600 11px var(--mono); fill: var(--text); text-anchor: middle; }
 .cria g { transform-box: fill-box; transform-origin: 50% 80%; } .in .cria .b { stroke-dasharray: 50 100; transition: stroke-dasharray 1.4s 1.1s var(--ease); } .in .cria .p1 { animation: salta .5s .5s both; } .in .cria .p2 { animation: salta .5s .9s both; }
@@ -198,34 +184,39 @@
 .vault svg { width: 46px; height: 46px; }
 
 
-/* ---------- Céu: um telemóvel que muda de modo ---------- */
-.sky { padding: 130px 0 40px; position: relative; }
-.sky-luz { position: absolute; inset: -60px calc(50% - 50vw); pointer-events: none; overflow: hidden; }
-.sky-luz i { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; background: radial-gradient(42% 55% at 62% 52%, var(--c), transparent); }
-.sky-luz i.on { opacity: 1; }
-.sky-grid { position: relative; }
-.sky-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
-.sky-txt p { margin: 20px 0 30px; max-width: 28em; font-size: 18px; }
-.modes { list-style: none; display: flex; flex-direction: column; gap: 4px; max-width: 360px; }
-.modes button { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 4px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--text3); font: 600 18px/1 inherit; cursor: pointer; position: relative; transition: color .4s; }
-.modes li:last-child button { border-bottom: 1px solid var(--line); }
-.modes button:hover { color: var(--text2); }
-.modes button.on { color: var(--text); }
-.modes .n { font: 500 12px var(--mono); color: var(--text3); width: 22px; }
-.modes button.on .n { color: var(--accent); }
-.modes button::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; }
+/* ---------- Meteorologia: chove, e a app diz quando ir ---------- */
+.sky { padding: 130px 0 60px; position: relative; }
+.sky-luz { position: absolute; inset: -60px calc(50% - 50vw); pointer-events: none; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.sky-luz::before, .sky-luz::after { content: ""; position: absolute; inset: 0; transition: opacity 1.2s ease; background: radial-gradient(48% 55% at 66% 50%, rgba(70,130,190,.22), transparent); }
+.sky-luz::after { opacity: 0; background: radial-gradient(48% 55% at 66% 50%, rgba(242,200,90,.24), transparent); }
+.sky.seco .sky-luz::before { opacity: 0; } .sky.seco .sky-luz::after { opacity: 1; }
+.sky-luz canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky-grid { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; gap: 70px; align-items: center; }
+.sky-txt p.muted { margin: 20px 0 38px; max-width: 30em; font-size: 18px; }
+.vai { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+.vai strong { font: italic 700 clamp(27px, 3vw, 40px)/1.05 "Chakra", system-ui; letter-spacing: -.02em; } .vai em { font-style: inherit; color: var(--accent); } .vai .ex { flex: none; }
+.horas { list-style: none; display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
+.horas li { text-align: center; font: 500 12px/1 var(--mono); color: var(--text2); transition: color .3s; }
+.horas .poco { position: relative; display: block; height: 150px; margin-bottom: 11px; border-radius: 9px; background: rgba(238,240,232,.045); overflow: hidden; transition: box-shadow .3s; }
+.horas .poco i { position: absolute; inset: auto 0 0; height: var(--r); border-radius: 9px; background: linear-gradient(#6fd0fb, #2a7fae); transform: scaleY(0); transform-origin: bottom; transition: transform .9s calc(var(--i) * 50ms) var(--ease); }
+.horas.in .poco i { transform: none; }
+.horas .vou { color: var(--accent); } .horas .vou .poco { background: rgba(242,209,58,.17); box-shadow: inset 0 0 0 1.5px rgba(242,209,58,.55); }
+.horas .on { color: var(--text); } .horas .on .poco { box-shadow: 0 0 0 2px #EEF0E8; }
+.legenda { margin-top: 18px; font-size: 13.5px; color: var(--text2); min-height: 1.5em; }
 .sky-stage { display: flex; justify-content: center; position: relative; }
-.sky-stage::before { content: ""; position: absolute; width: 80%; height: 70%; top: 15%; background: radial-gradient(closest-side, rgba(242,209,58,.10), transparent); filter: blur(30px); pointer-events: none; }
-.sky-phone { position: relative; left: auto; top: auto; translate: none; width: clamp(250px, 27vw, 330px); display: block; border: 0; cursor: pointer; transition: transform .5s var(--ease); -webkit-tap-highlight-color: transparent; }
-.sky-phone:hover { transform: translateY(-4px) rotate(-.6deg); }
-.sky-phone:active { transform: scale(.985); }
-.sky-phone img { position: absolute; inset: var(--b); width: calc(100% - 2 * var(--b)); height: calc(100% - 2 * var(--b)); opacity: 0; transition: opacity 1s ease; object-fit: cover; border-radius: 39px; }
-.sky-phone img.on { opacity: 1; }
-.sky-phone:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+.sky-phone { position: relative; left: auto; top: auto; translate: none; width: clamp(250px, 27vw, 330px); }
+.sky-phone > img { position: absolute; inset: var(--b); width: calc(100% - 2 * var(--b)); height: calc(100% - 2 * var(--b)); }
+/* a previsão por cima da chuva; medidas em % da largura do ecrã */
+.prev { position: absolute; inset: var(--b); z-index: 2; border-radius: 39px; overflow: hidden; container-type: inline-size; text-align: left; font-size: 4.2cqw; }
+.prev .cx { position: absolute; left: 4cqw; right: 4cqw; top: 78.6cqw; height: 51.4cqw; padding: 3.8cqw 4.2cqw; border-radius: 5.4cqw; background: linear-gradient(#3d4c4c, #1b2723 75%); box-shadow: inset 0 0 0 1px rgba(238,240,232,.13); }
+.prev small { display: block; font-size: 3.2cqw; color: #a9b5ab; margin-bottom: 1.6cqw; } .prev .cx p { font-size: 4.3cqw; line-height: 1.35; padding-bottom: 2.6cqw; border-bottom: 1px solid rgba(238,240,232,.18); }
+.prev .hs { display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; margin-top: 2.6cqw; font-size: 3.6cqw; line-height: 1.2; color: #c1cac1; } .prev .hs svg { display: block; width: 6.4cqw; margin: 1.6cqw auto 1.2cqw; } .prev .hs b { font-size: 4.4cqw; color: #EEF0E8; }
+.prev .dias { position: absolute; left: 0; right: 0; top: 133.4cqw; height: 62.4cqw; padding: 2.6cqw 4.2cqw 0; background: #090d0b; } .prev .dias h4 { font-size: 5.4cqw; line-height: 1.2; margin-bottom: 2.4cqw; }
+.prev .dias div { display: grid; grid-template-columns: 17cqw 1fr 18cqw 22cqw; align-items: center; height: 12.4cqw; font-size: 4.4cqw; line-height: 1.2; border-top: 1px solid rgba(238,240,232,.09); font-weight: 600; } .prev .dias svg { width: 6cqw; } .prev .dias u { text-decoration: none; text-align: right; color: var(--blue); } .prev .dias span { text-align: right; }
 @media (max-width: 860px) {
   .sky { padding-top: 90px; }
-  .sky-grid { grid-template-columns: 1fr; gap: 40px; }
-  .sky-phone { width: 240px; }
+  .sky-grid { grid-template-columns: minmax(0, 1fr); gap: 50px; }
+  .sky-phone { width: 250px; } .horas { gap: 4px; } .horas .poco { height: 116px; } .horas li { font-size: 10.5px; }
 }
 
 
@@ -294,31 +285,29 @@
   </div>
 </header>
 
-<section class="demo wrap" id="demo">
-  <div class="eyebrow reveal">Demonstração</div>
-  <h2 class="reveal d1">Perdeste 0,41 s no setor 3.</h2>
-  <p class="muted reveal d2" style="max-width:36em;margin-top:18px;font-size:18px">É este tipo de resposta que tens no fim. Neste exemplo desces contra a Inês: ficas à frente por 0,40 s, mas o setor 3 foi dela.</p>
-  <div class="demo-card reveal" id="demoCard">
-    <div class="demo-map">
-      <div class="relief"></div>
-      <svg viewBox="0 0 600 520" aria-hidden="true">
-        <defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-        <path id="dPath" d="M92 58 C 190 40, 250 120, 214 186 S 250 300, 358 268 S 520 240, 506 338 S 360 420, 404 470" fill="none" stroke="rgba(238,240,232,.16)" stroke-width="7" stroke-linecap="round"/>
-        <g id="dSecs" filter="url(#gl)"></g>
-        <g id="dGates"></g>
-        <g id="dGhost"><circle r="7" fill="#EEF0E8" opacity=".85"/><text y="27" text-anchor="middle" fill="#8C978E" style="font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.06em">INÊS</text></g>
-        <g id="dMe"><circle r="17" fill="none" stroke="#F2D13A" stroke-opacity=".35" id="dRing"/><circle r="8" fill="#F2D13A" filter="url(#gl)"/><text y="-20" text-anchor="middle" fill="#F2D13A" style="font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.06em">TU</text></g>
-      </svg>
-    </div>
-    <div class="demo-panel">
-      <div class="top"><span class="k">Pista do Fojo · tempo</span><span class="ex">Exemplo</span></div>
-      <div class="demo-time" id="dTime">0:00.00</div>
-      <div class="demo-delta" id="dDelta">vs. Inês</div>
-      <ol class="secs" id="dList"></ol>
-      <p class="cores"><span style="--c:#B26BFF">Mais rápido do que ela</span><span style="--c:#3DDC84">O teu melhor</span><span style="--c:#FF5A5A">Não melhoraste</span></p>
-      <div class="demo-foot"><small>Acelerado 16 vezes</small><button class="replay" id="dReplay"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Ver outra vez</button></div>
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="eyebrow reveal">Demonstração</div>
+    <h2 class="reveal d1">Perdeste 0,41 s no setor 3.</h2>
+    <p class="muted reveal d2" style="max-width:36em;margin-top:18px;font-size:18px">É este tipo de resposta que tens no fim. Desce a pista com o scroll, contra o fantasma da Inês: ficas à frente por 0,40 s, mas no setor 3 ela passa-te.</p>
+  </div>
+  <div class="demo-pista" id="demoPista">
+    <div class="cena" id="demoCena">
+      <canvas id="demo3d" aria-hidden="true"></canvas>
+      <div class="tags" id="demoTags" aria-hidden="true"></div>
+      <svg class="demo-mini" id="demoMini" viewBox="50 25 500 480" aria-hidden="true"><path class="fundo" d="M92 58 C 190 40, 250 120, 214 186 S 250 300, 358 268 S 520 240, 506 338 S 360 420, 404 470"/><path class="s"/><path class="s"/><path class="s"/><path class="s"/><circle r="17" fill="#EEF0E8"/><circle r="21" fill="#F2D13A"/></svg>
+      <div class="demo-painel" id="demoPainel"><div class="hud">
+        <div class="hud-topo"><span class="k">Pista do Fojo</span><span class="ex">Exemplo</span></div>
+        <div class="demo-time" id="dTime">0:00.00</div>
+        <div class="hud-dif"><b id="dDelta">0,00</b><span id="dFrase">a par da Inês</span></div>
+        <svg class="hud-graf" id="dGraf" viewBox="0 0 400 116" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <ol class="secs" id="dList"></ol>
+        <p class="demo-nota">A distância até à Inês está aumentada, para se ver quem vai à frente.</p>
+      </div></div>
     </div>
   </div>
+  <!-- traçado da pista, usado pela demonstração e pelo "Como funciona" -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><path id="dPath" fill="none" d="M92 58 C 190 40, 250 120, 214 186 S 250 300, 358 268 S 520 240, 506 338 S 360 420, 404 470"/></svg>
 </section>
 
 <section class="como" id="como">
@@ -328,20 +317,14 @@
   </div>
   <div class="como-pista" id="comoPista">
     <div class="cena" id="cena">
-      <canvas id="cenaMapa" aria-hidden="true"></canvas>
+      <canvas id="bolso3d" aria-hidden="true"></canvas>
+      <div class="tags" id="bolsoTags" aria-hidden="true"></div>
       <span class="ex">Exemplo</span>
       <div class="falas">
         <div class="fala"><span aria-hidden="true">1</span><h3>Carregas em Gravar.</h3><p>E guardas o telemóvel no bolso. Só voltas a precisar dele no fim.</p></div>
         <div class="fala"><span aria-hidden="true">2</span><h3>Desces.</h3><p>O GPS regista o percurso com o ecrã bloqueado. A app usa-o para reconhecer a pista e medir cada setor.</p></div>
-        <div class="fala"><span aria-hidden="true">3</span><h3>Vês os tempos.</h3><p>Tens o tempo da volta e o de cada setor. Escolhes a bike e guardas tudo, com o setup desse dia.</p></div>
+        <div class="fala"><span aria-hidden="true">3</span><h3>Vês os tempos.</h3><p>Terminas a gravação e a volta fica guardada. Lá dentro tens o tempo da pista e o de cada setor, ao lado do teu melhor.</p></div>
       </div>
-      <div class="phone" id="cenaTel" aria-hidden="true">
-        <div class="scr s1"><div class="rel"></div><div class="tt">Gravar</div><div class="gps"></div><div class="pre"><small>GPS pronto</small><div class="bt">Gravar</div></div><div class="rec"><small><i></i>A gravar</small><b>0:00</b></div></div>
-        <div class="scr s2"><div class="hora">15:20</div><div class="nt"><svg viewBox="0 0 100 100" fill="#F2D13A"><path d="M34 8H54L42 70 22 76Z"/><path d="M46 76 94 70 88 92H30Z"/></svg><div><strong>Loumer</strong><em>A gravar a descida</em></div></div></div>
-        <div class="scr s3"><div class="nome"><small>Pista reconhecida</small><b>Pista do Fojo</b></div><div class="tempo">0:00.00</div><div class="setores"><div style="--c:#4FC3F7"><u>S1</u><p><i></i></p><em>38.42</em></div><div style="--c:#FF8A3D"><u>S2</u><p><i></i></p><em>44.10</em></div><div style="--c:#FF5C8A"><u>S3</u><p><i></i></p><em>41.95</em></div><div style="--c:#7B8CFF"><u>S4</u><p><i></i></p><em>36.61</em></div></div><div class="bike">Enduro · 22 / 25 psi</div><div class="bt">Guardar volta</div></div>
-        <i class="dedo"></i>
-      </div>
-      <div class="bolso" id="bolso" aria-hidden="true"><svg viewBox="0 0 460 420"><defs><linearGradient id="pano" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2b352e"/><stop offset=".5" stop-color="#1c241f"/><stop offset="1" stop-color="#131915"/></linearGradient><pattern id="trama" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V6" stroke="#fff" stroke-opacity=".045" stroke-width="2"/></pattern></defs><path id="bp" d="M14 30 Q230 74 446 30 L460 420 H0Z" fill="url(#pano)"/><path d="M14 30 Q230 74 446 30 L460 420 H0Z" fill="url(#trama)"/><path d="M14 30 Q230 74 446 30" fill="none" stroke="#46534a" stroke-width="3"/><path d="M15 52 Q230 96 445 52 M34 62 L22 420 M426 62 L438 420" fill="none" stroke="#F2D13A" stroke-opacity=".6" stroke-width="2.5" stroke-dasharray="9 7" stroke-linecap="round"/><path transform="translate(205 190) scale(.5)" d="M34 8H54L42 70 22 76ZM46 76 94 70 88 92H30Z" fill="#F2D13A" fill-opacity=".85"/></svg></div>
       <div class="passos" id="passos"><button type="button">Gravar</button><button type="button">Descer</button><button type="button">Ver os tempos</button></div>
     </div>
   </div>
@@ -391,22 +374,21 @@
 </section>
 
 <section class="sky wrap" id="ceu">
-  <div class="sky-luz" id="skyLuz" aria-hidden="true"><i style="--c:rgba(242,190,80,.20)"></i><i style="--c:rgba(160,175,180,.17)"></i><i style="--c:rgba(70,130,190,.20)"></i><i style="--c:rgba(90,100,190,.18)"></i><i style="--c:rgba(50,80,150,.22)"></i></div>
+  <div class="sky-luz" aria-hidden="true"><canvas id="chuva"></canvas></div>
   <div class="sky-grid">
     <div class="sky-txt">
       <div class="eyebrow reveal">Meteorologia</div>
-      <h2 class="reveal d1">Vê a que horas podes ir sem chuva.</h2>
-      <p class="muted reveal d2">Previsão real para o sítio onde estás, hora a hora, com a melhor janela de luz sem chuva. O fundo do ecrã mostra o tempo que faz. Escolhe um céu para veres.</p>
-      <ul class="modes reveal d3" id="modes" aria-label="Escolher o céu"></ul>
+      <h2 class="reveal d1">Está a chover. A app diz-te quando ir.</h2>
+      <p class="muted reveal d2">Usa a previsão do sítio onde estás, hora a hora, e procura o maior bloco de horas com luz e pouca chuva.</p>
+      <div class="vai reveal d2"><strong>Vai entre as <em>14h</em> e as <em>17h</em>.</strong><span class="ex">Exemplo</span></div>
+      <ol class="horas reveal" id="horas" aria-label="Probabilidade de chuva por hora, exemplo"></ol>
+      <p class="legenda" id="legenda">Probabilidade de chuva. A amarelo, as horas com luz e menos de 20 %.</p>
     </div>
     <div class="sky-stage reveal d1">
-      <button class="phone sky-phone" id="skyPhone" aria-label="Mudar para o céu seguinte">
-        <img src="ceu/sol-dia.webp" alt="Previsão com sol de dia" data-name="Sol">
-        <img src="ceu/nublado-dia.webp" alt="Previsão com céu nublado de dia" data-name="Nublado" loading="lazy">
-        <img src="ceu/chuva-dia.webp" alt="Previsão com chuva de dia" data-name="Chuva" loading="lazy">
-        <img src="ceu/sol-noite.webp" alt="Previsão com céu limpo à noite" data-name="Noite" loading="lazy">
-        <img src="ceu/chuva-noite.webp" alt="Previsão com chuva à noite" data-name="Chuva à noite" loading="lazy">
-      </button>
+      <div class="phone sky-phone" id="skyPhone" role="img" aria-label="Meteorologia na app, exemplo: chuva agora, melhor janela com luz hoje, das 14h às 17h">
+        <img src="ceu/chuva-dia.webp" alt="" loading="lazy">
+        <div class="prev" aria-hidden="true"><div class="cx"><small>HOJE</small><p>Chuva agora. Melhor janela com luz: hoje, 14h–17h.</p><div class="hs"><span>Agora<svg viewBox="0 0 24 24" fill="none" stroke="#EEF0E8" stroke-width="1.7" stroke-linecap="round"><path d="M7 15a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 15z"/><path stroke="#4FC3F7" d="M8.500 18l-1 2.500M12.500 18l-1 2.500M16.500 18l-1 2.500"/></svg><b>14°</b></span><span>11h<svg viewBox="0 0 24 24" fill="none" stroke="#EEF0E8" stroke-width="1.7" stroke-linecap="round"><path d="M7 15a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 15z"/><path stroke="#4FC3F7" d="M8.500 18l-1 2.500M12.500 18l-1 2.500M16.500 18l-1 2.500"/></svg><b>14°</b></span><span>12h<svg viewBox="0 0 24 24" fill="none" stroke="#EEF0E8" stroke-width="1.7" stroke-linecap="round"><path d="M7 15a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 15z"/><path stroke="#4FC3F7" d="M8.500 18l-1 2.500M12.500 18l-1 2.500M16.500 18l-1 2.500"/></svg><b>14°</b></span><span>13h<svg viewBox="0 0 24 24" fill="none" stroke="#EEF0E8" stroke-width="1.7" stroke-linecap="round"><path d="M7 15a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 15z"/><path stroke="#4FC3F7" d="M8.500 18l-1 2.500M12.500 18l-1 2.500M16.500 18l-1 2.500"/></svg><b>13°</b></span><span>14h<svg viewBox="0 0 24 24" fill="none" stroke="#EEF0E8" stroke-width="1.7" stroke-linecap="round"><path stroke="#F2D13A" d="M9 4V2.500M4.500 6 3.500 5M13.500 6l1-1M6 9.500a3.200 3.200 0 0 1 6-2"/><path d="M8 19a3.600 3.600 0 0 1 .4-7.200 4.600 4.600 0 0 1 8.600 1.200A3 3 0 0 1 17 19z"/></svg><b>13°</b></span><span>15h<svg viewBox="0 0 24 24" fill="none" stroke="#EEF0E8" stroke-width="1.7" stroke-linecap="round"><path stroke="#F2D13A" d="M9 4V2.500M4.500 6 3.500 5M13.500 6l1-1M6 9.500a3.200 3.200 0 0 1 6-2"/><path d="M8 19a3.600 3.600 0 0 1 .4-7.200 4.600 4.600 0 0 1 8.600 1.200A3 3 0 0 1 17 19z"/></svg><b>13°</b></span></div></div><div class="dias"><h4>7 dias</h4><div>Hoje<svg viewBox="0 0 24 24" fill="none" stroke="#EEF0E8" stroke-width="1.7" stroke-linecap="round"><path d="M7 15a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 15z"/><path stroke="#4FC3F7" d="M8.500 18l-1 2.500M12.500 18l-1 2.500M16.500 18l-1 2.500"/></svg><u>90 %</u><span>7° &nbsp;14°</span></div><div>Sáb.<svg viewBox="0 0 24 24" fill="none" stroke="#EEF0E8" stroke-width="1.7" stroke-linecap="round"><path d="M7 15a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 15z"/><path stroke="#4FC3F7" d="M8.500 18l-1 2.500M12.500 18l-1 2.500M16.500 18l-1 2.500"/></svg><u>60 %</u><span>6° &nbsp;13°</span></div><div>Dom.<svg viewBox="0 0 24 24" fill="none" stroke="#EEF0E8" stroke-width="1.7" stroke-linecap="round"><path stroke="#F2D13A" d="M9 4V2.500M4.500 6 3.500 5M13.500 6l1-1M6 9.500a3.200 3.200 0 0 1 6-2"/><path d="M8 19a3.600 3.600 0 0 1 .4-7.200 4.600 4.600 0 0 1 8.600 1.200A3 3 0 0 1 17 19z"/></svg><u>10 %</u><span>4° &nbsp;14°</span></div></div></div>
+      </div>
     </div>
   </div>
 </section>
@@ -434,65 +416,6 @@
 
 <script src="base.js"></script>
 <script>
-/* Demonstração: a descida corre 16 vezes mais depressa, contra a Inês. Tempos de exemplo. */
-(() => {
-  const card = document.getElementById("demoCard"), path = document.getElementById("dPath");
-  const L = path.getTotalLength();
-  const ME = [38.42, 44.10, 41.95, 36.61], HER = [38.73, 43.88, 41.54, 37.33];
-  const COLS = ["#4FC3F7", "#FF8A3D", "#FF5C8A", "#7B8CFF"], F1 = ["#B26BFF", "#3DDC84", "#FF5A5A", "#B26BFF"];
-  const NAMES = ["Mais rápido", "Recorde pessoal", "Não melhorou", "Mais rápido"];
-  const cum = (a) => a.reduce((o, v) => (o.push((o.at(-1) || 0) + v), o), []);
-  const cMe = cum(ME), cHer = cum(HER), TOTAL = cMe[3], SPEED = 16;
-  const fmt = (s) => { const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r.toFixed(2).padStart(5, "0")}`; };
-  const sgn = (d) => (d < 0 ? "−" : "+") + Math.abs(d).toFixed(2).replace(".", ",") + " s";
-  // percentagem do percurso num certo tempo de corrida (cada setor é um quarto do trilho)
-  const frac = (t, c) => { for (let k = 0; k < 4; k++) if (t <= c[k]) { const a = k ? c[k - 1] : 0; return (k + (t - a) / (c[k] - a)) / 4; } return 1; };
-  const secs = document.getElementById("dSecs"), gates = document.getElementById("dGates"), list = document.getElementById("dList");
-  const segs = COLS.map((c, k) => {
-    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    p.setAttribute("d", path.getAttribute("d")); p.setAttribute("fill", "none"); p.setAttribute("stroke", c); p.setAttribute("stroke-width", 7); p.setAttribute("stroke-linecap", "round");
-    p.style.strokeDasharray = `0 ${L}`; secs.appendChild(p); return p;
-  });
-  [0, .25, .5, .75, 1].forEach((f, k) => {
-    const pt = path.getPointAtLength(f * L);
-    gates.insertAdjacentHTML("beforeend", `<circle cx="${pt.x}" cy="${pt.y}" r="5" fill="#0B0F0C" stroke="rgba(238,240,232,.6)" stroke-width="2"/>`);
-  });
-  list.innerHTML = ME.map((v, k) => `<li><b style="background:${COLS[k]}">S${k + 1}</b><span class="nm"></span><span class="tm">—</span><span class="dl"></span></li>`).join("");
-  const rows = [...list.children];
-  const me = document.getElementById("dMe"), ghost = document.getElementById("dGhost"), tEl = document.getElementById("dTime"), dEl = document.getElementById("dDelta"), ring = document.getElementById("dRing");
-  const put = (g, f) => { const p = path.getPointAtLength(clamp(f) * L); g.setAttribute("transform", `translate(${p.x} ${p.y})`); };
-  let start = null, running = false;
-  function render(rt, now) {
-    const f = frac(rt, cMe), fh = frac(rt, cHer);
-    put(me, f); put(ghost, fh);
-    segs.forEach((p, k) => { const a = k / 4, b = Math.min((k + 1) / 4, f); p.style.strokeDasharray = b > a ? `0 ${a * L} ${(b - a) * L} ${L}` : `0 ${L}`; });
-    tEl.textContent = fmt(Math.min(rt, TOTAL));
-    let done = 0; while (done < 4 && rt >= cMe[done]) done++;
-    rows.forEach((r, k) => {
-      r.classList.toggle("done", k < done); r.classList.toggle("cur", k === done && rt < TOTAL);
-      const d = ME[k] - HER[k];
-      r.querySelector(".nm").textContent = k < done ? NAMES[k] : k === done && rt > 0 ? "A descer…" : "Setor " + (k + 1);
-      r.querySelector(".tm").textContent = k < done ? fmt(ME[k]).replace(/^0:/, "") : "—";
-      const dl = r.querySelector(".dl"); dl.textContent = k < done ? sgn(d) : ""; dl.style.color = d < 0 ? "#3DDC84" : "#FF5A5A";
-      const b = r.querySelector("b"); b.style.background = k < done ? F1[k] : COLS[k]; b.style.boxShadow = k < done ? `0 0 22px ${F1[k]}88` : "none";
-    });
-    if (done) { const d = cMe[done - 1] - cHer[done - 1]; dEl.textContent = `${sgn(d)} vs. Inês`; dEl.style.color = d < 0 ? "#3DDC84" : "#FF5A5A"; }
-    else { dEl.textContent = "vs. Inês"; dEl.style.color = ""; }
-    ring.setAttribute("r", 9 + ((now / 1200) % 1) * 14); ring.setAttribute("stroke-opacity", .45 * (1 - (now / 1200) % 1));
-  }
-  function loop(now) {
-    if (start === null) start = now;
-    const rt = (now - start) / 1000 * SPEED;
-    render(rt, now);
-    if (rt < TOTAL + 3) requestAnimationFrame(loop); else running = false;
-  }
-  const play = () => { start = null; card.classList.remove("play"); void card.offsetWidth; card.classList.add("play"); if (!running) { running = true; requestAnimationFrame(loop); } };
-  document.getElementById("dReplay").addEventListener("click", play);
-  render(0, 0);
-  if (reduce) { render(TOTAL, 0); return; }
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { play(); o.disconnect(); } }, { threshold: .45 }).observe(card);
-})();
-
 /* Três telemóveis: abrem em leque ao carregar, seguem o rato e afastam-se com o scroll */
 (() => {
   const box = document.getElementById("phones");
@@ -517,122 +440,6 @@
   const loop = (now) => { if (!on) return; place(now); raf = requestAnimationFrame(loop); };
   place(0);
   if (!reduce) new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); on = e.isIntersecting; if (on) raf = requestAnimationFrame(loop); }).observe(box);
-})();
-
-/* Como funciona: a posição do scroll (0 a 1) comanda a cena toda, para trás e para a frente.
-   0–0,3 carregas em Gravar e o telemóvel entra no bolso; 0,3–0,7 desces; 0,7–1 o telemóvel sai com os tempos. */
-(() => {
-  const $ = (q) => document.getElementById(q), track = $("comoPista"), cena = $("cena"), tel = $("cenaTel"), bolso = $("bolso"), cv = $("cenaMapa"), g = cv.getContext("2d");
-  const [s1, s2, s3] = tel.querySelectorAll(".scr"), pre = s1.querySelector(".pre"), rec = s1.querySelector(".rec"), recT = rec.querySelector("b"), btn = pre.querySelector(".bt"), dedo = tel.querySelector(".dedo");
-  const tempo = s3.querySelector(".tempo"), rows = [...s3.querySelectorAll(".setores div")], bars = rows.map((r) => r.querySelector("i")), save = s3.querySelector(".bt");
-  const falas = [...cena.querySelectorAll(".fala")], passos = [...$("passos").children];
-  const COLS = ["#4FC3F7", "#FF8A3D", "#FF5C8A", "#7B8CFF"], T = ["38.42", "44.10", "41.95", "36.61"], LIM = [0, .3, .7, 1];
-  // a mesma pista da demonstração, em 401 pontos
-  const src = $("dPath"), L = src.getTotalLength(), N = 400, pts = Array.from({ length: N + 1 }, (_, i) => src.getPointAtLength((i / N) * L));
-  // entre a e b, de 0 a 1, com arranque e travagem suaves
-  const seg = (p, a, b) => { const k = clamp((p - a) / (b - a)); return k * k * (3 - 2 * k); };
-  const mix = (a, b, k) => a + (b - a) * k;
-  let W = 0, H = 0, dpr = 1, wide = true, pw = 280, ph = 586, bw = 0, cur = -1, on = false, raf = 0, last = 0, chao = null, sujo = true;
-
-  // chão: o relevo espelhado, para repetir sem costuras
-  const img = new Image();
-  img.onload = () => {
-    const c = document.createElement("canvas"), n = 1100; c.width = c.height = n * 2; const x = c.getContext("2d");
-    [[1, 1, 0, 0], [-1, 1, -2 * n, 0], [1, -1, 0, -2 * n], [-1, -1, -2 * n, -2 * n]].forEach(([a, b, u, v]) => { x.save(); x.scale(a, b); x.drawImage(img, u, v, n, n); x.restore(); });
-    chao = g.createPattern(c, "repeat"); chao.setTransform(new DOMMatrix().translate(-330, -230)); sujo = true;
-  };
-  img.src = "relevo.webp";
-
-  function size() {
-    W = cena.clientWidth; H = cena.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); wide = innerWidth > 860;
-    cv.width = W * dpr; cv.height = H * dpr;
-    pw = Math.round(wide ? Math.min(330, (H - 70) * .478) : Math.min(W * .62, (H - 262) * .478)); ph = pw * 1496 / 715; bw = pw * 1.55;
-    tel.style.setProperty("--w", pw + "px"); bolso.style.width = bw + "px"; sujo = true;
-  }
-
-  function mapa(p, now) {
-    const ride = clamp((p - .33) / .35), i = Math.round(ride * N), me = pts[i];
-    // câmara: perto da partida, segue-te na descida e no fim mostra a pista toda
-    const a = seg(p, .26, .36), b = seg(p, .68, .8), zf = Math.min(H * .74 / 412, (wide ? W * .42 : W * .8) / 420), zp = wide ? 2.5 : 1.7;
-    const z = mix(mix(zp * .8, zp, a), zf, b);
-    const cx = mix(me.x, 300, b), cy = mix(me.y, 264, b);
-    const fx = mix(mix(W * (wide ? .52 : .5), W * (wide ? .62 : .5), a), W * (wide ? .42 : .5), b), fy = mix(H * (wide ? .46 : .5), H * (wide ? .5 : .62), b);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    g.setTransform(dpr * z, 0, 0, dpr * z, dpr * (fx - cx * z), dpr * (fy - cy * z));
-    if (chao) { g.globalAlpha = .85; g.fillStyle = chao; g.fillRect(cx - fx / z, cy - fy / z, W / z, H / z); g.globalAlpha = 1; }
-    const line = (from, to, color, w) => { if (to <= from) return; g.beginPath(); g.moveTo(pts[from].x, pts[from].y); for (let k = from + 1; k <= to; k++) g.lineTo(pts[k].x, pts[k].y); g.strokeStyle = color; g.lineWidth = w / z; g.stroke(); };
-    g.lineCap = g.lineJoin = "round";
-    line(0, N, "rgba(238,240,232,.13)", 11);
-    // setores acabados ficam com a sua cor; o que está a correr são os pontos do GPS
-    const done = Math.floor(ride * 4 + 1e-6);
-    for (let k = 0; k < done; k++) { g.globalAlpha = .22; line(k * 100, (k + 1) * 100, COLS[k], 22); g.globalAlpha = 1; line(k * 100, (k + 1) * 100, COLS[k], 8); }
-    g.fillStyle = "#F2D13A";
-    for (let k = done * 100; k <= i; k += 5) { g.beginPath(); g.arc(pts[k].x, pts[k].y, 3.4 / z, 0, 7); g.fill(); }
-    // portas e tempos
-    const fs = wide ? 15 : 12;
-    for (let k = 0; k <= 4; k++) {
-      const q = pts[k * 100], hit = clamp((ride - k / 4) * 28), pop = hit < 1 ? 1 + Math.sin(hit * Math.PI) * .7 : 1, c = k ? COLS[k - 1] : "#EEF0E8", lit = ride > 0 && ride >= k / 4;
-      if (hit > 0 && hit < 1) { g.beginPath(); g.arc(q.x, q.y, (10 + hit * 46) / z, 0, 7); g.strokeStyle = c; g.globalAlpha = 1 - hit; g.lineWidth = 2.5 / z; g.stroke(); g.globalAlpha = 1; }
-      g.beginPath(); g.arc(q.x, q.y, 8 * pop / z, 0, 7); g.fillStyle = "#0B0F0C"; g.fill(); g.strokeStyle = lit ? c : "rgba(238,240,232,.45)"; g.lineWidth = 3.5 / z; g.stroke();
-      if (k && hit > 0 && b < 1) { // no fim os tempos já estão no telemóvel
-        const e = hit * (2 - hit), txt = `S${k}  ${T[k - 1]}`, hw = fs * 6.8 / z, hh = fs * 2 / z, x = q.x + 18 / z, y = q.y + 12 / z;
-        g.globalAlpha = e * (1 - b); g.beginPath(); g.roundRect(x + (1 - e) * 14 / z, y, hw, hh, 9 / z); g.fillStyle = c; g.fill();
-        g.fillStyle = "#0B0F0C"; g.font = `700 ${fs / z}px ui-monospace, "Cascadia Mono", Consolas, monospace`; g.textBaseline = "middle"; g.textAlign = "center"; g.fillText(txt, x + (1 - e) * 14 / z + hw / 2, y + hh / 2 + .5 / z); g.globalAlpha = 1;
-      }
-    }
-    // tu
-    const out = 1 - seg(p, .7, .76);
-    if (out > 0) {
-      const w = reduce ? .4 : (now / 1400) % 1; g.globalAlpha = out * (1 - w); g.beginPath(); g.arc(me.x, me.y, (12 + w * 22) / z, 0, 7); g.strokeStyle = "#F2D13A"; g.lineWidth = 2 / z; g.stroke();
-      g.globalAlpha = out; g.beginPath(); g.arc(me.x, me.y, 11 / z, 0, 7); g.fillStyle = "#F2D13A"; g.fill(); g.lineWidth = 4 / z; g.strokeStyle = "#0B0F0C"; g.stroke(); g.globalAlpha = 1;
-    }
-  }
-
-  function render(p, now) {
-    mapa(p, now);
-    const X = W * (wide ? .76 : .5) - pw / 2, Y = wide ? (H - ph) / 2 : H - ph - 78;
-    // telemóvel e bolso
-    const entra = seg(p, .17, .3), sai = seg(p, .7, .82), dentro = entra * (1 - sai), abre = seg(p, .12, .22) * (1 - seg(p, .76, .88)), desvia = seg(p, .3, .37) * (1 - seg(p, .66, .72));
-    const boca = H * (wide ? .74 : .8) + desvia * H * .13, by = mix(H + 40, boca, abre);
-    const ty = mix(Y, boca - ph * .13, dentro), balanco = reduce ? 0 : desvia * Math.sin(p * 90) * 5;
-    const rato = wide ? 1 : .4;
-    tel.style.transform = `translate(${X}px, ${ty + balanco}px) rotateX(${(7 * (1 - dentro) * (1 - sai)).toFixed(2)}deg) rotateY(${((-20 * (1 - seg(p, .02, .16)) - 8 * (1 - dentro) - 32 * sai * (1 - seg(p, .74, .88))) * rato).toFixed(2)}deg) rotateZ(${(mix(2.5, 0, sai) * (1 - dentro) + dentro * 2).toFixed(2)}deg)`;
-    bolso.style.transform = `translate(${X + pw / 2 - bw / 2}px, ${by + balanco * .6}px)`;
-    bolso.style.visibility = abre > 0 ? "visible" : "hidden";
-    // ecrã 1: o dedo carrega e começa a contar
-    const toque = seg(p, .05, .085), larga = seg(p, .1, .125), grava = seg(p, .1, .125);
-    dedo.style.opacity = toque * (1 - larga); dedo.style.transform = `translateY(${(1 - toque) * 70}px) scale(${1.25 - .35 * toque + larga * .5})`;
-    btn.style.transform = `scale(${1 - .07 * toque * (1 - larga)})`;
-    pre.style.opacity = 1 - grava; rec.style.opacity = grava; rec.style.transform = `translateY(${(1 - grava) * 20}px)`;
-    recT.textContent = "0:0" + Math.min(9, Math.floor(clamp((p - .11) / .1) * 5));
-    const bloq = seg(p, .17, .2), fim = seg(p, .705, .73);
-    s1.style.opacity = 1; s2.style.opacity = bloq * (1 - fim); s3.style.opacity = fim;
-    // ecrã 3: o tempo conta e os setores enchem
-    const c = seg(p, .76, .92), t = 161.08 * c, m = Math.floor(t / 60); tempo.textContent = `${m}:${(t - m * 60).toFixed(2).padStart(5, "0")}`;
-    rows.forEach((r, k) => { const e = seg(p, .77 + k * .035, .84 + k * .035); r.style.opacity = e; r.style.transform = `translateX(${(1 - e) * 24}px)`; bars[k].style.transform = `scaleX(${e * (+T[k] / 48)})`; });
-    const sv = seg(p, .92, .96); save.style.opacity = sv; save.style.transform = `translateY(${(1 - sv) * 16}px)`;
-    // texto e passos
-    falas.forEach((f, k) => {
-      const inn = k ? seg(p, LIM[k] - .005, LIM[k] + .04) : 1, out = k < 2 ? seg(p, LIM[k + 1] - .045, LIM[k + 1] - .005) : 0, o = inn * (1 - out);
-      f.style.opacity = o; f.style.transform = `translateY(${(1 - inn) * 46 - out * 46}px)`; f.style.visibility = o > .01 ? "visible" : "hidden";
-    });
-    passos.forEach((b, k) => { const v = clamp((p - LIM[k]) / (LIM[k + 1] - LIM[k])); b.style.setProperty("--p", v.toFixed(3)); b.classList.toggle("on", p >= LIM[k] && (p < LIM[k + 1] || k === 2)); });
-  }
-
-  const alvo = () => { const r = track.getBoundingClientRect(); let p = clamp((88 - r.top) / (r.height - H)); if (reduce) p = p < .3 ? .15 : p < .7 ? .6 : 1; return p; };
-  function loop(now) {
-    if (!on) return;
-    const p = alvo(), dt = Math.min(.1, (now - last) / 1000); last = now;
-    const next = cur < 0 || reduce ? p : cur + (p - cur) * (1 - Math.exp(-9 * dt)); // segue o scroll com um pouco de inércia
-    const mexe = Math.abs(next - cur) > 1e-5 || sujo || (!reduce && next < .77);
-    cur = next; if (mexe) { sujo = false; render(cur, now); }
-    raf = requestAnimationFrame(loop);
-  }
-  size(); render(alvo(), 0);
-  addEventListener("resize", () => { size(); render(Math.max(0, cur), 0); });
-  new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); on = e.isIntersecting; if (on) { last = performance.now(); raf = requestAnimationFrame(loop); } }).observe(cena);
-  // clicar num passo leva a página até ele
-  passos.forEach((b, k) => b.addEventListener("click", () => { const r = track.getBoundingClientRect(); scrollTo({ top: scrollY + r.top - 88 + (r.height - H) * [0, .5, 1][k], behavior: reduce ? "auto" : "smooth" }); }));
 })();
 
 /* Cartões: a luz segue o rato e os números da garagem contam até ao valor */
@@ -668,38 +475,29 @@ if (!reduce) document.querySelectorAll("[data-n]").forEach((el) => {
   }
   reduce ? frame(T * .9) : requestAnimationFrame(frame);
 })();
-/* Céu: um telemóvel, cinco modos. Passa sozinho; ao tocar ou escolher, para de andar sozinho. */
+/* Meteorologia: um marcador percorre as horas; a chuva do fundo segue a previsão e para na janela boa */
 (() => {
-  const phone = document.getElementById("skyPhone"), list = document.getElementById("modes");
-  const imgs = [...phone.querySelectorAll("img")];
-  const btns = imgs.map((im, i) => {
-    const li = document.createElement("li"), b = document.createElement("button");
-    b.innerHTML = `<span class="n">0${i + 1}</span>${im.dataset.name}`;
-    b.addEventListener("click", () => { manual = true; show(i); });
-    li.appendChild(b); list.appendChild(li); return b;
-  });
-  const luz = [...document.getElementById("skyLuz").children];
-  let cur = 0, manual = false, visible = false, t0 = performance.now();
-  const STEP = 5500;
-  function show(i) {
-    cur = i; t0 = performance.now();
-    imgs.forEach((im, k) => { if (k === i) im.loading = "eager"; im.classList.toggle("on", k === i); });
-    luz.forEach((x, k) => x.classList.toggle("on", k === i));
-    btns.forEach((b, k) => { b.classList.toggle("on", k === i); if (k !== i) b.style.setProperty("--p", 0); });
-  }
-  phone.addEventListener("click", () => { manual = true; show((cur + 1) % imgs.length); });
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; t0 = performance.now(); }, { threshold: .35 }).observe(phone);
-  show(0);
+  const sec = document.getElementById("ceu"), ol = document.getElementById("horas"), cv = document.getElementById("chuva"), x = cv.getContext("2d");
+  const R = [90, 85, 70, 40, 10, 5, 5, 15, 45, 70, 80, 85], VAI = [4, 7]; // das 10h às 21h
+  const li = R.map((r, i) => { const el = document.createElement("li"); el.style.setProperty("--r", r + "%"); el.style.setProperty("--i", i); el.title = `${10 + i}h: ${r} % de chuva`; el.className = i >= VAI[0] && i <= VAI[1] ? "vou" : ""; el.innerHTML = `<span class="poco"><i></i></span>${10 + i}h`; ol.appendChild(el); return el; });
   if (reduce) return;
-  (function tick(now) {
-    if (visible && !manual) {
-      const p = Math.min(1, (now - t0) / STEP);
-      btns[cur].style.setProperty("--p", p.toFixed(3));
-      if (p >= 1) show((cur + 1) % imgs.length);
-    } else if (manual) btns[cur].style.setProperty("--p", 1);
-    requestAnimationFrame(tick);
-  })(performance.now());
+  let W = 0, H = 0, on = false, t = 0, last = 0, forca = .9, cur = -1;
+  const gotas = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), z: .35 + Math.random() * .65 }));
+  const size = () => { W = cv.width = cv.clientWidth; H = cv.height = cv.clientHeight; };
+  function loop(now) {
+    if (!on) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now; t = (t + dt) % 15;
+    const h = Math.min(11, Math.floor(t / 1.25)); if (h !== cur) { cur = h; li.forEach((el, i) => el.classList.toggle("on", i === h)); sec.classList.toggle("seco", h >= VAI[0] && h <= VAI[1]); }
+    forca += ((R[h] < 20 ? 0 : R[h] / 100) - forca) * (1 - Math.exp(-2.5 * dt));
+    x.clearRect(0, 0, W, H); x.strokeStyle = "#bcdcf0";
+    gotas.forEach((g, i) => { g.y += dt * (.9 + g.z * 1.1); if (g.y > 1.05) { g.y = -.05; g.x = Math.random(); } const o = clamp(forca * gotas.length - i); if (!o) return; const l = 16 + g.z * 34, X = g.x * W, Y = g.y * H; x.globalAlpha = o * g.z * .30; x.lineWidth = g.z * 1.5; x.beginPath(); x.moveTo(X, Y); x.lineTo(X - l * .12, Y + l); x.stroke(); });
+    requestAnimationFrame(loop);
+  }
+  size(); addEventListener("resize", size);
+  new IntersectionObserver(([e]) => { const v = e.isIntersecting; if (v && !on) { on = true; last = performance.now(); size(); requestAnimationFrame(loop); } else if (!v) on = false; }).observe(sec);
 })();
 </script>
+<script src="demo3d.js"></script>
+<script src="bolso3d.js"></script>
 </body>
 </html>
