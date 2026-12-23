@@ -6,6 +6,7 @@ Publicado em **<https://duartepxto.github.io/Loumer/>**. É HTML, CSS e JavaScri
 | --- | --- |
 | `index.html` | Página principal, com as demonstrações |
 | `demo3d.js` | Descida em 3D da página principal, em WebGL2 sem bibliotecas |
+| `inter-*.woff2` | Letra da app (Inter, licença OFL), só com os caracteres precisos, usada no painel dos tempos |
 | `bolso3d.js` | "Como funciona": o telemóvel no bolso, com tecido simulado, em WebGL2 sem bibliotecas |
 | `projeto/` | Como funciona a app e a deteção para experimentar |
 | `download/` | Download da APK, instalação e perguntas |

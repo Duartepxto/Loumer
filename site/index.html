@@ -101,42 +101,46 @@
 .demo { padding: 40px 0 110px; }
 .k { font: 500 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--text2); }
 .ex { font: 500 11px/1 var(--mono); padding: 6px 9px; border-radius: 8px; background: rgba(238,240,232,.07); color: var(--text2); }
-.demo-pista { height: 500vh; margin-top: 50px; }
+.demo-pista { height: 950vh; margin-top: 50px; }
 .demo-pista .cena { background: radial-gradient(90% 55% at 38% 34%, #1b2a25, transparent 70%), linear-gradient(#070b0c, #0e1613 42%, #080b09); }
-.demo-pista .cena::before { opacity: calc(1 - var(--e, 1)); background: linear-gradient(270deg, rgba(4,6,5,.82), rgba(4,6,5,.5) 28%, transparent 52%), radial-gradient(120% 100% at 40% 45%, transparent 60%, rgba(4,6,5,.5)); }
+.demo-pista .cena::before { opacity: calc(1 - var(--e, 1)); background: radial-gradient(120% 100% at 40% 45%, transparent 60%, rgba(4,6,5,.5)); }
 .tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
-.tag { position: absolute; left: 0; top: 0; opacity: 0; padding: 7px 11px; border-radius: 10px; font: 600 13px/1 var(--mono); white-space: nowrap; will-change: transform; }
+.tags .tag { position: absolute; left: 0; top: 0; opacity: 0; padding: 7px 11px; border-radius: 10px; font: 600 13px/1 "InterApp", Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; will-change: transform; }
 .tag.eu { background: var(--accent); color: #0B0F0C; } .tag.ela { background: rgba(238,240,232,.9); color: #0B0F0C; }
-.tag.porta { background: rgba(10,14,11,.82); color: var(--c); border: 1px solid var(--c); } .tag.porta b { font: 700 italic 14px/1 "Chakra", system-ui; margin-right: 8px; color: var(--text); }
+.tag.porta { background: rgba(12,16,13,.86); border-radius: 12px; } .tag.porta b { font-weight: 600; margin-right: 8px; padding-left: 9px; border-left: 4px solid var(--c); border-radius: 2px; } .tag .bom { color: #3DDC84; } .tag .mau { color: #FF6B6B; }
 /* mapa pequeno, deitado como em cima de uma mesa */
 .demo-mini { position: absolute; z-index: 3; left: 34px; bottom: 22px; width: 190px; opacity: 0; overflow: visible; transform: perspective(500px) rotateX(48deg) rotateZ(-8deg); filter: drop-shadow(0 9px 0 rgba(0,0,0,.45)); }
 .demo-mini path { fill: none; stroke-width: 13; stroke-linecap: round; } .demo-mini .fundo { stroke: rgba(238,240,232,.3); } .demo-mini circle { stroke: #0B0F0C; stroke-width: 7; }
-/* gráficos soltos com profundidade: o JS inclina-os com as curvas */
-.demo-painel { --lado: #050706; position: absolute; z-index: 4; right: clamp(24px, 3.6vw, 60px); top: 50%; width: min(400px, 36%); opacity: 0; perspective: 900px; perspective-origin: 20% 50%; transform: translate(calc(var(--e, 1) * 90px), -50%); }
-.hud { transform-style: preserve-3d; will-change: transform; } .hud > * { transform-style: preserve-3d; }
-.hud-topo { display: flex; align-items: center; gap: 12px; transform: translateZ(10px); } .hud .k { color: #cfd6cd; } .hud .ex { background: rgba(8,11,9,.6); color: #cfd6cd; }
-.demo-time { font: italic 700 clamp(70px, 7.6vw, 112px)/.95 "Chakra", system-ui; letter-spacing: -.03em; margin: 12px 0 0 -4px; font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateZ(60px); text-shadow: 1px 1px 0 #a9aea5, 2px 2px 0 #8b9088, 3px 3px 0 #6b7069, 4px 4px 0 #474b46, 5px 5px 0 #2a2d2a, 0 16px 34px rgba(0,0,0,.65); }
-.hud-dif { display: flex; align-items: baseline; gap: 12px; margin-top: 14px; transform: translateZ(34px); text-shadow: 0 2px 12px rgba(0,0,0,.8); } .hud-dif b { font: italic 700 34px/1 "Chakra", system-ui; font-variant-numeric: tabular-nums; } .hud-dif span { font-size: 16px; color: #e2e6dc; }
-.bom { color: #4fe795 !important; } .mau { color: #ff7f78 !important; }
-.hud-graf { display: block; width: 100%; height: auto; margin: 12px 0 16px; overflow: visible; transform: translateZ(18px); } .hud-graf path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.hud-graf .eixo { stroke: rgba(238,240,232,.5); stroke-width: 1.5; } .hud-graf .tick { stroke: rgba(238,240,232,.16); stroke-width: 1.5; stroke-dasharray: 2 6; } .hud-graf .futuro { stroke: rgba(238,240,232,.16); stroke-width: 2; }
-.hud-graf .traco { stroke: var(--g); stroke-width: 5; } .hud-graf .fundo { stroke: rgba(0,0,0,.55); stroke-width: 5; } .hud-graf .area { fill: var(--g); opacity: .26; } .bomg { --g: #3DDC84; } .maug { --g: #FF5A5A; } .hud-graf circle { fill: #fff; stroke: #0B0F0C; stroke-width: 3; }
-.secs { list-style: none; display: grid; gap: 11px; }
-.secs li { position: relative; display: grid; grid-template-columns: 52px 1fr auto 62px; align-items: center; gap: 10px; height: 54px; padding: 0 16px 0 14px; border-radius: 12px; opacity: 0; transform: translate3d(150px, 0, -160px) rotateY(-75deg); transition: opacity .4s, transform .8s var(--ease);
-  background: linear-gradient(95deg, color-mix(in srgb, var(--c) 78%, #000) 0 52px, color-mix(in srgb, var(--c) 26%, rgba(9,13,11,.9)) 53px, rgba(9,13,11,.8)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 1px 1px 0 var(--lado), 2px 2px 0 var(--lado), 3px 3px 0 var(--lado), 4px 4px 0 var(--lado), 5px 5px 0 var(--lado), 6px 6px 0 var(--lado), 0 22px 34px rgba(0,0,0,.42); }
-.secs li.in { opacity: 1; transform: translate3d(-12px, 0, 58px); } .secs li.done { transform: translate3d(calc(var(--k) * 5px), 0, calc(12px + var(--k) * 7px)); }
-.secs b { font: 700 italic 24px "Chakra", system-ui; color: #0B0F0C; margin-left: -4px; } .secs .nm { font-size: 15px; font-weight: 600; white-space: nowrap; } .secs .tm { font: italic 700 22px "Chakra", system-ui; font-variant-numeric: tabular-nums; } .secs .dl { font: 600 15px var(--mono); text-align: right; }
-.secs i { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 0 0 12px 12px; background: var(--c); transform-origin: left; transition: opacity .4s; } .secs li.done i { opacity: 0; }
-.demo-nota { margin-top: 32px; font-size: 12.5px; line-height: 1.45; color: #b9c2b8; text-shadow: 0 1px 6px #000; }
-@media (max-height: 780px) and (min-width: 861px) { .demo-time { font-size: 72px; } .secs li { height: 46px; } .secs { gap: 9px; } .hud-graf { width: 84%; margin: 6px 0 12px; } .demo-nota { margin-top: 14px; } }
+/* painel dos tempos: igual à página da volta na app, com a mesma letra */
+@font-face { font-family: "InterApp"; src: url("inter-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "InterApp"; src: url("inter-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "InterApp"; src: url("inter-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+.demo-painel { position: absolute; z-index: 4; right: clamp(20px, 2.4vw, 36px); top: 50%; width: min(400px, 40%); padding: 24px; opacity: 0; border-radius: 28px; border: 1px solid rgba(238,240,232,.1); background: rgba(12,16,13,.74); backdrop-filter: blur(28px) saturate(1.3); -webkit-backdrop-filter: blur(28px) saturate(1.3);
+  font: 500 14px/1.35 "InterApp", Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--text); --cinza: #9BA59C; transform: translate(calc(var(--e, 1) * 40px), -50%); }
+.demo-painel .bom { color: #3DDC84; } .demo-painel .mau { color: #FF6B6B; }
+.p-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--cinza); } .p-topo b { font-weight: 600; color: var(--text); } .p-topo small { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.p-tempo { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; }
+.demo-time { font-size: 60px; font-weight: 700; line-height: 1; letter-spacing: -.045em; margin-left: -3px; }
+.p-dif { text-align: right; color: var(--cinza); font-size: 13px; white-space: nowrap; } .p-dif b { display: block; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.p-cab, .secs li { display: grid; grid-template-columns: 1fr 72px 72px 52px; align-items: center; text-align: right; }
+.p-cab { margin-top: 20px; padding-bottom: 9px; font-size: 13px; color: var(--cinza); } .p-cab span:first-child { text-align: left; padding-left: 14px; }
+.secs { list-style: none; } .secs li { height: 46px; border-top: 1px solid rgba(238,240,232,.09); font-size: 16px; font-weight: 600; } .secs li:last-child { border-bottom: 1px solid rgba(238,240,232,.09); }
+.secs b { position: relative; padding-left: 14px; text-align: left; font-weight: 600; } .secs b::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 24px; margin-top: -12px; border-radius: 2px; background: var(--c); }
+.secs b, .secs .tm, .secs .ela { opacity: .45; transition: opacity .4s, color .4s; } .secs li.in > * { opacity: 1; } .secs li.done .tm { color: var(--t); } .secs .dl { font-size: 15px; }
+.p-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; font-size: 12px; color: var(--cinza); } .p-leg span::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--c); vertical-align: 1px; }
+.p-fant { margin-top: 20px; } .p-fant h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; } .p-fant h3 span { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--cinza); }
+.p-graf { position: relative; margin-top: 10px; } .p-graf small { position: absolute; left: 0; font-size: 11.5px; line-height: 1; color: var(--cinza); } .p-graf small:first-child { top: 0; } .p-graf small:last-child { bottom: 0; }
+.p-graf svg { display: block; width: 100%; height: auto; overflow: visible; } .p-graf path { fill: none; stroke-linejoin: round; stroke-linecap: round; } .p-graf .eixo { stroke: rgba(238,240,232,.22); } .p-graf .tick { stroke: rgba(238,240,232,.09); }
+.p-graf .traco { stroke: var(--accent); stroke-width: 2.5; } .p-graf .area { fill: var(--accent); opacity: .16; } .p-graf circle { fill: var(--accent); }
+.demo-nota { margin-top: 14px; font-size: 11.5px; line-height: 1.4; color: var(--cinza); }
+@media (max-height: 780px) and (min-width: 861px) { .demo-painel { padding: 18px 22px; } .p-tempo { margin-top: 8px; } .demo-time { font-size: 50px; } .p-cab { margin-top: 12px; padding-bottom: 6px; } .secs li { height: 36px; } .p-leg { margin-top: 9px; } .p-fant { margin-top: 12px; } .p-graf { width: 80%; } .demo-nota { margin-top: 10px; } }
+@media (max-height: 660px) and (min-width: 861px) { .p-fant { display: none; } }
 @media (max-width: 860px) {
-  .demo-pista { height: 430vh; } .demo-pista .cena::before { background: linear-gradient(transparent 46%, rgba(4,6,5,.88) 74%); }
-  .demo-painel { left: 18px; right: 18px; width: auto; top: auto; bottom: 16px; perspective-origin: 50% 0; transform: translateY(calc(var(--e, 1) * 60px)); }
-  .demo-time { font-size: 62px; margin-top: 8px; } .hud-dif { margin-top: 6px; } .hud-dif b { font-size: 24px; } .hud-dif span { font-size: 14px; } .hud-graf { height: 62px; margin: 8px 0 10px; }
-  .secs { grid-template-columns: repeat(4, 1fr); gap: 9px; } .secs li { display: block; height: auto; padding: 7px 8px 10px; background: linear-gradient(color-mix(in srgb, var(--c) 78%, #000) 0 27px, color-mix(in srgb, var(--c) 24%, rgba(9,13,11,.92)) 28px); } .secs li.done { transform: translateZ(8px); } .secs li.in:not(.done) { transform: translateZ(26px); }
-  .secs b { display: block; font-size: 16px; line-height: 16px; margin: 0 0 9px; } .secs .nm { display: none; } .secs .tm, .secs .dl { display: block; text-align: left; font-size: 16px; line-height: 1.3; min-height: 1.3em; } .secs .dl { font-size: 12.5px; }
-  .demo-nota { font-size: 11.5px; margin-top: 14px; } .demo-mini { left: 16px; top: 8px; bottom: auto; width: 96px; }
-  .tag { font-size: 11px; padding: 6px 8px; } .tag.porta b { font-size: 12px; margin-right: 5px; }
+  .demo-pista { height: 800vh; }
+  .demo-painel { left: 10px; right: 10px; width: auto; top: auto; bottom: 10px; padding: 16px 18px 14px; border-radius: 26px; background: rgba(12,16,13,.9); backdrop-filter: none; -webkit-backdrop-filter: none; transform: translateY(calc(var(--e, 1) * 40px)); }
+  .p-tempo { margin-top: 8px; } .demo-time { font-size: 46px; } .p-dif b { font-size: 18px; } .p-cab { margin-top: 10px; padding-bottom: 5px; font-size: 12px; } .secs li { height: 34px; font-size: 15px; } .secs b::before { height: 18px; margin-top: -9px; }
+  .p-leg, .p-fant { display: none; } .demo-nota { font-size: 11px; margin-top: 9px; } .demo-mini { left: 16px; top: 8px; bottom: auto; width: 96px; }
+  .tags .tag { font-size: 12px; padding: 6px 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .demo-pista { height: auto; } .demo-pista .cena { position: relative; top: 0; } }
 
@@ -288,22 +292,23 @@
 <section class="demo" id="demo">
   <div class="wrap">
     <div class="eyebrow reveal">Demonstração</div>
-    <h2 class="reveal d1">Perdeste 0,41 s no setor 3.</h2>
-    <p class="muted reveal d2" style="max-width:36em;margin-top:18px;font-size:18px">É este tipo de resposta que tens no fim. Desce a pista com o scroll, contra o fantasma da Inês: ficas à frente por 0,40 s, mas no setor 3 ela passa-te.</p>
+    <h2 class="reveal d1">Perdeste 0,4 s no setor 3.</h2>
+    <p class="muted reveal d2" style="max-width:36em;margin-top:18px;font-size:18px">É este tipo de resposta que tens no fim. Desce a pista com o scroll, contra o fantasma da Inês: ficas à frente por 0,4 s, mas no setor 3 ela passa-te.</p>
   </div>
   <div class="demo-pista" id="demoPista">
     <div class="cena" id="demoCena">
       <canvas id="demo3d" aria-hidden="true"></canvas>
       <div class="tags" id="demoTags" aria-hidden="true"></div>
       <svg class="demo-mini" id="demoMini" viewBox="50 25 500 480" aria-hidden="true"><path class="fundo" d="M92 58 C 190 40, 250 120, 214 186 S 250 300, 358 268 S 520 240, 506 338 S 360 420, 404 470"/><path class="s"/><path class="s"/><path class="s"/><path class="s"/><circle r="17" fill="#EEF0E8"/><circle r="21" fill="#F2D13A"/></svg>
-      <div class="demo-painel" id="demoPainel"><div class="hud">
-        <div class="hud-topo"><span class="k">Pista do Fojo</span><span class="ex">Exemplo</span></div>
-        <div class="demo-time" id="dTime">0:00.00</div>
-        <div class="hud-dif"><b id="dDelta">0,00</b><span id="dFrase">a par da Inês</span></div>
-        <svg class="hud-graf" id="dGraf" viewBox="0 0 400 116" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="demo-painel" id="demoPainel">
+        <div class="p-topo"><span><b>Pista do Fojo</b> · contra a Inês</span><small>Exemplo</small></div>
+        <div class="p-tempo"><div class="demo-time" id="dTime">0:00,0</div><div class="p-dif"><b id="dDelta">±0,0 s</b><span id="dFrase">a par da Inês</span></div></div>
+        <div class="p-cab"><span>Setor</span><span>Tu</span><span>Inês</span><span>Dif.</span></div>
         <ol class="secs" id="dList"></ol>
-        <p class="demo-nota">A distância até à Inês está aumentada, para se ver quem vai à frente.</p>
-      </div></div>
+        <div class="p-leg"><span style="--c:#B26BFF">Mais rápido</span><span style="--c:#3DDC84">O teu melhor</span><span style="--c:#FF5A5A">Não melhoraste</span></div>
+        <div class="p-fant"><h3>Fantasma <span>ao longo da descida</span></h3><div class="p-graf"><small>atrás</small><svg id="dGraf" viewBox="0 0 400 100" aria-hidden="true"></svg><small>à frente</small></div></div>
+        <p class="demo-nota">Na imagem, a distância até à Inês está aumentada, para se ver quem vai à frente.</p>
+      </div>
     </div>
   </div>
   <!-- traçado da pista, usado pela demonstração e pelo "Como funciona" -->
