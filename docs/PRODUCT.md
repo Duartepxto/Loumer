@@ -1,7 +1,26 @@
 # Produto
 
-O Loumer é uma app móvel de downhill e enduro. A primeira utilização é pessoal, em Android. A base React Native permite preparar também uma versão iOS.
+## Para quem
 
-O rider começa a gravar antes de descer, guarda o telemóvel no bolso e consulta a descida no fim. Um percurso pode incluir tempo extra antes da partida e depois da meta. O rider pode criar uma pista ao marcar esses limites e dividir o percurso em setores. A gravação original conserva-se.
+Para quem faz downhill e enduro e quer saber onde ganhou tempo, sem olhar para o telemóvel a descer.
 
-O produto deve chegar a reconhecer passagens futuras, ajudar a explorar pistas e consultar condições recentes. Perfil, bicicleta, setup, amigos, classificações, partilha e apoio de IA fazem parte da visão. A ordem de implementação acompanha o uso real da gravação.
+## Como se usa
+
+1. Carregas em Gravar no cimo e guardas o telemóvel no bolso.
+2. Desces. Podes parar, voltar atrás e repetir um troço.
+3. No fim, vês a pista que fizeste, os setores e a comparação.
+4. Dás um nome à volta. O setup da bike fica guardado com ela.
+
+## Decisões
+
+| Decisão | Porquê |
+| --- | --- |
+| Sem setores nem velocidade ao vivo | O telemóvel vai no bolso, e a descer olha-se para a pista |
+| A gravação original nunca se altera | Dá para analisar outra vez quando há pistas novas |
+| Tudo no telemóvel, sem contas | Funciona sem servidor e os dados são só teus |
+| Exemplos com etiqueta | Nada inventado passa por medido |
+| Android primeiro | É onde a app é testada. O código React Native deixa a porta aberta ao iPhone |
+
+## O que não é
+
+Não é uma app de navegação nem de segurança, e não deteta acidentes. É um projeto de portfólio, não comercial.
