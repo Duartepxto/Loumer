@@ -3,42 +3,37 @@
    Tudo é desenhado em código: monte, árvores, saltos, bicicletas e riders. Pista e tempos são de exemplo. */
 (() => {
   const $ = (q) => document.getElementById(q), track = $("demoPista"), cena = $("demoCena"), cv = $("demo3d"), painel = $("demoPainel"), tags = $("demoTags");
-  const ME = [38.42, 44.10, 41.95, 36.61], HER = [38.73, 43.88, 41.54, 37.33];
-  const F1 = ["#B26BFF", "#3DDC84", "#FF5A5A", "#B26BFF"], NAMES = ["Mais rápido", "O teu melhor", "Perdeste aqui", "Mais rápido"], YEL = "#F2D13A";
+  const ME = [38.4, 44.1, 41.9, 36.6], HER = [38.7, 43.9, 41.5, 37.3];
+  // como na app: a barra do setor tem cor própria; a cor do tempo diz se foi o mais rápido (roxo), o teu melhor (verde) ou não melhoraste (vermelho)
+  const COR = ["#4FC3F7", "#FF8A3D", "#FF5C8A", "#7B8CFF"], F1 = ["#B26BFF", "#3DDC84", "#FF5A5A", "#B26BFF"], YEL = "#F2D13A";
   const cum = (a) => a.reduce((o, v) => (o.push((o.at(-1) || 0) + v), o), []), cMe = cum(ME), cHer = cum(HER), TOTAL = cMe[3];
-  const fmt = (s) => { const m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(2).padStart(5, "0")}`; };
-  const sgn = (d) => (d < 0 ? "−" : "+") + Math.abs(d).toFixed(2).replace(".", ",");
+  const fmt = (s) => { const d = Math.round(s * 10), m = Math.floor(d / 600); return `${m}:${((d - m * 600) / 10).toFixed(1).padStart(4, "0").replace(".", ",")}`; };
+  const sgn = (d) => (Math.abs(d) < .05 ? "±" : d < 0 ? "−" : "+") + Math.abs(d).toFixed(1).replace(".", ","), tom = (d) => Math.abs(d) < .05 ? "" : d < 0 ? "bom" : "mau";
   // percentagem do percurso num certo tempo (cada setor é um quarto da pista)
   const frac = (t, c) => { for (let k = 0; k < 4; k++) if (t <= c[k]) { const a = k ? c[k - 1] : 0; return (k + (t - a) / (c[k] - a)) / 4; } return 1; };
   const seg = (p, a, b) => { const k = clamp((p - a) / (b - a)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k;
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
-  /* ---------- Gráficos ao lado: tempo, diferença e setores ---------- */
-  const tEl = $("dTime"), dEl = $("dDelta"), fEl = $("dFrase"), list = $("dList"), GW = 400, GY = 56;
-  list.innerHTML = ME.map((_, k) => `<li style="--c:${YEL};--k:${k}"><b>S${k + 1}</b><span class="nm"></span><span class="tm"></span><span class="dl"></span><i></i></li>`).join("");
-  const rows = [...list.children].map((r) => ({ r, nm: r.querySelector(".nm"), tm: r.querySelector(".tm"), dl: r.querySelector(".dl"), bar: r.querySelector("i") }));
+  /* ---------- Painel ao lado: o mesmo desenho da página da volta na app ---------- */
+  const tEl = $("dTime"), dEl = $("dDelta"), fEl = $("dFrase"), list = $("dList"), GW = 400, GY = 50;
+  list.innerHTML = ME.map((_, k) => `<li style="--c:${COR[k]};--t:${F1[k]}"><b>S${k + 1}</b><span class="tm"></span><span class="ela">${fmt(HER[k])}</span><span class="dl"></span></li>`).join("");
+  const rows = [...list.children].map((r) => ({ r, tm: r.querySelector(".tm"), dl: r.querySelector(".dl") }));
   // diferença para a Inês em cada ponto da pista (negativa: vais à frente)
-  const DIF = [0, ...cMe.map((v, k) => v - cHer[k])], dif = (f) => { const k = Math.min(3, Math.floor(f * 4)); return mix(DIF[k], DIF[k + 1], f * 4 - k); }, gy = (d) => GY + d * 108;
-  const linha = DIF.map((d, k) => `${k ? "L" : "M"}${k * GW / 4} ${gy(d).toFixed(1)}`).join(" ");
-  $("dGraf").innerHTML = `<defs><clipPath id="gF"><rect x="-6" y="-20" width="0" height="160"/></clipPath><clipPath id="gC"><rect x="-6" y="-20" width="420" height="${GY + 20}"/></clipPath><clipPath id="gB"><rect x="-6" y="${GY}" width="420" height="80"/></clipPath></defs><path class="eixo" d="M0 ${GY}H${GW}"/>${[1, 2, 3].map((k) => `<path class="tick" d="M${k * GW / 4} 4V112"/>`).join("")}<path class="futuro" d="${linha}"/><g clip-path="url(#gF)">${[["gC", "bomg"], ["gB", "maug"]].map(([c, q]) => `<g clip-path="url(#${c})" class="${q}"><path class="area" d="${linha} V${GY} H0Z"/><path class="fundo" d="${linha}" transform="translate(3 4)"/><path class="traco" d="${linha}"/></g>`).join("")}</g><circle r="6"/>`;
-  const gRect = $("dGraf").querySelector("#gF rect"), gPonto = $("dGraf").querySelector("circle"), hud = painel.firstElementChild; let giraH = 0;
+  const DIF = [0, ...cMe.map((v, k) => v - cHer[k])], dif = (f) => { const k = Math.min(3, Math.floor(f * 4)), q = f * 4 - k; return mix(DIF[k], DIF[k + 1], q * q * (3 - 2 * q)); }, gy = (d) => GY - d * 80;
+  const linha = Array.from({ length: 101 }, (_, i) => `${i ? "L" : "M"}${i * GW / 100} ${gy(dif(i / 100)).toFixed(1)}`).join("");
+  $("dGraf").innerHTML = `<defs><clipPath id="gF"><rect x="-6" y="-10" width="0" height="120"/></clipPath></defs>${[1, 2, 3].map((k) => `<path class="tick" d="M${k * GW / 4} 0V100"/>`).join("")}<path class="eixo" d="M0 ${GY}H${GW}"/><g clip-path="url(#gF)"><path class="area" d="${linha}V${GY}H0Z"/><path class="traco" d="${linha}"/></g><circle r="5"/>`;
+  const gRect = $("dGraf").querySelector("#gF rect"), gPonto = $("dGraf").querySelector("circle");
   function panel(p, rt) {
     const e = reduce ? 1 : seg(p, .05, .13), done = cMe.filter((c) => rt >= c - 1e-6).length, f = frac(rt, cMe), d = dif(f);
     painel.style.opacity = e; painel.parentElement.style.setProperty("--e", (1 - e).toFixed(3));
-    tEl.textContent = fmt(rt); dEl.textContent = sgn(d); dEl.className = d <= 0 ? "bom" : "mau"; fEl.textContent = Math.abs(d) < .005 ? "a par da Inês" : d < 0 ? "à frente da Inês" : "atrás da Inês";
+    tEl.textContent = fmt(rt); dEl.textContent = sgn(d) + " s"; dEl.className = tom(d); fEl.textContent = !tom(d) ? "a par da Inês" : d < 0 ? "à frente da Inês" : "atrás da Inês";
     gRect.setAttribute("width", f * GW + 6); gPonto.setAttribute("cx", f * GW); gPonto.setAttribute("cy", gy(d));
     rows.forEach((o, k) => {
       const a = k ? cMe[k - 1] : 0, on = rt > a, ok = k < done, dk = ME[k] - HER[k];
-      o.r.classList.toggle("in", on); o.r.classList.toggle("done", ok); o.r.style.setProperty("--c", ok ? F1[k] : YEL);
-      o.nm.textContent = ok ? NAMES[k] : "A descer"; o.tm.textContent = (ok ? ME[k] : Math.max(0, rt - a)).toFixed(2);
-      o.dl.textContent = ok ? sgn(dk) : ""; o.dl.className = "dl " + (dk < 0 ? "bom" : "mau");
-      o.bar.style.transform = `scaleX(${clamp((rt - a) / ME[k])})`;
+      o.r.classList.toggle("in", on); o.r.classList.toggle("done", ok);
+      o.tm.textContent = ok ? fmt(ME[k]) : on ? fmt(rt - a) : "–";
+      o.dl.textContent = ok ? sgn(dk) : ""; o.dl.className = "dl " + tom(dk);
     });
-  }
-  // os gráficos inclinam com a curva e sobem um pouco nos saltos
-  function inclina(k, ar, fim, dt) {
-    giraH = mix(giraH, clamp(k * 4.5, -1, 1) * (1 - fim), reduce ? 1 : 1 - Math.exp(-4 * dt)); const y = wide ? mix(-24, -15, fim) + giraH * 13 : giraH * 7;
-    hud.style.transform = `translate3d(${(giraH * -14).toFixed(1)}px, ${(-ar * 12).toFixed(1)}px, 0) rotateY(${y.toFixed(2)}deg) rotateX(${(wide ? 3 + ar * 4 : 9).toFixed(2)}deg) rotateZ(${(giraH * -2.6).toFixed(2)}deg)`;
   }
 
   /* ---------- Pista ---------- */
@@ -441,7 +436,7 @@
 
   /* ---------- Etiquetas e mapa pequeno ---------- */
   const tag = (cls, html) => { const e = document.createElement("div"); e.className = "tag " + cls; e.innerHTML = html; tags.append(e); return e; };
-  const tG = ME.map((v, k) => { const e = tag("porta", `<b>S${k + 1}</b>${sgn(v - HER[k])} s`); e.style.setProperty("--c", F1[k]); return e; }), tMe = tag("eu", "Tu"), tHer = tag("ela", "Inês");
+  const tG = ME.map((v, k) => { const e = tag("porta", `<b>S${k + 1}</b><span class="${tom(v - HER[k])}">${sgn(v - HER[k])} s</span>`); e.style.setProperty("--c", COR[k]); return e; }), tMe = tag("eu", "Tu"), tHer = tag("ela", "Inês");
   const mini = $("demoMini"), mS = [...mini.querySelectorAll(".s")], mP = [...mini.querySelectorAll("circle")];
   mS.forEach((e) => e.setAttribute("d", src.getAttribute("d")));
 
@@ -472,12 +467,12 @@
     // câmara: atrás de ti na descida, a balançar devagar para os lados; de longe no princípio e no fim
     const ar = voo(f)[1]; let { az, el, dist, tg } = camara(f);
     const para = (a2, e2, d2, t2, k) => { let q = a2 - az; q = Math.atan2(Math.sin(q), Math.cos(q)); az += q * k; el = mix(el, e2, k); dist = mix(dist, d2, k); tg = mixV(tg, t2, k); };
-    const L0 = wide ? 60 : 94, gira = reduce ? 0 : Math.sin(now / 5000) * .06;
+    const L0 = wide ? 60 * Math.max(1, 1.8 * h / w) : 94, gira = reduce ? 0 : Math.sin(now / 5000) * .06;
     if (ini > 0) para(Math.PI - .4 + gira, .86, L0 * .9, [-4, 0, -1], ini);
     if (fim > 0) para(.42 + gira, .74, L0, [wide ? 0 : 3, -1, 2.5], fim);
     const eye = [tg[0] + Math.sin(az) * Math.cos(el) * dist, tg[1] + Math.sin(el) * dist, tg[2] + Math.cos(az) * Math.cos(el) * dist]; eye[1] = Math.max(eye[1], chao(eye[0], eye[2]) + 1);
     // o centro da imagem fica fora do painel: à esquerda no computador, em cima no telemóvel
-    const e = reduce ? 1 : seg(p, .05, .13), sx = wide ? -.26 * e : 0, sy = wide ? -.06 * (1 - longe) : (.36 + .07 * longe) * e, tl = Math.tan(((wide ? 48 : 56) + Math.min(9, vel * 60) * (1 - longe)) * Math.PI / 360), fv = 1 / tl, nr = .25, fr = 220;
+    const e = reduce ? 1 : seg(p, .05, .13), sx = wide ? mix(-.26, -.26 - .14 * clamp((1.8 - w / h) / .45), fim) * e : 0, sy = wide ? -.06 * (1 - longe) : (.36 + .07 * longe) * e, tl = Math.tan(((wide ? 48 : 56) + Math.min(9, vel * 60) * (1 - longe)) * Math.PI / 360), fv = 1 / tl, nr = .25, fr = 220;
     const F = nrm(sub(tg, eye)), { R, U, V } = olha(eye, F), vp = mul(new Float32Array([fv * h / w, 0, 0, 0, 0, fv, 0, 0, -sx, -sy, (fr + nr) / (nr - fr), -1, 0, 0, 2 * fr * nr / (nr - fr), 0]), V);
     arvores(vp, eye, longe);
     const faroisP = noCorpo(qe, [0, 1.05, .5]), faroisD = nrm(add(qe.f, qe.u, -.20));
@@ -486,7 +481,7 @@
     g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, mapaSombra); g.viewport(0, 0, cv.width, cv.height); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.enable(g.DEPTH_TEST); g.disable(g.BLEND); g.depthMask(true); neutro();
     // primeiro o que está perto, no fim o céu: assim não se pinta duas vezes o mesmo ponto
     let u = use(P.obj); const tE = rider(u, qe, EU, now);
-    u = use(P.pista); g.uniform1f(u.f, f); g.uniform3fv(u.cores, F1.flatMap((c, k) => rgb(rt >= cMe[k] - 1e-6 ? c : YEL))); g.uniform1f(u.larg, mix(LARG, 1, longe)); g.uniform1f(u.halo, 0); g.uniform1f(u.liso, longe); desenha(M.pista); neutro();
+    u = use(P.pista); g.uniform1f(u.f, f); g.uniform3fv(u.cores, COR.flatMap((c, k) => rgb(rt >= cMe[k] - 1e-6 ? c : YEL))); g.uniform1f(u.larg, mix(LARG, 1, longe)); g.uniform1f(u.halo, 0); g.uniform1f(u.liso, longe); desenha(M.pista); neutro();
     u = use(P.vivo); g.enable(g.SAMPLE_ALPHA_TO_COVERAGE); g.uniform1f(u.folha, 0); g.uniform1f(u.vento, 0); desenha(M.pedras); desenha(M.estacas);
     if (longe < .6) { const a = (fc - .075) / FIM, b = (fc + .18) / FIM; g.uniform1f(u.folha, 1); g.uniform1f(u.vento, .22); desenha(M.erva, a, b); desenha(M.fetos, a, b); desenha(M.flores, a, b); }
     g.uniform1f(u.folha, 0); g.uniform1f(u.vento, .010); desenha(M.pinPerto); desenha(M.folhosas); desenha(M.pinLonge); g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);
@@ -500,23 +495,27 @@
     g.depthMask(true);
     // etiquetas
     const put = (el, q, dy, o, de) => { const c = [0, 1, 2, 3].map((r) => vp[r] * q[0] + vp[4 + r] * (q[1] + dy) + vp[8 + r] * q[2] + vp[12 + r]), ok = c[3] > 2 && o > .01; el.style.opacity = ok ? o : 0; const x = (c[0] / c[3] + 1) / 2 * w; let y = Math.max(34, (1 - c[1] / c[3]) / 2 * h); if (de && Math.abs(de[0] - x) < 64 && Math.abs(de[1] - y) < 32) y = de[1] - 32; if (ok) el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`; return [x, y]; };
-    const pE = put(tMe, tE, 0, 1 - fim); put(tHer, tH, 0, (1 - fim) * (1 - ini), pE); inclina(curva(f), ar, fim, dt); tG.forEach((el, k) => put(el, at((k + 1) / 4), 1.6, rt >= cMe[k] - 1e-6 ? fim : 0));
+    const pE = put(tMe, tE, 0, 1 - fim); put(tHer, tH, 0, (1 - fim) * (1 - ini), pE); tG.forEach((el, k) => put(el, at((k + 1) / 4), 1.6, rt >= cMe[k] - 1e-6 ? fim : 0));
     // mapa pequeno
-    mini.style.opacity = e * (1 - fim); mS.forEach((x, k) => { const a = k / 4 * L, b = Math.max(0, Math.min((k + 1) / 4, f) * L - a); x.style.stroke = rt >= cMe[k] - 1e-6 ? F1[k] : YEL; x.style.strokeDasharray = b ? `0 ${a} ${b} ${L}` : `0 ${L * 2}`; });
+    mini.style.opacity = e * (1 - fim); mS.forEach((x, k) => { const a = k / 4 * L, b = Math.max(0, Math.min((k + 1) / 4, f) * L - a); x.style.stroke = rt >= cMe[k] - 1e-6 ? COR[k] : YEL; x.style.strokeDasharray = b ? `0 ${a} ${b} ${L}` : `0 ${L * 2}`; });
     [Math.min(1, fh), f].forEach((s, i) => { const q = src.getPointAtLength(s * L); mP[i].setAttribute("cx", q.x); mP[i].setAttribute("cy", q.y); });
   }
 
-  const alvo = () => { if (reduce) return 1; const r = track.getBoundingClientRect(); return clamp((88 - r.top) / (r.height - h)); };
+  // o scroll abranda no fim de cada setor, para dar tempo de ler, e o último bocado fica parado no resultado
+  const PARAGENS = [0, ...cMe.map((c) => .07 + .73 * c / TOTAL), 1];
+  const ritmo = (q) => { const i = Math.max(0, PARAGENS.findIndex((v) => v >= q) - 1), a = PARAGENS[i], b = PARAGENS[i + 1], k = (q - a) / (b - a); return mix(a, b, mix(k, k * k * (3 - 2 * k), .6)); };
+  const alvo = () => { if (reduce) return 1; const r = track.getBoundingClientRect(); return ritmo(clamp((88 - r.top) / (r.height - h) / .93)); };
+  const VMAX = .16; // por segundo: um gesto forte no scroll não faz a pista toda de uma vez
   function loop(now) {
     if (!on) return;
     const p = alvo(), bruto = (now - last) / 1000, dt = Math.min(.1, bruto); last = now;
     // se o aparelho não aguenta, baixa a resolução em vez de engasgar
     lento = clamp(lento + (bruto > .024 && bruto < .2 ? 1 : -1.5), 0, 40); if (lento >= 40 && quali > .55) { quali *= .8; lento = 0; size(); }
-    cur = cur < 0 ? p : cur + (p - cur) * (1 - Math.exp(-7 * dt)); render(cur, now, dt); if (!reduce) raf = requestAnimationFrame(loop);
+    cur = cur < 0 ? p : cur + clamp((p - cur) * (1 - Math.exp(-5 * dt)), -VMAX * 2 * dt, VMAX * dt); render(cur, now, dt); if (!reduce) raf = requestAnimationFrame(loop);
   }
   size(); panel(alvo(), reduce ? TOTAL : 0);
   addEventListener("resize", () => { size(); if (on) render(Math.max(0, cur), performance.now()); });
   // o monte só é calculado quando a secção está a chegar
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); montar(); if (on) render(alvo(), 0); } }, { rootMargin: "120% 0px" }).observe(track);
-  new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); on = e.isIntersecting; if (on) { last = performance.now(); raf = requestAnimationFrame(loop); } }).observe(cena);
+  new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); on = e.isIntersecting; if (on) { cur = -1; last = performance.now(); raf = requestAnimationFrame(loop); } }).observe(cena);
 })();
