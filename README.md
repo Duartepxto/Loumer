@@ -1,8 +1,8 @@
 # Loumer
 
-**App Android para downhill e enduro.** Gravas a descida com o telemóvel no bolso. No fim, a app reconhece a pista, mede o tempo por setor e compara com o teu melhor e com os teus amigos.
+**App Android para downhill e enduro.** Gravas a descida com o telemóvel no bolso. No fim, a app reconhece a pista, mede o tempo por setor e compara com o teu melhor.
 
-**[Ver o site](https://duartepxto.github.io/Loumer/)** · **[Descarregar a APK](https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk)** · [Como instalar](https://duartepxto.github.io/Loumer/instalar/) · [Experimentar a deteção de pistas](https://duartepxto.github.io/Loumer/projeto/#detecao) · [Identidade](https://duartepxto.github.io/Loumer/marca/)
+**[Ver o site](https://duartepxto.github.io/Loumer/)** · **[Download](https://duartepxto.github.io/Loumer/download/)** · [Experimentar a deteção de pistas](https://duartepxto.github.io/Loumer/projeto/#detecao) · [Identidade](https://duartepxto.github.io/Loumer/marca/)
 
 | Início | Explorar | Pista | Descida |
 | :---: | :---: | :---: | :---: |
@@ -14,7 +14,7 @@
 
 - **Gravar sem mexer no telemóvel.** O GPS continua em segundo plano, com o ecrã bloqueado. Durante a descida só vês o tempo, a distância e o desnível.
 - **Reconhecer pistas.** A volta tem de passar pela partida, pelos setores e pela meta, e seguir o traçado. Se repetires um troço, esse setor recomeça.
-- **Analisar.** Tempos por setor com as cores da Fórmula 1 e um fantasma contra o teu melhor ou contra um amigo.
+- **Analisar.** Tempos por setor com as cores da Fórmula 1 e um fantasma contra o teu melhor. Também dá para ver a comparação com os dois amigos de exemplo.
 - **Criar pistas.** Escolhes um troço de uma volta tua, dás-lhe nome e divides em setores.
 - **Guardar o setup.** Cada volta lembra as pressões e a suspensão que a bike tinha nesse dia.
 - **Partilhar.** Um cartão com o percurso, o tempo e os números.
@@ -32,7 +32,7 @@ Não há contas nem sincronização. As gravações, a garagem e o perfil ficam 
 
 ## Instalar
 
-1. No telemóvel, descarrega [`loumer.apk`](https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk) (cerca de 44 MB, para Android de 64 bits, ARM64).
+1. No telemóvel, faz download do [`loumer.apk`](https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk) (cerca de 44 MB, para Android de 64 bits, ARM64).
 2. Abre o ficheiro e aceita instalar apps de fora da Play Store.
 3. Na primeira gravação, permite a localização exata e "sempre".
 

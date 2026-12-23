@@ -2,74 +2,10 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loumer · Instalar</title>
-<meta name="description" content="Como instalar a Loumer no Android, passo a passo, e respostas às dúvidas mais comuns.">
-<meta name="theme-color" content="#070907">
-<link rel="icon" href="../logo.svg">
-<link rel="stylesheet" href="../base.css">
-<style>
-
-.guide { list-style: none; counter-reset: g; margin-top: 20px; } .guide li { counter-increment: g; display: grid; grid-template-columns: 110px 1fr; gap: 20px; padding: 40px 0; border-top: 1px solid var(--line2); }
-.guide li::before { content: counter(g); font: 700 italic 76px/.8 "Chakra", system-ui; color: var(--accent); } .guide h3 { font-size: 28px; margin-bottom: 10px; } .guide p { color: var(--text2); max-width: 36em; } .guide .btn { margin-top: 20px; }
-.faq { margin-top: 36px; border-bottom: 1px solid var(--line2); } .faq details { border-top: 1px solid var(--line2); } .faq summary { list-style: none; cursor: pointer; padding: 24px 0; font-weight: 650; font-size: 20px; letter-spacing: -.02em; display: flex; justify-content: space-between; gap: 20px; } .faq summary::-webkit-details-marker { display: none; } .faq summary::after { content: "+"; color: var(--accent); font: 400 26px/1 var(--mono); transition: transform .4s var(--ease); } .faq details[open] summary::after { transform: rotate(45deg); } .faq p { color: var(--text2); max-width: 40em; padding-bottom: 26px; }
-@media (max-width: 600px) { .guide li { grid-template-columns: 56px 1fr; } .guide li::before { font-size: 48px; } .guide h3 { font-size: 23px; } }
-</style>
+<title>Loumer · Download</title>
+<!-- A página mudou de sítio. Fica aqui para as ligações antigas continuarem a funcionar. -->
+<meta http-equiv="refresh" content="0; url=../download/">
+<link rel="canonical" href="https://duartepxto.github.io/Loumer/download/">
 </head>
-<body>
-
-<nav class="nav" id="nav">
-  <a class="word" href="../" aria-label="Loumer, início"><img src="../logo.svg" alt=""><span>oumer</span></a>
-  <div class="links" id="links">
-    <a href="../#como">Como funciona</a>
-    <a href="../projeto/">Projeto</a>
-    <a href="../instalar/" aria-current="page">Instalar</a>
-    <a href="../marca/">Identidade</a>
-    <a class="btn ghost small" href="https://github.com/Duartepxto/Loumer"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Ver no GitHub</a>
-    <a class="btn solid small" href="https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk">Descarregar</a>
-  </div>
-  <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6h14M2 12h14"/></svg></button>
-</nav>
-
-<header class="ph">
-  <canvas data-pontos="1.1" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="eyebrow reveal">Instalar</div>
-    <h1 class="reveal d1">Pronta em três passos.</h1>
-    <p class="lead reveal d2">A Loumer é uma versão de teste para Android e não está na Play Store. Instalas a partir de um ficheiro APK, com cerca de 44 MB.</p>
-    <div class="cta-l reveal d3"><a class="btn solid" href="https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk">Descarregar APK</a><a class="btn ghost" href="https://github.com/Duartepxto/Loumer/releases"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Ver versões no GitHub</a></div>
-  </div>
-</header>
-
-<section class="wrap">
-  <ol class="guide">
-    <li class="reveal"><div><h3>Descarrega no telemóvel</h3><p>Abre esta página no teu Android e toca em Descarregar APK. Se estás no computador, envia-te o endereço da página.</p><a class="btn ghost small" href="https://github.com/Duartepxto/Loumer/releases/latest/download/loumer.apk">Descarregar APK</a></div></li>
-    <li class="reveal"><div><h3>Permite a instalação</h3><p>Abre o ficheiro. O Android pergunta se aceitas apps de fora da Play Store. Aceita só para o navegador que usaste e, no fim, podes voltar a desligar.</p></div></li>
-    <li class="reveal"><div><h3>Dá acesso à localização</h3><p>Na primeira gravação, escolhe a localização exata e "Permitir sempre". Sem isso, o GPS pode parar quando o ecrã bloqueia.</p></div></li>
-  </ol>
-</section>
-
-<section class="sec wrap">
-  <h2 class="reveal">Dúvidas.</h2>
-  <div class="faq reveal d1">
-    <details><summary>Há versão para iPhone?</summary><p>Não. Por agora só existe a APK para Android. O telemóvel que vês no site serve para mostrar os ecrãs.</p></details>
-    <details><summary>Funciona no meu Android?</summary><p>A APK é para telemóveis de 64 bits (ARM64), que são quase todos os recentes. Se o Android disser que a app não é compatível, o teu usa outro tipo de processador.</p></details>
-    <details><summary>Preciso de criar conta?</summary><p>Não há contas. As gravações, a garagem e o perfil ficam só no teu telemóvel.</p></details>
-    <details><summary>E se desinstalar a app?</summary><p>Perdes as descidas gravadas. Não há cópia noutro lado.</p></details>
-    <details><summary>As pistas e os amigos são reais?</summary><p>Os que vêm com a app são exemplos e têm a etiqueta "Exemplo". O que gravares é teu e vem do GPS.</p></details>
-    <details><summary>Posso confiar nela numa saída a sério?</summary><p>Não a uses como único registo. É uma versão de teste: faltam testes de gravações longas, bateria e perdas de GPS. Não dá navegação nem deteta acidentes.</p></details>
-    <details><summary>Encontrei um erro. Onde digo?</summary><p>Abre uma issue no <a href="https://github.com/Duartepxto/Loumer/issues">GitHub</a> com o modelo do telemóvel e o que estavas a fazer.</p></details>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <span>Loumer · projeto de portfólio, não comercial</span>
-    <span><a href="../projeto/">Projeto</a> · <a href="../instalar/">Instalar</a> · <a href="../marca/">Identidade</a> · <a href="https://github.com/Duartepxto/Loumer">Ver no GitHub</a></span>
-    <span>Mapas © Esri, OpenStreetMap · Chuva: "Heartfelt", Martijn Steinrucken, CC BY-NC-SA 3.0</span>
-  </div>
-</footer>
-
-<script src="../base.js"></script>
-</body>
+<body><a href="../download/">Ir para o download</a></body>
 </html>
