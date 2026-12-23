@@ -126,14 +126,16 @@
 .ex { font: 500 11px/1 var(--mono); padding: 6px 9px; border-radius: 8px; background: rgba(238,240,232,.07); color: var(--text2); }
 .demo-pista { height: 560vh; margin-top: 50px; }
 .demo-pista .cena { background: radial-gradient(90% 55% at 38% 34%, #1b2a25, transparent 70%), linear-gradient(#070b0c, #0e1613 42%, #080b09); }
-.demo-pista .cena::before { background: radial-gradient(120% 100% at 40% 45%, transparent 55%, rgba(4,6,5,.75)); }
+.demo-pista .cena::before { background: radial-gradient(120% 100% at 40% 45%, transparent 62%, rgba(4,6,5,.42)); }
 .tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .tag { position: absolute; left: 0; top: 0; opacity: 0; padding: 7px 11px; border-radius: 10px; font: 600 13px/1 var(--mono); white-space: nowrap; will-change: transform; }
 .tag.eu { background: var(--accent); color: #0B0F0C; } .tag.ela { background: rgba(238,240,232,.9); color: #0B0F0C; }
 .tag.porta { background: rgba(10,14,11,.82); color: var(--c); border: 1px solid var(--c); } .tag.porta b { font: 700 italic 14px/1 "Chakra", system-ui; margin-right: 8px; color: var(--text); }
+.demo-mini { position: absolute; z-index: 3; left: 26px; bottom: 26px; width: 168px; padding: 14px; border-radius: 24px; opacity: 0; background: rgba(14,19,16,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid rgba(238,240,232,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.demo-mini path { fill: none; stroke-width: 15; stroke-linecap: round; } .demo-mini .fundo { stroke: rgba(238,240,232,.22); } .demo-mini circle { stroke: #0B0F0C; stroke-width: 7; }
 /* vidro fosco: desfoca muito o que está atrás e tem um fio de luz em cima */
 .demo-painel { position: absolute; z-index: 4; right: 28px; top: 50%; width: min(420px, 38%); padding: 28px; border-radius: 30px; opacity: 0; transform: translate(calc(var(--e, 1) * 70px), -50%);
-  background: linear-gradient(155deg, rgba(62,74,67,.5), rgba(22,28,24,.62) 45%, rgba(18,23,20,.68)); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5);
+  background: linear-gradient(155deg, rgba(48,58,52,.6), rgba(18,24,20,.7) 45%, rgba(14,19,16,.76)); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5);
   border: 1px solid rgba(238,240,232,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 40px rgba(255,255,255,.03), 0 34px 80px rgba(0,0,0,.5); }
 .demo-painel .top { display: flex; justify-content: space-between; align-items: center; } .demo-painel .k { color: #b5beb5; }
 .demo-time { font: 400 clamp(54px, 5.6vw, 78px)/1 var(--mono); letter-spacing: -.06em; margin: 20px 0 10px -3px; font-variant-numeric: tabular-nums; }
@@ -152,7 +154,7 @@
   .demo-time { font-size: 46px; margin: 12px 0 2px -2px; } .demo-delta { font-size: 14px; }
   .secs { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; } .secs li { display: block; height: auto; padding: 8px 8px 11px; border-radius: 14px; }
   .secs b { width: 28px; height: 24px; border-radius: 7px; font-size: 14px; margin-bottom: 8px; } .secs .nm { display: none; } .secs .tm, .secs .dl { display: block; text-align: left; font-size: 14px; line-height: 1.35; min-height: 1.35em; } .secs .dl { font-size: 12.5px; }
-  .demo-nota { font-size: 11.5px; margin-top: 10px; }
+  .demo-nota { font-size: 11.5px; margin-top: 10px; } .demo-mini { left: 12px; top: 12px; bottom: auto; width: 92px; padding: 8px; border-radius: 18px; }
   .tag { font-size: 11px; padding: 6px 8px; } .tag.porta b { font-size: 12px; margin-right: 5px; }
 }
 @media (prefers-reduced-motion: reduce) { .demo-pista { height: auto; } .demo-pista .cena { position: relative; top: 0; } }
@@ -307,6 +309,7 @@
     <div class="cena" id="demoCena">
       <canvas id="demo3d" aria-hidden="true"></canvas>
       <div class="tags" id="demoTags" aria-hidden="true"></div>
+      <svg class="demo-mini" id="demoMini" viewBox="50 25 500 480" aria-hidden="true"><path class="fundo" d="M92 58 C 190 40, 250 120, 214 186 S 250 300, 358 268 S 520 240, 506 338 S 360 420, 404 470"/><path class="s"/><path class="s"/><path class="s"/><path class="s"/><circle r="17" fill="#EEF0E8"/><circle r="21" fill="#F2D13A"/></svg>
       <div class="demo-painel" id="demoPainel">
         <div class="top"><span class="k">Pista do Fojo</span><span class="ex">Exemplo</span></div>
         <div class="demo-time" id="dTime">0:00.00</div>
