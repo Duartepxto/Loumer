@@ -10,7 +10,8 @@ As versões da app, da mais recente para a mais antiga. As APK estão nas [Relea
 - Página Projeto, onde desenhas uma descida e vês se a volta conta.
 - Página principal mais curta e direta.
 - Demonstração em 3D: desces a pista de bicicleta com o scroll, com saltos, contra o fantasma de outra pessoa. O tempo, a diferença e os setores aparecem ao lado, com profundidade, e inclinam com as curvas.
-- "Como funciona" numa cena que anda com o scroll: gravar, guardar no bolso, descer e ver os tempos.
+- "Como funciona" em 3D: o telemóvel entra no bolso de umas calças de enduro, com tecido que tem peso e tensão, a pista é cosida no pano enquanto desces e os ecrãs são os da app.
+- Meteorologia do site: um exemplo com chuva e as horas em que vale a pena ir.
 - Página Download, com versão, instalação e permissões.
 - Página de identidade da marca.
 - Documentação reescrita, com um guia da arquitetura.

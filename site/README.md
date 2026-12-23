@@ -6,6 +6,7 @@ Publicado em **<https://duartepxto.github.io/Loumer/>**. É HTML, CSS e JavaScri
 | --- | --- |
 | `index.html` | Página principal, com as demonstrações |
 | `demo3d.js` | Descida em 3D da página principal, em WebGL2 sem bibliotecas |
+| `bolso3d.js` | "Como funciona": o telemóvel no bolso, com tecido simulado, em WebGL2 sem bibliotecas |
 | `projeto/` | Como funciona a app e a deteção para experimentar |
 | `download/` | Download da APK, instalação e perguntas |
 | `instalar/` | Só reencaminha para `download/` |
@@ -13,7 +14,8 @@ Publicado em **<https://duartepxto.github.io/Loumer/>**. É HTML, CSS e JavaScri
 | `base.css` | Cores, botões, menu e rodapé |
 | `base.js` | Menu, entradas suaves, peças do telemóvel e fundo de pontos |
 | `shots/` | Capturas da app. As `-ios` têm o topo ajustado à moldura do site |
-| `ceu/` | Os cinco céus da meteorologia, animados |
+| `shots/gravar/` | Ecrãs da gravação usados em `bolso3d.js`, com a volta de exemplo "Linha do Vale" |
+| `ceu/` | A chuva animada da meteorologia |
 
 `index.html`, `projeto/` e `download/` usam `base.css` e `base.js`. O menu e o rodapé estão escritos em cada uma: se mudares um, muda os três.
 
